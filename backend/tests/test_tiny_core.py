@@ -79,6 +79,23 @@ def test_contato_para_alterar_sem_situacao_no_tiny_assume_ativo():
     assert tiny.contato_para_alterar(_empresa(), {"id": "1"})["situacao"] == "A"
 
 
+def test_situacao_alteravel_aceita_ativo_inativo_e_excluido():
+    for s in ("A", "I", "E", None, ""):
+        assert tiny.motivo_para_nao_alterar({"id": "1", "situacao": s}) is None
+
+
+def test_contato_bloqueado_no_tiny_nao_e_alterado():
+    """O alterar.php recusa "B" (innovasul, 25/11/2026): devolver o valor do
+    Tiny quebrava a edicao para sempre; trocar por "A"/"I" desbloquearia la."""
+    motivo = tiny.motivo_para_nao_alterar({"id": "1", "situacao": "B"})
+    assert motivo is not None and "bloqueado" in motivo
+
+
+def test_situacao_desconhecida_no_tiny_nao_e_alterada():
+    motivo = tiny.motivo_para_nao_alterar({"id": "1", "situacao": "X"})
+    assert motivo is not None and "X" in motivo
+
+
 def test_contato_para_criar_nasce_ativo():
     assert tiny.contato_para_criar(_empresa())["situacao"] == "A"
 

@@ -277,6 +277,18 @@ def test_sincronizar_com_tiny_id_le_antes_de_alterar(db_session, falso_tiny):
     assert e.tiny_status == "enviada"
 
 
+def test_sincronizar_contato_bloqueado_no_tiny_nao_chama_alterar(db_session, falso_tiny):
+    chamadas, respostas = falso_tiny
+    respostas["obter"] = {"id": "999", "situacao": "B"}
+    e = _empresa(db_session, tiny_id=999, tiny_status="enviada")
+    tiny_client.sincronizar_empresa(e.id, db=db_session)
+    db_session.refresh(e)
+    assert chamadas["obter"] == [999] and chamadas["alterar"] == []
+    assert chamadas["incluir"] == [] and chamadas["pesquisa"] == []
+    assert e.tiny_id == 999 and e.tiny_status == "erro"
+    assert "bloqueado" in e.tiny_erro
+
+
 def test_sincronizar_contato_sumiu_do_tiny_recria(db_session, falso_tiny):
     chamadas, respostas = falso_tiny
     respostas["obter"] = None

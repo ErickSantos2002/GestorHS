@@ -91,6 +91,23 @@ def contato_para_criar(empresa) -> dict:
     }
 
 
+# Valores que o `contato.alterar.php` aceita em `situacao`. O `obter` devolve
+# tambem "B" (bloqueado), que o alterar recusa: reenviar o valor do Tiny travava
+# a edicao para sempre (Innovasul, 25/11/2026), e trocar por "A"/"I" desfaria la
+# um bloqueio que alguem pos de proposito.
+SITUACOES_ALTERAVEIS = frozenset({"A", "I", "E"})
+
+
+def motivo_para_nao_alterar(atual: dict) -> str | None:
+    """Mensagem para a tela quando o contato do Tiny nao pode ser alterado daqui."""
+    situacao = _texto(atual.get("situacao"))
+    if not situacao or situacao in SITUACOES_ALTERAVEIS:
+        return None
+    if situacao == "B":
+        return "contato bloqueado no Tiny: desbloqueie la e reenvie"
+    return f"situacao do contato no Tiny nao permite alterar ({situacao}): ajuste la e reenvie"
+
+
 def contato_para_alterar(empresa, atual: dict) -> dict:
     """Contato INTEIRO: o que veio do Tiny por baixo, os nossos campos por cima."""
     contato = dict(atual)

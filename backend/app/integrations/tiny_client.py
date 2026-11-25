@@ -182,6 +182,12 @@ def sincronizar_empresa(empresa_id: int, *, db=None) -> None:
         if empresa.tiny_id:
             atual = obter_contato_bruto(empresa.tiny_id)
             if atual is not None:
+                motivo = tiny.motivo_para_nao_alterar(atual)
+                if motivo:
+                    # Nao chama o alterar: seria recusado de qualquer jeito.
+                    # "erro" e nao "pendente" — so muda com alguem agindo no Tiny.
+                    _marcar(db, empresa, status="erro", erro=motivo)
+                    return
                 resultado = alterar_contato(tiny.contato_para_alterar(empresa, atual))
                 _aplicar(db, empresa, resultado, manter_id=True)
                 return
