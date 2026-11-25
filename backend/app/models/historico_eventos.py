@@ -9,7 +9,7 @@ O nucleo puro (campos, normalizacao, diff) esta em `app/core/historico_cadastro.
 """
 from typing import Callable
 
-from sqlalchemy import event, inspect as sa_inspect
+from sqlalchemy import event, inspect as sa_inspect, update
 from sqlalchemy.orm import Session
 
 from app.core.historico_cadastro import campos_monitorados, diff, normalizar, snapshot, tipo_de
@@ -20,6 +20,7 @@ from app.models.empresa import Empresa
 CHAVE_CTX = "historico_ctx"
 CHAVE_PENDENTES = "historico_pendentes"
 CHAVE_SUPRIMIR = "historico_suprimir"
+CHAVE_SEQ = "historico_seq"
 ORIGEM_PADRAO = "desconhecida"
 
 Origem = str | Callable[[], str]
@@ -45,9 +46,16 @@ def definir_origem(db: Session, origem: Origem) -> None:
 
 
 def marcar_unificacao(db: Session, sobrevivente_id: int, absorvido: Cliente) -> None:
-    """Task 4: suprime o `excluido` do absorvido e enfileira o `unificado` no sobrevivente
-    (via `suprimir_exclusao` + `enfileirar_manual`)."""
-    raise NotImplementedError
+    """O historico do absorvido passa ao sobrevivente, o `excluido` dele some e o
+    sobrevivente ganha um `unificado` com o cadastro absorvido como `[valor, None]`."""
+    db.execute(update(CadastroHistorico)
+               .where(CadastroHistorico.tipo == "cliente",
+                      CadastroHistorico.cadastro_id == absorvido.id)
+               .values(cadastro_id=sobrevivente_id))
+    suprimir_exclusao(db, "cliente", absorvido.id)
+    alteracoes = {c: [v, None] for c, v in snapshot(absorvido).items() if v is not None}
+    enfileirar_manual(db, "cliente", sobrevivente_id, "unificado", alteracoes,
+                      sufixo_origem=f" (absorveu #{absorvido.id} \u2014 {absorvido.nome})")
 
 
 def suprimir_exclusao(db: Session, tipo: str, cadastro_id: int) -> None:
@@ -56,10 +64,13 @@ def suprimir_exclusao(db: Session, tipo: str, cadastro_id: int) -> None:
 
 
 def enfileirar_manual(db: Session, tipo: str, cadastro_id: int, acao: str,
-                      alteracoes: dict) -> None:
-    """Pendente pronto, gravado como veio no proximo commit (sem diff, sem objeto)."""
-    _pendentes(db)[("manual", len(_pendentes(db)), tipo, cadastro_id)] = {
+                      alteracoes: dict, sufixo_origem: str = "") -> None:
+    """Pendente pronto, gravado como veio no proximo commit (sem diff, sem objeto).
+    `sufixo_origem` e' acrescentado a origem do contexto so nesta linha."""
+    seq = db.info[CHAVE_SEQ] = db.info.get(CHAVE_SEQ, 0) + 1
+    _pendentes(db)[("manual", seq, tipo, cadastro_id)] = {
         "acao": acao, "tipo": tipo, "cadastro_id": cadastro_id, "alteracoes": alteracoes,
+        "sufixo_origem": sufixo_origem,
     }
 
 
@@ -163,7 +174,7 @@ def _antes_do_commit(session: Session) -> None:
     pendentes = session.info.get(CHAVE_PENDENTES) or {}
     suprimir = session.info.get(CHAVE_SUPRIMIR) or set()
     ctx = session.info.get(CHAVE_CTX) or {}
-    origem = ctx.get("origem") or ORIGEM_PADRAO
+    origem = ctx.get("origem")
     linhas = []
     for p in pendentes.values():
         if "alteracoes" in p:  # enfileirado a mao
@@ -174,19 +185,22 @@ def _antes_do_commit(session: Session) -> None:
             cadastro_id, alt = _montar(session, p)
             if not alt:
                 continue
-        linhas.append((p["tipo"], cadastro_id, p["acao"], alt))
+        linhas.append((p["tipo"], cadastro_id, p["acao"], alt, p.get("sufixo_origem", "")))
     _limpar(session)
     if not linhas:
         return
     if callable(origem):
         origem = origem()
-    for tipo, cadastro_id, acao, alt in linhas:
+    origem = origem or ORIGEM_PADRAO
+    for tipo, cadastro_id, acao, alt, sufixo in linhas:
         session.add(CadastroHistorico(
             tipo=tipo, cadastro_id=cadastro_id, acao=acao, alteracoes=alt,
-            origem=origem, usuario=ctx.get("usuario"), usuario_nome=ctx.get("usuario_nome"),
+            origem=origem + sufixo, usuario=ctx.get("usuario"), usuario_nome=ctx.get("usuario_nome"),
         ))
 
 
 @event.listens_for(Session, "after_soft_rollback")
 def _apos_rollback(session: Session, previous_transaction) -> None:
+    if previous_transaction.nested:  # savepoint desfeito: a transacao externa segue viva
+        return
     _limpar(session)

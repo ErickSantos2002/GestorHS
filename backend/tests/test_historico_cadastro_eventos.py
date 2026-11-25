@@ -169,3 +169,70 @@ def test_enfileirar_manual_grava_como_veio(db_session):
     db_session.commit()
     h = _linhas(db_session)[0]
     assert (h.cadastro_id, h.acao, h.alteracoes) == (99, "unificado", {"absorvido": [None, {"id": 5}]})
+
+
+def test_rollback_de_savepoint_preserva_pendentes_externos(db_session):
+    c = _cliente(db_session)
+    c.endereco = "Rua Externa"
+    db_session.flush()
+    sp = db_session.begin_nested()
+    c.bairro = "Interno"
+    db_session.flush()
+    sp.rollback()
+    db_session.commit()
+    alt = _alterados(db_session)
+    assert len(alt) == 1
+    assert "endereco" in alt[0].alteracoes
+
+
+def test_enfileirar_manual_nao_colide_apos_del(db_session):
+    from app.models.historico_eventos import CHAVE_PENDENTES, enfileirar_manual
+    enfileirar_manual(db_session, "cliente", 1, "unificado", {"a": [1, None]})
+    enfileirar_manual(db_session, "cliente", 1, "unificado", {"b": [1, None]})
+    del db_session.info[CHAVE_PENDENTES][next(iter(db_session.info[CHAVE_PENDENTES]))]
+    enfileirar_manual(db_session, "cliente", 1, "unificado", {"c": [1, None]})
+    assert len(db_session.info[CHAVE_PENDENTES]) == 2
+    db_session.rollback()
+
+
+def test_enfileirar_manual_com_sufixo_de_origem(db_session):
+    from app.models.historico_eventos import enfileirar_manual
+    definir_contexto(db_session, None, lambda: "Script X")
+    enfileirar_manual(db_session, "cliente", 9, "unificado", {"a": [1, None]},
+                      sufixo_origem=" (absorveu #3)")
+    db_session.commit()
+    assert _linhas(db_session)[0].origem == "Script X (absorveu #3)"
+
+
+def test_origem_callable_vazia_cai_em_desconhecida(db_session):
+    definir_contexto(db_session, None, lambda: "")
+    _cliente(db_session)
+    assert _linhas(db_session)[0].origem == "desconhecida"
+    definir_contexto(db_session, None, lambda: None)
+    _cliente(db_session, nome="Outro")
+    assert _linhas(db_session)[-1].origem == "desconhecida"
+
+
+def test_definir_origem_mantem_usuario(db_session, usuario_admin):
+    from app.models.historico_eventos import definir_origem
+    definir_contexto(db_session, usuario_admin, "Tela")
+    definir_origem(db_session, "Proposta 1")
+    _cliente(db_session)
+    h = _linhas(db_session)[0]
+    assert h.origem == "Proposta 1"
+    assert h.usuario == usuario_admin.id
+    assert h.usuario_nome == usuario_admin.nome
+
+
+def test_excluido_de_empresa_resolve_matriz(db_session):
+    db_session.add(Cliente(id=1, nome="Grupo X"))
+    db_session.commit()
+    e = Empresa(nome="Filial", cgc="11222333000199", cliente=1)
+    db_session.add(e)
+    db_session.commit()
+    eid = e.id
+    db_session.delete(e)
+    db_session.commit()
+    exc = [h for h in _linhas(db_session, "empresa") if h.acao == "excluido"][0]
+    assert exc.cadastro_id == eid
+    assert exc.alteracoes["cliente"] == [{"id": 1, "nome": "Grupo X"}, None]
