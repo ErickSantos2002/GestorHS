@@ -11,8 +11,10 @@ from app.core.busca import digitos_de_documento
 from app.core.empresa import DocumentoInvalido
 from app.integrations import tiny_client
 from app.models import Empresa, Usuario
+from app.models.cadastro_historico import CadastroHistorico
 from app.models.database import get_db
 from app.models.historico_eventos import definir_contexto
+from app.schemas.cadastro_historico import HistoricoOut
 from app.schemas.empresa import EmpresaIn, EmpresaOut, EmpresasPage
 
 router = APIRouter(prefix="/empresas", tags=["empresas"])
@@ -95,6 +97,14 @@ def listar(
 @router.get("/{empresa_id}", response_model=EmpresaOut)
 def obter(empresa_id: int, db: Session = Depends(get_db), _: Usuario = Depends(get_current_usuario)):
     return es.saida_empresa(_empresa_ou_404(db, empresa_id))
+
+
+@router.get("/{empresa_id}/historico", response_model=list[HistoricoOut])
+def historico(empresa_id: int, db: Session = Depends(get_db), _: Usuario = Depends(get_current_usuario)):
+    _empresa_ou_404(db, empresa_id)
+    return (db.query(CadastroHistorico)
+            .filter(CadastroHistorico.tipo == "empresa", CadastroHistorico.cadastro_id == empresa_id)
+            .order_by(CadastroHistorico.quando.desc(), CadastroHistorico.id.desc()).all())
 
 
 @router.post("", response_model=EmpresaOut, status_code=status.HTTP_201_CREATED)

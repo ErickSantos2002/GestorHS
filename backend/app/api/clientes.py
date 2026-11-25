@@ -12,6 +12,8 @@ from app.core.busca import digitos_de_documento
 from app.core.config import settings
 from app.core.empresa_servico import DocumentoDuplicado, checar_documento_livre
 from app.core.exportacoes import COLUNAS_CLIENTES, linha_cliente
+from app.models.cadastro_historico import CadastroHistorico
+from app.schemas.cadastro_historico import HistoricoOut
 from app.schemas.clientes import ClienteListOut, ClientesPage, ClienteOut, ClienteCreate, ClienteUpdate
 
 router = APIRouter(prefix="/clientes", tags=["clientes"])
@@ -110,6 +112,15 @@ def obter(cliente_id: int, db: Session = Depends(get_db), _: Usuario = Depends(g
     if obj is None:
         raise HTTPException(status_code=404, detail="não encontrado")
     return obj
+
+
+@router.get("/{cliente_id}/historico", response_model=list[HistoricoOut])
+def historico(cliente_id: int, db: Session = Depends(get_db), _: Usuario = Depends(get_current_usuario)):
+    if db.query(Cliente.id).filter(Cliente.id == cliente_id).first() is None:
+        raise HTTPException(status_code=404, detail="não encontrado")
+    return (db.query(CadastroHistorico)
+            .filter(CadastroHistorico.tipo == "cliente", CadastroHistorico.cadastro_id == cliente_id)
+            .order_by(CadastroHistorico.quando.desc(), CadastroHistorico.id.desc()).all())
 
 
 @router.post("", response_model=ClienteOut, status_code=status.HTTP_201_CREATED)

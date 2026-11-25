@@ -120,3 +120,38 @@ def test_delete_cliente_registra_excluido(client_admin, db_session):
     (h,) = _linhas(db_session, acao="excluido")
     assert h.cadastro_id == c.id
     assert h.origem == "Tela de Clientes"
+
+
+def test_get_historico_ordem_desc(client_admin, db_session):
+    c = _cliente(db_session)
+    assert client_admin.patch(f"/clientes/{c.id}", json={"endereco": "Rua A"}).status_code == 200
+    assert client_admin.patch(f"/clientes/{c.id}", json={"endereco": "Rua B"}).status_code == 200
+    r = client_admin.get(f"/clientes/{c.id}/historico")
+    assert r.status_code == 200, r.text
+    corpo = r.json()
+    assert len(corpo) >= 2
+    assert corpo[0]["id"] > corpo[1]["id"]
+    assert corpo[0]["alteracoes"]["endereco"][1] == "Rua B"
+
+
+def test_get_historico_404(client_admin):
+    assert client_admin.get("/clientes/99999/historico").status_code == 404
+    assert client_admin.get("/empresas/99999/historico").status_code == 404
+
+
+def test_get_historico_agente_403(client_agente, db_session):
+    c = _cliente(db_session)
+    assert client_agente.get(f"/clientes/{c.id}/historico").status_code == 403
+
+
+def test_get_historico_empresa(client_admin, db_session):
+    c = _cliente(db_session)
+    emp = Empresa(nome="Filial", cgc=CNPJ_FILIAL, cliente=c.id)
+    db_session.add(emp)
+    db_session.commit()
+    r = client_admin.put(f"/empresas/{emp.id}", json={
+        "nome": "Filial Norte", "documento": CNPJ_FILIAL, "matriz": c.id})
+    assert r.status_code == 200, r.text
+    r = client_admin.get(f"/empresas/{emp.id}/historico")
+    assert r.status_code == 200, r.text
+    assert r.json() and r.json()[0]["alteracoes"]["nome"] == ["Filial", "Filial Norte"]
