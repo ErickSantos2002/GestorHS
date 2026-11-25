@@ -13,6 +13,7 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.models.database import get_db
+from app.models.historico_eventos import definir_contexto
 from app.models import Usuario, Cliente, Empresa, Proposta, PropostaVersao
 from app.api.deps import get_current_usuario, require_funcao, via_agente
 from app.api.ordens_acoes import agora
@@ -275,6 +276,7 @@ def criar(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(_escrever),
 ):
+    definir_contexto(db, usuario, "Proposta nova")
     if via_agente(usuario):
         dest = dados.destinatario
         if dest is not None and (not isinstance(dest, DestinatarioVinculoIn) or dest.tipo == "nova_empresa"):
@@ -380,6 +382,7 @@ def duplicar(
     """Clona a proposta original com número novo, mesmos itens/aparelhos/campos,
     `data` de hoje e `vendedor` = quem duplicou. Não copia versões — a nova
     proposta nasce sem histórico."""
+    definir_contexto(db, usuario, "Proposta nova")
     original = _para_escrita(db, proposta_id)
     dados = PropostaCreate(
         contato=original.contato or (original.cliente_override or {}).get("contato"),
@@ -479,6 +482,7 @@ def atualizar(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(_escrever),
 ):
+    definir_contexto(db, usuario, "Proposta nova")
     proposta = _para_escrita(db, proposta_id)
     if via_agente(usuario):
         if dados.destinatario is not None:

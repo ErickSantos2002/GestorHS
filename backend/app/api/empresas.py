@@ -12,6 +12,7 @@ from app.core.empresa import DocumentoInvalido
 from app.integrations import tiny_client
 from app.models import Empresa, Usuario
 from app.models.database import get_db
+from app.models.historico_eventos import definir_contexto
 from app.schemas.empresa import EmpresaIn, EmpresaOut, EmpresasPage
 
 router = APIRouter(prefix="/empresas", tags=["empresas"])
@@ -98,7 +99,8 @@ def obter(empresa_id: int, db: Session = Depends(get_db), _: Usuario = Depends(g
 
 @router.post("", response_model=EmpresaOut, status_code=status.HTTP_201_CREATED)
 def criar(dados: EmpresaIn, background_tasks: BackgroundTasks,
-          db: Session = Depends(get_db), _: Usuario = Depends(_escrever)):
+          db: Session = Depends(get_db), usuario: Usuario = Depends(_escrever)):
+    definir_contexto(db, usuario, "Tela de Empresas")
     empresa = _executar(db, es.criar_empresa, dados)
     _gravar(db, empresa)
     agendar_tiny(db, background_tasks, empresa)
@@ -107,7 +109,8 @@ def criar(dados: EmpresaIn, background_tasks: BackgroundTasks,
 
 @router.put("/{empresa_id}", response_model=EmpresaOut)
 def atualizar(empresa_id: int, dados: EmpresaIn, background_tasks: BackgroundTasks,
-              db: Session = Depends(get_db), _: Usuario = Depends(_escrever)):
+              db: Session = Depends(get_db), usuario: Usuario = Depends(_escrever)):
+    definir_contexto(db, usuario, "Tela de Empresas")
     empresa = _empresa_ou_404(db, empresa_id)
     _executar(db, es.atualizar_empresa, empresa, dados)
     _gravar(db, empresa)
@@ -116,14 +119,16 @@ def atualizar(empresa_id: int, dados: EmpresaIn, background_tasks: BackgroundTas
 
 
 @router.post("/{empresa_id}/desativar", response_model=EmpresaOut)
-def desativar(empresa_id: int, db: Session = Depends(get_db), _: Usuario = Depends(_escrever)):
+def desativar(empresa_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(_escrever)):
+    definir_contexto(db, usuario, "Tela de Empresas")
     empresa = _empresa_ou_404(db, empresa_id)
     empresa.ativo = False
     return _gravar(db, empresa)
 
 
 @router.post("/{empresa_id}/reativar", response_model=EmpresaOut)
-def reativar(empresa_id: int, db: Session = Depends(get_db), _: Usuario = Depends(_escrever)):
+def reativar(empresa_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(_escrever)):
+    definir_contexto(db, usuario, "Tela de Empresas")
     empresa = _empresa_ou_404(db, empresa_id)
     empresa.ativo = True
     return _gravar(db, empresa)
