@@ -246,6 +246,18 @@ citam clientes pelo **nome** e precisam continuar legiveis. Numero igual devolve
 - A regra "essa caixa pode avançar agora?" é **compartilhada** com o inbound do GrowthHS (`core/avanco_inbound.py`). Ao mexer, lembre que são dois chamadores.
 - O lado TaskHS (a ação `avisar_gestorhs` no motor de automação) vive no **outro repo**; a especificação dos dois lados está em [docs/superpowers/specs/2026-09-18-taskhs-inbound-financeiro-design.md](docs/superpowers/specs/2026-09-18-taskhs-inbound-financeiro-design.md).
 
+### Histórico do cadastro (Cliente e Empresa)
+Toda criação, alteração e exclusão de `Cliente`/`Empresa` vira uma linha em `cadastro_historico` (aba Histórico na tela), **sem ninguém precisar lembrar**: o gancho de sessão em [models/historico_eventos.py](backend/app/models/historico_eventos.py) é registrado na classe `Session` e vale para API, scripts e testes. O núcleo puro (campos, normalização, diff) está em [core/historico_cadastro.py](backend/app/core/historico_cadastro.py).
+
+- **Uma linha por cadastro por TRANSAÇÃO**, não por flush: o `before_flush` acumula o diff em `session.info` e o `before_commit` grava. `tiny_*`, `created_at` e `updated_at` são ignorados (o worker do Tiny mexe neles a cada 10 min). Valor em branco e `None` são o mesmo valor.
+- ⚠️ **SQL cru escapa do gancho** (`update()`/`delete()` em massa, `text()`, `db.execute`): sem objeto no ORM não há diff. Script que altere cadastro por SQL não deixa histórico — use o ORM ou `enfileirar_manual`.
+- ⚠️ **Não é best-effort**: a gravação roda dentro do commit, então se falhar a transação inteira cai. Por isso a `0034` tem de estar em produção ANTES do deploy — sem a tabela, todo commit que toque em Cliente/Empresa estoura.
+- **Rota que escreve cadastro declara a origem** com `definir_contexto(db, usuario, "origem")` (`definir_origem` troca só a origem). Sem declarar, a linha sai como `desconhecida`. O contexto sobrevive ao commit, então cada rota redeclara a sua. Pelo agente do HS.OS o nome leva `via <bot>`.
+- **`cadastro_id` é SEM FK de propósito:** o histórico sobrevive à exclusão e à unificação do cadastro.
+- **`unificar_clientes` leva o histórico do absorvido** (`marcar_unificacao`): reaponta as linhas para o sobrevivente, suprime o `excluido` do absorvido (`suprimir_exclusao`) e grava um `unificado` com o cadastro absorvido como `[valor, None]`.
+- ⚠️ As colunas monitoradas usam `active_history=True`: após o commit os atributos expiram e `load_history()` não recupera o "antes" de um atributo expirado — sem isso o valor anterior se perderia em silêncio. Não remova.
+- ⚠️ Rollback de **savepoint** não limpa os pendentes da transação externa (só o rollback da transação de fora limpa): um `begin_nested()` desfeito ainda deixa o diff dele acumulado.
+
 ### Cliente de API do frontend
 [frontend/src/lib/api.ts](frontend/src/lib/api.ts) centraliza todo o acesso HTTP:
 - **Refresh single-flight**: renova o token automaticamente no 401, com uma única promise compartilhada (`refreshOnce`) para evitar múltiplos refreshes concorrentes.
@@ -292,4 +304,4 @@ Esta máquina tem plugins do Claude Code que ampliam o que está disponível —
 - **gh** (GitHub CLI) — autenticado; usado por `commit-push-pr` para abrir PRs (branches `feat/<nome>`).
 
 ## Migrações Alembic
-Migrações já aplicadas em produção (`0001`–`0031`) cobrem auth, schema de OS, solicitações, caixas, certificados (modelo, por-OS, cert_overrides, configuração e cilindros), propostas, nota fiscal em PDF+XML, o registro de manutenção, as notas fiscais por caixa (`0029`, com backfill), as empresas (filiais) com o destinatário da proposta (`0030`) e o estado do espelhamento da empresa no Tiny ERP (`0031`, aditiva). A `0032` (o mesmo estado para o Cliente destinatário de proposta, aditiva) está pronta na branch e entra em produção ANTES do deploy dela — ver docs/operacao-tiny-empresas.md. Cada migração tem um propósito único e nomeado — siga o padrão `NNNN_descricao.py`.
+Migrações já aplicadas em produção (`0001`–`0031`) cobrem auth, schema de OS, solicitações, caixas, certificados (modelo, por-OS, cert_overrides, configuração e cilindros), propostas, nota fiscal em PDF+XML, o registro de manutenção, as notas fiscais por caixa (`0029`, com backfill), as empresas (filiais) com o destinatário da proposta (`0030`) e o estado do espelhamento da empresa no Tiny ERP (`0031`, aditiva). A `0032` (o mesmo estado para o Cliente destinatário de proposta, aditiva) está pronta na branch e entra em produção ANTES do deploy dela — ver docs/operacao-tiny-empresas.md. A `0034` (cria `cadastro_historico`, o histórico de alterações de Cliente/Empresa, aditiva) também entra em produção ANTES do deploy da branch `feat/historico-cadastro` — o histórico não é best-effort e, sem a tabela, todo commit em Cliente/Empresa falha. Cada migração tem um propósito único e nomeado — siga o padrão `NNNN_descricao.py`.
