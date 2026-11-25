@@ -35,6 +35,7 @@ from app.models.proposta import Proposta, PropostaItem, PropostaAparelho
 from app.models.proposta_versao import PropostaVersao
 from app.models.manutencao import Manutencao, ManutencaoServico, ManutencaoItem  # noqa: F401
 from app.models.nota_fiscal import NotaFiscal
+from app.models.cadastro_historico import CadastroHistorico
 
 __all__ = [
     "Funcao", "Usuario", "UsuarioCliente", "Setor", "Categoria",
@@ -47,5 +48,5 @@ __all__ = [
     "InstalacaoModulo", "LogIntegracao",
     "Servico", "Produto", "Proposta", "PropostaItem", "PropostaAparelho", "PropostaVersao",
     "Manutencao", "ManutencaoServico", "ManutencaoItem",
-    "NotaFiscal",
+    "NotaFiscal", "CadastroHistorico",
 ]
