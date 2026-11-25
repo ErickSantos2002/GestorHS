@@ -54,6 +54,11 @@ export function HistoricoCadastro({ carregar, atual }: {
               <span className="text-xs text-slate-500">{formatarQuando(r.quando)}</span>
             </div>
             <div className="text-xs text-slate-500">{r.usuario_nome ?? 'Sistema'} · {r.origem}</div>
+            {r.absorvido_de != null && r.acao !== 'unificado' && (
+              <span className="inline-block rounded border border-border px-1.5 py-0.5 text-[10px] text-slate-400">
+                {`do cadastro absorvido #${r.absorvido_de}`}
+              </span>
+            )}
             {end && (
               <div className="rounded-lg bg-primary/10 border border-primary/20 px-3 py-2 space-y-1">
                 <div className="text-[10px] font-bold tracking-wider text-primary">ENDEREÇO</div>

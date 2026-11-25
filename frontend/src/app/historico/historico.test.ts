@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { enderecosPorRegistro, linhaEndereco, type RegistroHistorico } from './historico'
 
-function reg(id: number, alteracoes: RegistroHistorico['alteracoes'], acao: RegistroHistorico['acao'] = 'alterado'): RegistroHistorico {
-  return { id, acao, quando: '2026-11-25T10:00:00', usuario_nome: 'Ana', origem: 'tela', alteracoes }
+function reg(
+  id: number, alteracoes: RegistroHistorico['alteracoes'], acao: RegistroHistorico['acao'] = 'alterado',
+  absorvido_de: number | null = null,
+): RegistroHistorico {
+  return { id, acao, quando: '2026-11-25T10:00:00', usuario_nome: 'Ana', origem: 'tela', alteracoes, absorvido_de }
 }
 
 describe('linhaEndereco', () => {
@@ -56,5 +59,28 @@ describe('enderecosPorRegistro', () => {
 
   it('excluido nao aparece', () => {
     expect(enderecosPorRegistro({}, [reg(1, { endereco: ['A', null] }, 'excluido')]).size).toBe(0)
+  })
+
+  it('historico do absorvido anda na trilha dele e nao contamina a do sobrevivente', () => {
+    const atual = { endereco: 'Rua Nova', municipio: 'Serra' }
+    const m = enderecosPorRegistro(atual, [
+      reg(5, { endereco: ['Rua Abs 2', null], municipio: ['Cariacica', null] }, 'unificado', 9),
+      reg(4, { endereco: ['Rua Abs 1', 'Rua Abs 2'] }, 'alterado', 9),
+      reg(3, { endereco: [null, 'Rua Abs 1'], municipio: [null, 'Cariacica'] }, 'criado', 9),
+      reg(2, { endereco: ['Rua Velha', 'Rua Nova'] }),
+      reg(1, { endereco: [null, 'Rua Velha'], municipio: [null, 'Serra'] }, 'criado'),
+    ])
+    expect(m.get(5)).toEqual({ antes: 'Rua Abs 2, Cariacica', depois: null })
+    expect(m.get(4)).toEqual({ antes: 'Rua Abs 1, Cariacica', depois: 'Rua Abs 2, Cariacica' })
+    expect(m.get(3)).toEqual({ antes: null, depois: 'Rua Abs 1, Cariacica' })
+    expect(m.get(2)).toEqual({ antes: 'Rua Velha, Serra', depois: 'Rua Nova, Serra' })
+    expect(m.get(1)).toEqual({ antes: null, depois: 'Rua Velha, Serra' })
+  })
+
+  it('registro do absorvido sem trilha semeada mostra so o proprio diff', () => {
+    const m = enderecosPorRegistro({ endereco: 'Rua Nova' }, [
+      reg(1, { endereco: ['Rua A', 'Rua B'] }, 'alterado', 9),
+    ])
+    expect(m.get(1)).toEqual({ antes: 'Rua A', depois: 'Rua B' })
   })
 })

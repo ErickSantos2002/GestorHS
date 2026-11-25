@@ -7,6 +7,8 @@ export interface RegistroHistorico {
   usuario_nome: string | null
   origem: string
   alteracoes: Record<string, [unknown, unknown]>
+  /** Id do cadastro absorvido por unificacao de onde esta linha veio; `null` = do proprio. */
+  absorvido_de: number | null
 }
 
 export const CAMPOS_ENDERECO = ['endereco', 'numero', 'complemento', 'bairro', 'municipio', 'estado', 'cep']
@@ -66,9 +68,25 @@ export function linhaEndereco(e: Record<string, unknown>): string {
 
 export type EnderecoRegistro = { antes: string | null; depois: string | null }
 
+/** Aplica um registro `alterado`/`criado` a uma trilha de estado (muta a trilha). */
+function passo(estado: Record<string, unknown>, r: RegistroHistorico, campos: string[]): EnderecoRegistro {
+  if (r.acao === 'criado') return { antes: null, depois: linhaEndereco(estado) }
+  const depois = linhaEndereco(estado)
+  for (const c of campos) estado[c] = r.alteracoes[c][0]
+  return { antes: linhaEndereco(estado), depois }
+}
+
+function lado(r: RegistroHistorico, campos: string[], i: 0 | 1): Record<string, unknown> {
+  return Object.fromEntries(campos.map((c) => [c, r.alteracoes[c][i]]))
+}
+
 /**
  * Reconstroi o endereco antes/depois de cada registro andando do mais novo para o mais
  * antigo a partir do cadastro atual — assim funciona mesmo sem o registro `criado`.
+ *
+ * Linhas vindas de um cadastro absorvido (`absorvido_de = X`) andam numa trilha propria,
+ * semeada pelo `unificado` de X (o estado final do absorvido): o endereco delas nunca foi o
+ * do sobrevivente, e misturar as duas trilhas contaminaria a reconstrucao.
  */
 export function enderecosPorRegistro(
   atual: Record<string, unknown>,
@@ -76,20 +94,25 @@ export function enderecosPorRegistro(
 ): Map<number, EnderecoRegistro> {
   const saida = new Map<number, EnderecoRegistro>()
   const estado: Record<string, unknown> = { ...atual }
+  const trilhas = new Map<number, Record<string, unknown>>()
   for (const r of registros) {
     if (r.acao === 'excluido') continue
     const campos = CAMPOS_ENDERECO.filter((c) => c in r.alteracoes)
+    const x = r.absorvido_de ?? null // `undefined` = API anterior ao campo
+    if (r.acao === 'unificado') {
+      if (x !== null) trilhas.set(x, lado(r, campos, 0))
+      if (campos.length > 0) saida.set(r.id, { antes: linhaEndereco(lado(r, campos, 0)), depois: null })
+      continue
+    }
     if (campos.length === 0) continue
-    if (r.acao === 'alterado') {
-      const depois = linhaEndereco(estado)
-      for (const c of campos) estado[c] = r.alteracoes[c][0]
-      saida.set(r.id, { antes: linhaEndereco(estado), depois })
-    } else if (r.acao === 'criado') {
-      saida.set(r.id, { antes: null, depois: linhaEndereco(estado) })
+    if (x === null) {
+      saida.set(r.id, passo(estado, r, campos))
     } else {
-      const antigo: Record<string, unknown> = {}
-      for (const c of campos) antigo[c] = r.alteracoes[c][0]
-      saida.set(r.id, { antes: linhaEndereco(antigo), depois: null })
+      const trilha = trilhas.get(x)
+      saida.set(r.id, trilha
+        ? passo(trilha, r, campos)
+        : { antes: r.acao === 'criado' ? null : linhaEndereco(lado(r, campos, 0)),
+            depois: linhaEndereco(lado(r, campos, 1)) })
     }
   }
   return saida
