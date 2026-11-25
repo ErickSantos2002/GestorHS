@@ -1,5 +1,6 @@
 import { apiJson, apiFetch, ApiError, mensagemDeErro } from '../../lib/api'
 import type { TinyStatus } from '../empresas/api'
+import type { RegistroHistorico } from '../historico/historico'
 
 export interface ClienteListItem {
   id: number
@@ -126,6 +127,7 @@ export interface ListarParams {
 }
 
 export const clientesApi = {
+  historico: (id: number) => apiJson<RegistroHistorico[]>(`/clientes/${id}/historico`),
   listar: (params: ListarParams = {}): Promise<ClientesPage> => {
     const sp = new URLSearchParams()
     if (params.q) sp.set('q', params.q)

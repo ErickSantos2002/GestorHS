@@ -9,6 +9,7 @@ import { ClienteDetailPage } from './clientes/ClienteDetailPage'
 import { ClienteLayout } from './clientes/ClienteLayout'
 import { ClienteDadosTab } from './clientes/ClienteDadosTab'
 import { ClienteEquipamentosTab } from './clientes/ClienteEquipamentosTab'
+import { ClienteHistoricoTab } from './clientes/ClienteHistoricoTab'
 import { EmpresasPage } from './empresas/EmpresasPage'
 import { FrotaPage } from './frota/FrotaPage'
 import { EquipamentoClienteDetailPage } from './frota/EquipamentoClienteDetailPage'
@@ -43,6 +44,7 @@ export default function AppRoutes() {
         <Route path="clientes/:id" element={<ClienteLayout />}>
           <Route index element={<ClienteDadosTab />} />
           <Route path="equipamentos" element={<ClienteEquipamentosTab />} />
+          <Route path="historico" element={<ClienteHistoricoTab />} />
           <Route path="equipamentos/novo" element={<EquipamentoClienteDetailPage embutido />} />
           <Route path="equipamentos/:aparelho" element={<EquipamentoClienteDetailPage embutido />} />
         </Route>
