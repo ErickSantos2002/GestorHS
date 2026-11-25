@@ -36,6 +36,7 @@ from app.models.proposta_versao import PropostaVersao
 from app.models.manutencao import Manutencao, ManutencaoServico, ManutencaoItem  # noqa: F401
 from app.models.nota_fiscal import NotaFiscal
 from app.models.cadastro_historico import CadastroHistorico
+import app.models.historico_eventos  # noqa: F401,E402  registra o gancho do historico na Session
 
 __all__ = [
     "Funcao", "Usuario", "UsuarioCliente", "Setor", "Categoria",

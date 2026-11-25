@@ -31,3 +31,12 @@ def test_tipo_de():
     assert tipo_de(Cliente()) == "cliente"
     assert tipo_de(Empresa()) == "empresa"
     assert tipo_de(object()) is None
+
+
+def test_diff_campo_so_no_depois():
+    assert diff({}, {"x": "a"}) == {"x": [None, "a"]}
+
+
+def test_normalizar_so_espacos_vira_nulo():
+    from app.core.historico_cadastro import normalizar
+    assert normalizar("   ") is None
