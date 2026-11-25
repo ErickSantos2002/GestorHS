@@ -1,4 +1,5 @@
 import { apiJson } from '../../lib/api'
+import type { RegistroHistorico } from '../historico/historico'
 
 export type TinyStatus = 'pendente' | 'enviada' | 'erro' | null
 
@@ -86,6 +87,7 @@ export const empresasApi = {
     apiJson<Empresa>(`/empresas/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   desativar: (id: number) => apiJson<Empresa>(`/empresas/${id}/desativar`, { method: 'POST' }),
   reativar: (id: number) => apiJson<Empresa>(`/empresas/${id}/reativar`, { method: 'POST' }),
+  historico: (id: number) => apiJson<RegistroHistorico[]>(`/empresas/${id}/historico`),
   reenviarTiny: (id: number) => apiJson<Empresa>(`/empresas/${id}/tiny`, { method: 'POST' }),
 }
 

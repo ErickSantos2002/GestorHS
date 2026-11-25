@@ -321,3 +321,86 @@ def test_unificar_sem_a_flag_deixa_o_patrimonio_repetido(db_session, par):
     aplicar(db_session, plano)
     db_session.commit()
     assert db_session.get(EquipamentoCliente, dele.id).patrimonio == "1"
+
+
+def test_unificar_move_historico(db_session):
+    from app.models.cadastro_historico import CadastroHistorico
+    from app.models.historico_eventos import definir_contexto
+    definir_contexto(db_session, None, "Script unificar_clientes")
+    fica = _cliente(db_session)
+    vai = _cliente(db_session, endereco="Rua do Absorvido")
+    vai.contato = "Fulano"
+    db_session.commit()
+    vai_id = vai.id
+    plano, recusas = planejar(db_session, fica.id, [vai_id], aceitar_divergencia=True)
+    assert recusas == []
+    aplicar(db_session, plano)
+    db_session.commit()
+
+    H = CadastroHistorico
+    assert db_session.query(H).filter_by(tipo="cliente", cadastro_id=vai_id).count() == 0
+    na_fica = db_session.query(H).filter_by(tipo="cliente", cadastro_id=fica.id).all()
+    assert len([h for h in na_fica if h.acao == "alterado"]) == 1
+    assert [h for h in na_fica if h.acao == "excluido"] == []
+    unif = [h for h in na_fica if h.acao == "unificado"]
+    assert len(unif) == 1
+    assert unif[0].alteracoes["endereco"] == ["Rua do Absorvido", None]
+    assert f"absorveu #{vai_id}" in unif[0].origem
+    assert unif[0].origem.startswith("Script unificar_clientes")
+
+
+def test_unificar_com_nome_longo_trunca_origem(db_session):
+    from app.models.cadastro_historico import CadastroHistorico
+    from app.models.historico_eventos import definir_contexto
+    definir_contexto(db_session, None, "Script unificar_clientes")
+    fica = _cliente(db_session)
+    vai = _cliente(db_session, nome="X" * 300)
+    plano, recusas = planejar(db_session, fica.id, [vai.id], aceitar_divergencia=True)
+    assert recusas == []
+    aplicar(db_session, plano)
+    db_session.commit()
+    unif = db_session.query(CadastroHistorico).filter_by(acao="unificado").one()
+    assert len(unif.origem) <= 255
+
+
+def test_unificar_marca_absorvido_de_nas_linhas_movidas(db_session):
+    from app.models.cadastro_historico import CadastroHistorico as H
+    fica = _cliente(db_session)
+    vai = _cliente(db_session, endereco="Rua do Absorvido")
+    vai.contato = "Fulano"
+    db_session.commit()
+    fica.contato = "Proprio"
+    db_session.commit()
+    vai_id = vai.id
+    plano, _ = planejar(db_session, fica.id, [vai_id], aceitar_divergencia=True)
+    aplicar(db_session, plano)
+    db_session.commit()
+
+    linhas = db_session.query(H).filter_by(tipo="cliente", cadastro_id=fica.id).all()
+    proprias = [h for h in linhas if h.absorvido_de is None]
+    do_absorvido = [h for h in linhas if h.absorvido_de == vai_id]
+    assert sorted(h.acao for h in proprias) == ["alterado", "criado"]
+    assert sorted(h.acao for h in do_absorvido) == ["alterado", "criado", "unificado"]
+
+
+def test_unificar_em_cadeia_preserva_absorvido_de_anterior(db_session):
+    """C absorvido por B, depois B absorvido por A: as linhas de C seguem marcadas com C."""
+    from app.models.cadastro_historico import CadastroHistorico as H
+    a = _cliente(db_session)
+    b = _cliente(db_session)
+    c = _cliente(db_session)
+    a_id, b_id, c_id = a.id, b.id, c.id
+    plano, _ = planejar(db_session, b_id, [c_id], aceitar_divergencia=True)
+    aplicar(db_session, plano)
+    db_session.commit()
+    plano, _ = planejar(db_session, a_id, [b_id], aceitar_divergencia=True)
+    aplicar(db_session, plano)
+    db_session.commit()
+
+    linhas = db_session.query(H).filter_by(tipo="cliente", cadastro_id=a_id).all()
+    por_origem = {}
+    for h in linhas:
+        por_origem.setdefault(h.absorvido_de, []).append(h.acao)
+    assert sorted(por_origem[None]) == ["criado"]
+    assert sorted(por_origem[b_id]) == ["criado", "unificado"]
+    assert sorted(por_origem[c_id]) == ["criado", "unificado"]

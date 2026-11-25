@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Table, TH, TD } from '../../components/ui/Table'
 import { Button } from '../../components/ui/Button'
@@ -7,8 +7,10 @@ import { Spinner } from '../../components/ui/Spinner'
 import { SearchBar } from '../../components/ui/SearchBar'
 import { PaginationOffset } from '../../components/ui/Pagination'
 import { PageContainer } from '../../components/ui/Page'
+import { Drawer } from '../../components/ui/Drawer'
+import { HistoricoCadastro } from '../historico/HistoricoCadastro'
 import { IconButton, IconButtonGroup } from '../../components/ui/IconButton'
-import { IconBan, IconPencil, IconRestore } from '../../components/ui/icons'
+import { IconBan, IconClock, IconPencil, IconRestore } from '../../components/ui/icons'
 import { ApiError } from '../../lib/api'
 import { formatarDocumento } from '../../lib/documento'
 import { cn } from '../../lib/utils'
@@ -30,6 +32,7 @@ export function EmpresasPage() {
   const [erro, setErro] = useState('')
   const [recarga, setRecarga] = useState(0)
   const [modal, setModal] = useState<{ empresa: Empresa | null } | null>(null)
+  const [historico, setHistorico] = useState<Empresa | null>(null)
   const [soErroTiny, setSoErroTiny] = useState(false)
   // Empresa com reenvio em andamento: dois syncs simultaneos da mesma empresa
   // criariam dois contatos no Tiny.
@@ -123,6 +126,9 @@ export function EmpresasPage() {
                   <IconButton label={podeEditar ? 'Editar' : 'Ver'} tone={podeEditar ? 'editar' : 'ver'} onClick={() => setModal({ empresa: emp })}>
                     <IconPencil className="w-4 h-4" />
                   </IconButton>
+                  <IconButton label="Histórico" tone="historico" onClick={() => setHistorico(emp)}>
+                    <IconClock className="w-4 h-4" />
+                  </IconButton>
                   {podeEditar && (
                     <IconButton label={emp.ativo ? 'Desativar' : 'Reativar'} tone={emp.ativo ? 'excluir' : 'ok'} onClick={() => void alternarAtivo(emp)}>
                       {emp.ativo ? <IconBan className="w-4 h-4" /> : <IconRestore className="w-4 h-4" />}
@@ -140,10 +146,19 @@ export function EmpresasPage() {
           ))}
         </Table>
       )}
+      <Drawer open={historico != null} onClose={() => setHistorico(null)} title={`Histórico — ${historico?.nome ?? ''}`}>
+        {historico && <HistoricoEmpresa empresa={historico} />}
+      </Drawer>
       {modal && (
         <EmpresaModal empresa={modal.empresa} onClose={() => setModal(null)}
           onSalvo={() => { setModal(null); setRecarga((n) => n + 1) }} />
       )}
     </PageContainer>
   )
+}
+
+function HistoricoEmpresa({ empresa }: { empresa: Empresa }) {
+  const id = empresa.id
+  const carregar = useCallback(() => empresasApi.historico(id), [id])
+  return <HistoricoCadastro carregar={carregar} atual={{ ...empresa }} />
 }

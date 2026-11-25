@@ -23,6 +23,7 @@ from app.core.empresa_servico import CAMPOS_EMPRESA, conferir_matriz, criar_empr
 from app.models.proposta import Proposta, PropostaItem, PropostaAparelho
 from app.models.proposta_versao import PropostaVersao
 from app.models import Cliente, Empresa, EquipamentoCliente
+from app.models.historico_eventos import definir_origem
 from app.schemas.empresa import EmpresaIn
 from app.schemas.proposta import PropostaCreate, PropostaUpdate, PropostaOut, DestinatarioIn
 
@@ -68,6 +69,8 @@ def _numero_do_cliente(valor: Optional[str]) -> Optional[int]:
 
 def _aplicar_destinatario(db: Session, proposta: Proposta, dest: DestinatarioIn) -> None:
     """Grava os dados no cadastro de origem e acerta `cliente`/`empresa` da proposta."""
+    # Callable: o numero so e' conhecido (e, no retry, so e' o final) no before_commit.
+    definir_origem(db, lambda: f"Proposta {proposta.numero}" if proposta.numero else "Proposta nova")
     if dest.tipo == "cliente":
         cliente = db.get(Cliente, dest.id)
         if cliente is None:

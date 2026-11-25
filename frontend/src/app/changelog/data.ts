@@ -23,6 +23,13 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.68.0',
+    data: '25/11/2026',
+    itens: [
+      { tipo: 'novidade', texto: 'Histórico de alterações no cadastro de clientes e empresas: toda mudança (pela tela ou pela proposta) fica registrada com quem alterou, quando e o valor anterior — os endereços antigos aparecem em destaque na aba Histórico.' },
+    ],
+  },
+  {
     versao: '1.67.1',
     data: '25/11/2026',
     itens: [

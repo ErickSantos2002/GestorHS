@@ -7,10 +7,13 @@ from app.models import Usuario, Cliente, EquipamentoCliente
 from app.api.deps import get_current_usuario, require_funcao, GESTOR_CADASTRO, EDITOR_CADASTRO
 from app.api.cadastros_common import excluir_protegido
 from app.api.exportar_common import carregar_ate_o_teto, nome_do_modelo, resposta_xlsx
+from app.models.historico_eventos import definir_contexto
 from app.core.busca import digitos_de_documento
 from app.core.config import settings
 from app.core.empresa_servico import DocumentoDuplicado, checar_documento_livre
 from app.core.exportacoes import COLUNAS_CLIENTES, linha_cliente
+from app.models.cadastro_historico import CadastroHistorico
+from app.schemas.cadastro_historico import HistoricoOut
 from app.schemas.clientes import ClienteListOut, ClientesPage, ClienteOut, ClienteCreate, ClienteUpdate
 
 router = APIRouter(prefix="/clientes", tags=["clientes"])
@@ -111,8 +114,18 @@ def obter(cliente_id: int, db: Session = Depends(get_db), _: Usuario = Depends(g
     return obj
 
 
+@router.get("/{cliente_id}/historico", response_model=list[HistoricoOut])
+def historico(cliente_id: int, db: Session = Depends(get_db), _: Usuario = Depends(get_current_usuario)):
+    if db.query(Cliente.id).filter(Cliente.id == cliente_id).first() is None:
+        raise HTTPException(status_code=404, detail="não encontrado")
+    return (db.query(CadastroHistorico)
+            .filter(CadastroHistorico.tipo == "cliente", CadastroHistorico.cadastro_id == cliente_id)
+            .order_by(CadastroHistorico.quando.desc(), CadastroHistorico.id.desc()).all())
+
+
 @router.post("", response_model=ClienteOut, status_code=status.HTTP_201_CREATED)
-def criar(dados: ClienteCreate, db: Session = Depends(get_db), _: Usuario = Depends(require_funcao(*GESTOR_CADASTRO))):
+def criar(dados: ClienteCreate, db: Session = Depends(get_db), usuario: Usuario = Depends(require_funcao(*GESTOR_CADASTRO))):
+    definir_contexto(db, usuario, "Tela de Clientes")
     _conferir_contra_empresas(db, dados.cgc, dados.cpf)
     obj = Cliente(**dados.model_dump())
     db.add(obj)
@@ -122,7 +135,8 @@ def criar(dados: ClienteCreate, db: Session = Depends(get_db), _: Usuario = Depe
 
 
 @router.patch("/{cliente_id}", response_model=ClienteOut)
-def atualizar(cliente_id: int, dados: ClienteUpdate, db: Session = Depends(get_db), _: Usuario = Depends(require_funcao(*EDITOR_CADASTRO))):
+def atualizar(cliente_id: int, dados: ClienteUpdate, db: Session = Depends(get_db), usuario: Usuario = Depends(require_funcao(*EDITOR_CADASTRO))):
+    definir_contexto(db, usuario, "Tela de Clientes")
     obj = db.query(Cliente).filter(Cliente.id == cliente_id).first()
     if obj is None:
         raise HTTPException(status_code=404, detail="não encontrado")
@@ -137,7 +151,8 @@ def atualizar(cliente_id: int, dados: ClienteUpdate, db: Session = Depends(get_d
 
 
 @router.delete("/{cliente_id}", status_code=status.HTTP_204_NO_CONTENT)
-def excluir(cliente_id: int, db: Session = Depends(get_db), _: Usuario = Depends(require_funcao(ADMIN))):
+def excluir(cliente_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(require_funcao(ADMIN))):
+    definir_contexto(db, usuario, "Tela de Clientes")
     obj = db.query(Cliente).filter(Cliente.id == cliente_id).first()
     if obj is None:
         raise HTTPException(status_code=404, detail="não encontrado")
