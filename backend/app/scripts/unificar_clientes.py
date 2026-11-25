@@ -35,6 +35,7 @@ from app.scripts.renumerar_patrimonios import aplicar as aplicar_patrimonio
 from app.scripts.renumerar_patrimonios import planejar as planejar_patrimonio
 from app.models import Cliente
 from app.models.database import SessionLocal
+from app.models.historico_eventos import definir_contexto, marcar_unificacao
 
 # TODA coluna que aponta para `clientes.id`. Esquecer uma deixa linha orfa
 # apontando para cadastro apagado (ou mata o DELETE na FK, no melhor caso).
@@ -251,6 +252,7 @@ def aplicar(db, plano, renumerar_patrimonio: bool = False) -> int:
             {"novo": s.id, "antigo": aid},
         ).rowcount
     for absorvido in plano["absorvidos"]:
+        marcar_unificacao(db, s.id, absorvido)
         db.delete(absorvido)
     if renumerar_patrimonio and plano["frota_absorvida"]:
         db.flush()          # a frota precisa ja estar sob o sobrevivente
@@ -275,6 +277,7 @@ def main() -> None:
     args = p.parse_args()
 
     db = SessionLocal()
+    definir_contexto(db, None, "Script unificar_clientes")
     try:
         if args.cgc:
             achados = localizar_por_cgc(db, args.cgc)

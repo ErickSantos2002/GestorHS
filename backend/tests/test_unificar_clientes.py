@@ -321,3 +321,29 @@ def test_unificar_sem_a_flag_deixa_o_patrimonio_repetido(db_session, par):
     aplicar(db_session, plano)
     db_session.commit()
     assert db_session.get(EquipamentoCliente, dele.id).patrimonio == "1"
+
+
+def test_unificar_move_historico(db_session):
+    from app.models.cadastro_historico import CadastroHistorico
+    from app.models.historico_eventos import definir_contexto
+    definir_contexto(db_session, None, "Script unificar_clientes")
+    fica = _cliente(db_session)
+    vai = _cliente(db_session, endereco="Rua do Absorvido")
+    vai.contato = "Fulano"
+    db_session.commit()
+    vai_id = vai.id
+    plano, recusas = planejar(db_session, fica.id, [vai_id], aceitar_divergencia=True)
+    assert recusas == []
+    aplicar(db_session, plano)
+    db_session.commit()
+
+    H = CadastroHistorico
+    assert db_session.query(H).filter_by(tipo="cliente", cadastro_id=vai_id).count() == 0
+    na_fica = db_session.query(H).filter_by(tipo="cliente", cadastro_id=fica.id).all()
+    assert len([h for h in na_fica if h.acao == "alterado"]) == 1
+    assert [h for h in na_fica if h.acao == "excluido"] == []
+    unif = [h for h in na_fica if h.acao == "unificado"]
+    assert len(unif) == 1
+    assert unif[0].alteracoes["endereco"] == ["Rua do Absorvido", None]
+    assert f"absorveu #{vai_id}" in unif[0].origem
+    assert unif[0].origem.startswith("Script unificar_clientes")
