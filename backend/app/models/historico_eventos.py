@@ -9,7 +9,7 @@ O nucleo puro (campos, normalizacao, diff) esta em `app/core/historico_cadastro.
 """
 from typing import Callable
 
-from sqlalchemy import event, inspect as sa_inspect, update
+from sqlalchemy import event, func, inspect as sa_inspect, update
 from sqlalchemy.orm import Session
 
 from app.core.historico_cadastro import campos_monitorados, diff, normalizar, snapshot, tipo_de
@@ -22,6 +22,7 @@ CHAVE_PENDENTES = "historico_pendentes"
 CHAVE_SUPRIMIR = "historico_suprimir"
 CHAVE_SEQ = "historico_seq"
 ORIGEM_PADRAO = "desconhecida"
+LIMITE_TEXTO = 255  # String(255) de `origem` e `usuario_nome`: o Postgres recusa o excesso
 
 Origem = str | Callable[[], str]
 
@@ -48,14 +49,18 @@ def definir_origem(db: Session, origem: Origem) -> None:
 def marcar_unificacao(db: Session, sobrevivente_id: int, absorvido: Cliente) -> None:
     """O historico do absorvido passa ao sobrevivente, o `excluido` dele some e o
     sobrevivente ganha um `unificado` com o cadastro absorvido como `[valor, None]`."""
-    db.execute(update(CadastroHistorico)
-               .where(CadastroHistorico.tipo == "cliente",
-                      CadastroHistorico.cadastro_id == absorvido.id)
-               .values(cadastro_id=sobrevivente_id))
+    # Uma instrucao so: reaponta e marca de onde veio. `absorvido_de` ja preenchido veio
+    # de uma unificacao anterior (cadeia) e o `coalesce` o mantem como estava.
+    H = CadastroHistorico
+    db.execute(update(H)
+               .where(H.tipo == "cliente", H.cadastro_id == absorvido.id)
+               .values(cadastro_id=sobrevivente_id,
+                       absorvido_de=func.coalesce(H.absorvido_de, absorvido.id)))
     suprimir_exclusao(db, "cliente", absorvido.id)
     alteracoes = {c: [v, None] for c, v in snapshot(absorvido).items() if v is not None}
     enfileirar_manual(db, "cliente", sobrevivente_id, "unificado", alteracoes,
-                      sufixo_origem=f" (absorveu #{absorvido.id} \u2014 {absorvido.nome})")
+                      sufixo_origem=f" (absorveu #{absorvido.id} \u2014 {absorvido.nome})",
+                      absorvido_de=absorvido.id)
 
 
 def suprimir_exclusao(db: Session, tipo: str, cadastro_id: int) -> None:
@@ -64,13 +69,14 @@ def suprimir_exclusao(db: Session, tipo: str, cadastro_id: int) -> None:
 
 
 def enfileirar_manual(db: Session, tipo: str, cadastro_id: int, acao: str,
-                      alteracoes: dict, sufixo_origem: str = "") -> None:
+                      alteracoes: dict, sufixo_origem: str = "",
+                      absorvido_de: int | None = None) -> None:
     """Pendente pronto, gravado como veio no proximo commit (sem diff, sem objeto).
     `sufixo_origem` e' acrescentado a origem do contexto so nesta linha."""
     seq = db.info[CHAVE_SEQ] = db.info.get(CHAVE_SEQ, 0) + 1
     _pendentes(db)[("manual", seq, tipo, cadastro_id)] = {
         "acao": acao, "tipo": tipo, "cadastro_id": cadastro_id, "alteracoes": alteracoes,
-        "sufixo_origem": sufixo_origem,
+        "sufixo_origem": sufixo_origem, "absorvido_de": absorvido_de,
     }
 
 
@@ -170,6 +176,10 @@ def _montar(session: Session, p: dict) -> tuple[int, dict]:
 
 @event.listens_for(Session, "before_commit")
 def _antes_do_commit(session: Session) -> None:
+    # Liberar um savepoint tambem dispara `before_commit`; quem grava e' so o commit da
+    # transacao de fora — os pendentes do savepoint seguem acumulados ate la.
+    if session.in_nested_transaction():
+        return
     session.flush()  # o que ainda nao foi enviado passa pelo before_flush
     pendentes = session.info.get(CHAVE_PENDENTES) or {}
     suprimir = session.info.get(CHAVE_SUPRIMIR) or set()
@@ -185,17 +195,21 @@ def _antes_do_commit(session: Session) -> None:
             cadastro_id, alt = _montar(session, p)
             if not alt:
                 continue
-        linhas.append((p["tipo"], cadastro_id, p["acao"], alt, p.get("sufixo_origem", "")))
+        linhas.append((p["tipo"], cadastro_id, p["acao"], alt, p.get("sufixo_origem", ""),
+                       p.get("absorvido_de")))
     _limpar(session)
     if not linhas:
         return
     if callable(origem):
         origem = origem()
     origem = origem or ORIGEM_PADRAO
-    for tipo, cadastro_id, acao, alt, sufixo in linhas:
+    nome = ctx.get("usuario_nome")
+    nome = nome[:LIMITE_TEXTO] if nome else nome
+    for tipo, cadastro_id, acao, alt, sufixo, absorvido_de in linhas:
         session.add(CadastroHistorico(
             tipo=tipo, cadastro_id=cadastro_id, acao=acao, alteracoes=alt,
-            origem=origem + sufixo, usuario=ctx.get("usuario"), usuario_nome=ctx.get("usuario_nome"),
+            origem=(origem + sufixo)[:LIMITE_TEXTO], usuario=ctx.get("usuario"),
+            usuario_nome=nome, absorvido_de=absorvido_de,
         ))
 
 

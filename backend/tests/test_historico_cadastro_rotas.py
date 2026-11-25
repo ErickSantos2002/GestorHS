@@ -132,6 +132,7 @@ def test_get_historico_ordem_desc(client_admin, db_session):
     assert len(corpo) >= 2
     assert corpo[0]["id"] > corpo[1]["id"]
     assert corpo[0]["alteracoes"]["endereco"][1] == "Rua B"
+    assert corpo[0]["absorvido_de"] is None
 
 
 def test_get_historico_404(client_admin):

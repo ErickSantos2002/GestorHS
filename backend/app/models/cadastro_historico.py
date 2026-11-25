@@ -10,6 +10,7 @@ class CadastroHistorico(Base):
 
     `cadastro_id` NAO tem FK, de proposito: o historico sobrevive a exclusao e a
     unificacao do cadastro. `alteracoes` e' `{campo: [antes, depois]}`.
+    `absorvido_de` separa, no sobrevivente, as linhas que vieram de um cadastro absorvido.
     """
     __tablename__ = "cadastro_historico"
     __table_args__ = (
@@ -19,13 +20,16 @@ class CadastroHistorico(Base):
         Index("ix_cadastro_historico_tipo_cadastro_quando", "tipo", "cadastro_id", "quando"),
     )
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     tipo = Column(String(10), nullable=False)
     cadastro_id = Column(Integer, nullable=False)
     acao = Column(String(10), nullable=False)
     quando = Column(DateTime(timezone=True), nullable=False,
                     default=lambda: datetime.now(timezone.utc))
     usuario = Column(Integer, ForeignKey("usuarios.id", ondelete="SET NULL"), nullable=True)
-    usuario_nome = Column(String(100), nullable=True)
-    origem = Column(String(100), nullable=False)
+    usuario_nome = Column(String(255), nullable=True)
+    origem = Column(String(255), nullable=False)
     alteracoes = Column(JSON, nullable=False)
+    # Linha que veio de um cadastro absorvido por `unificar_clientes`: o id dele (sem FK,
+    # o absorvido foi apagado). Nulo = historico do proprio cadastro.
+    absorvido_de = Column(Integer, nullable=True)

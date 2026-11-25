@@ -236,3 +236,24 @@ def test_excluido_de_empresa_resolve_matriz(db_session):
     exc = [h for h in _linhas(db_session, "empresa") if h.acao == "excluido"][0]
     assert exc.cadastro_id == eid
     assert exc.alteracoes["cliente"] == [{"id": 1, "nome": "Grupo X"}, None]
+
+
+def test_release_de_savepoint_nao_grava_antes_da_transacao_externa(db_session):
+    """Liberar um savepoint dispara `before_commit`; so o commit de fora grava."""
+    c = _cliente(db_session)
+    with db_session.begin_nested():
+        c.endereco = "Rua Interna"
+    c.bairro = "Centro"
+    db_session.commit()
+    alt = _alterados(db_session)
+    assert len(alt) == 1
+    assert set(alt[0].alteracoes) == {"endereco", "bairro"}
+
+
+def test_usuario_nome_longo_e_truncado(db_session):
+    from types import SimpleNamespace
+    definir_contexto(db_session, SimpleNamespace(id=None, nome="N" * 300), "O" * 300)
+    _cliente(db_session)
+    h = _linhas(db_session)[0]
+    assert len(h.usuario_nome) <= 255
+    assert len(h.origem) <= 255

@@ -21,14 +21,14 @@ def upgrade():
         sa.Column("acao", sa.String(10), nullable=False),
         sa.Column("quando", sa.DateTime(timezone=True), nullable=False),
         sa.Column("usuario", sa.Integer(), sa.ForeignKey("usuarios.id", ondelete="SET NULL"), nullable=True),
-        sa.Column("usuario_nome", sa.String(100), nullable=True),
-        sa.Column("origem", sa.String(100), nullable=False),
+        sa.Column("usuario_nome", sa.String(255), nullable=True),
+        sa.Column("origem", sa.String(255), nullable=False),
         sa.Column("alteracoes", sa.JSON(), nullable=False),
+        sa.Column("absorvido_de", sa.Integer(), nullable=True),
         sa.CheckConstraint("tipo IN ('cliente', 'empresa')", name="ck_cadastro_historico_tipo"),
         sa.CheckConstraint("acao IN ('criado', 'alterado', 'excluido', 'unificado')",
                            name="ck_cadastro_historico_acao"),
     )
-    op.create_index("ix_cadastro_historico_id", "cadastro_historico", ["id"])
     op.create_index("ix_cadastro_historico_tipo_cadastro_quando", "cadastro_historico",
                     ["tipo", "cadastro_id", "quando"])
 

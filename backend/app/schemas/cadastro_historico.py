@@ -15,3 +15,4 @@ class HistoricoOut(BaseModel):
     usuario_nome: str | None = None
     origem: str
     alteracoes: dict[str, list[Any]]
+    absorvido_de: int | None = None
