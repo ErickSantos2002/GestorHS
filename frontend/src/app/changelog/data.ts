@@ -23,6 +23,13 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.67.1',
+    data: '25/11/2026',
+    itens: [
+      { tipo: 'correcao', texto: 'Empresa cujo contato está bloqueado no Tiny não fica mais recusando a edição com "situação não permitida": a página Empresas passa a avisar que o contato está bloqueado lá — desbloqueie no Tiny e use Reenviar.' },
+    ],
+  },
+  {
     versao: '1.67.0',
     data: '18/11/2026',
     itens: [
