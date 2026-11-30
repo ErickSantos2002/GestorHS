@@ -23,6 +23,13 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.68.1',
+    data: '30/11/2026',
+    itens: [
+      { tipo: 'melhoria', texto: 'Abertura e edição da OS: "Adaptador de Sopro" entrou na lista de acessórios que vieram com o aparelho.' },
+    ],
+  },
+  {
     versao: '1.68.0',
     data: '25/11/2026',
     itens: [
