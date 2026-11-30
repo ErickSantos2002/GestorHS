@@ -11,6 +11,9 @@ CHECKLIST_ACESSORIOS: dict[int, str] = {
     7: "Impressora",
     8: "Maleta",
     9: "Nf de Remessa",
+    # 10 e 11 existem em ~980 OS do legado (ate a 10831) com significado desconhecido
+    # e sao ignorados na leitura. NAO reusar: o rotulo novo apareceria nessas OS antigas.
+    12: "Adaptador de Sopro",
 }
 
 # Opções fixas do select "Condição de chegada".

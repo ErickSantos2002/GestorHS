@@ -15,6 +15,8 @@ export const CHECKLIST_ACESSORIOS: { id: number; label: string }[] = [
   { id: 7, label: 'Impressora' },
   { id: 8, label: 'Maleta' },
   { id: 9, label: 'Nf de Remessa' },
+  // 10 e 11 ficam reservados: o legado gravou esses ids (ver core/recebimento.py).
+  { id: 12, label: 'Adaptador de Sopro' },
 ]
 
 export const CONDICOES_CHEGADA = [
