@@ -66,6 +66,19 @@ describe('FaturamentoSecao', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
+  it('aviso de proprio destinatario some quando o destinatario muda', async () => {
+    buscar.mockResolvedValue([CLIENTE])
+    const props = {
+      ligado: true, valor: null, copia: null, orfa: false, onLigar: vi.fn(), onChange: vi.fn(),
+    }
+    const { rerender } = render(<FaturamentoSecao {...props} destinatario={{ tipo: 'cliente', id: 5 }} />)
+    fireEvent.change(screen.getByPlaceholderText(BUSCA_FAT), { target: { value: 'rumo' } })
+    fireEvent.click(await screen.findByRole('button', { name: /Rumo Matriz/ }))
+    expect(screen.getByText('O faturamento não pode ser o próprio destinatário')).toBeInTheDocument()
+    rerender(<FaturamentoSecao {...props} destinatario={{ tipo: 'empresa', id: 9 }} />)
+    expect(screen.queryByText('O faturamento não pode ser o próprio destinatário')).toBeNull()
+  })
+
   it('escolhido mostra o resumo so de leitura e trocar limpa a escolha', () => {
     const { onChange } = renderSecao({
       ligado: true, valor: { tipo: 'empresa', id: 9 },
@@ -107,7 +120,11 @@ describe('faturamento (regras)', () => {
 
   it('orfa sem toque nao envia o campo', () => {
     expect('faturamento' in camposFaturamento(orfa)).toBe(false)
-    expect(problemaFaturamento(orfa, { tipo: 'cliente', id: 5 })).toBeNull()
+    expect(problemaFaturamento(orfa, { tipo: 'cliente', id: 5 }, { editando: true })).toBeNull()
+  })
+
+  it('orfa fora da edicao (criar/duplicar) exige escolha: omitir no POST seria sem faturamento', () => {
+    expect(problemaFaturamento(orfa, { tipo: 'cliente', id: 5 }, { editando: false })).toBe('Escolha o cadastro de faturamento')
   })
 
   it('orfa desligada manda null; orfa com nova escolha manda a escolha', () => {
@@ -117,13 +134,13 @@ describe('faturamento (regras)', () => {
   })
 
   it('ligado sem escolha bloqueia salvar', () => {
-    expect(problemaFaturamento(ligarFaturamento(true), null)).toBe('Escolha o cadastro de faturamento')
+    expect(problemaFaturamento(ligarFaturamento(true), null, { editando: false })).toBe('Escolha o cadastro de faturamento')
   })
 
   it('faturamento igual ao destinatario bloqueia salvar', () => {
     const e = escolherFaturamento({ tipo: 'cliente', id: 5 })
-    expect(problemaFaturamento(e, { tipo: 'cliente', id: 5 })).toBe('O faturamento não pode ser o próprio destinatário')
-    expect(problemaFaturamento(e, { tipo: 'empresa', id: 5 })).toBeNull()
+    expect(problemaFaturamento(e, { tipo: 'cliente', id: 5 }, { editando: false })).toBe('O faturamento não pode ser o próprio destinatário')
+    expect(problemaFaturamento(e, { tipo: 'empresa', id: 5 }, { editando: false })).toBeNull()
   })
 
   it('estado da proposta: vinculada, orfa e sem faturamento', () => {

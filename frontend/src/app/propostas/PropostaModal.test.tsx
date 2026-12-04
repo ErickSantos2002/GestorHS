@@ -636,6 +636,23 @@ describe('PropostaModal — faturar em outro CNPJ', () => {
     expect('faturamento' in payload).toBe(false)
   })
 
+  it('duplicar orfa exige escolher outro cadastro ou desligar', async () => {
+    // O POST trata chave ausente como "sem faturamento": omitir aqui faturaria
+    // no destinatario com a tela mostrando "Faturar em outro CNPJ" ligado.
+    propostasObter.mockResolvedValue({ ...PROPOSTA_BASE, faturamento: COPIA_FAT, faturar_cliente: null, faturar_empresa: null })
+    render(<PropostaModal duplicarDe={900} onClose={vi.fn()} />)
+    expect(await screen.findByText('O cadastro de faturamento não existe mais — escolha outro ou desligue')).toBeInTheDocument()
+    await screen.findByLabelText('Bafômetro X')
+    await prontoParaSalvar()
+    fireEvent.click(screen.getByText('Criar Proposta'))
+    expect(await screen.findByText('Escolha o cadastro de faturamento')).toBeInTheDocument()
+    expect(propostasCriar).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByLabelText('Faturar em outro CNPJ'))
+    fireEvent.click(screen.getByText('Criar Proposta'))
+    await waitFor(() => expect(propostasCriar).toHaveBeenCalled())
+    expect(propostasCriar.mock.calls[0][0].faturamento).toBeNull()
+  })
+
   it('duplicar leva o faturamento da original', async () => {
     propostasObter.mockResolvedValue({ ...PROPOSTA_BASE, faturamento: COPIA_FAT, faturar_cliente: null, faturar_empresa: 9 })
     render(<PropostaModal duplicarDe={900} onClose={vi.fn()} />)

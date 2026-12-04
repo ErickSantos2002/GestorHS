@@ -40,15 +40,18 @@ export function FaturamentoSecao({ ligado, valor, copia, orfa, destinatario, onL
   onLigar: (ligado: boolean) => void
   onChange: (v: FaturamentoVinculo | null, resumo?: ResumoFaturamento) => void
 }) {
-  const [recusado, setRecusado] = useState(false)
+  // Guarda QUAL cadastro foi recusado: o aviso so vale enquanto ele ainda for o
+  // destinatario (trocar o destinatario apaga o aviso sem efeito).
+  const [recusado, setRecusado] = useState<FaturamentoVinculo | null>(null)
+  const mostrarRecusa = mesmoCadastro(recusado, destinatario)
 
   function escolher(r: DestinatarioResultado) {
     const v: FaturamentoVinculo = { tipo: r.tipo, id: r.id }
     if (mesmoCadastro(v, destinatario)) {
-      setRecusado(true)
+      setRecusado(v)
       return
     }
-    setRecusado(false)
+    setRecusado(null)
     onChange(v, { nome: r.nome, documento: r.documento, municipio: r.municipio, estado: r.estado })
   }
 
@@ -58,7 +61,7 @@ export function FaturamentoSecao({ ligado, valor, copia, orfa, destinatario, onL
         <input
           type="checkbox"
           checked={ligado}
-          onChange={(e) => { setRecusado(false); onLigar(e.target.checked) }}
+          onChange={(e) => { setRecusado(null); onLigar(e.target.checked) }}
           className="h-4 w-4 rounded border-border text-primary focus:ring-primary/50"
         />
         Faturar em outro CNPJ
@@ -79,7 +82,7 @@ export function FaturamentoSecao({ ligado, valor, copia, orfa, destinatario, onL
                 onEscolher={escolher}
                 placeholder="Buscar o cadastro de faturamento por nome, CNPJ ou CPF"
               />
-              {recusado && <p className="text-xs font-medium text-danger">{MSG_FATURAMENTO_PROPRIO}</p>}
+              {mostrarRecusa && <p className="text-xs font-medium text-danger">{MSG_FATURAMENTO_PROPRIO}</p>}
             </>
           )}
         </div>

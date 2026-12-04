@@ -514,7 +514,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
       outrosItens: form.outros_itens,
       carregando: carregandoDestinatario,
     })
-    const problemaFat = problema ?? problemaFaturamento(faturamento, destinatarioAtual)
+    const problemaFat = problema ?? problemaFaturamento(faturamento, destinatarioAtual, { editando })
     if (problemaFat) {
       setTentouSalvar(true)
       setErro(problemaFat)

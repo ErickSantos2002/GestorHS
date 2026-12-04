@@ -20,7 +20,9 @@ export interface EstadoFaturamento {
   /**
    * Proposta aberta com copia de faturamento mas sem a FK (cadastro apagado ou
    * unificado) e o usuario ainda nao mexeu na secao. Enquanto for verdade, o
-   * campo NAO vai no payload: o PUT nao mexe no faturamento salvo.
+   * campo NAO vai no payload: o PUT nao mexe no faturamento salvo. Fora da
+   * edicao (criar/duplicar) isso nao vale — no POST chave ausente e' "sem
+   * faturamento" —, entao ali a orfa bloqueia o salvar ate escolher ou desligar.
    */
   orfa: boolean
 }
@@ -62,8 +64,11 @@ export function escolherFaturamento(valor: FaturamentoVinculo | null, resumo?: R
 }
 
 /** Mensagem que bloqueia o salvar, ou null. */
-export function problemaFaturamento(e: EstadoFaturamento, destinatario: FaturamentoVinculo | null): string | null {
-  if (e.orfa || !e.ligado) return null
+export function problemaFaturamento(
+  e: EstadoFaturamento, destinatario: FaturamentoVinculo | null, { editando }: { editando: boolean },
+): string | null {
+  if (!e.ligado) return null
+  if (e.orfa) return editando ? null : MSG_ESCOLHA_FATURAMENTO
   if (e.valor == null) return MSG_ESCOLHA_FATURAMENTO
   if (mesmoCadastro(e.valor, destinatario)) return MSG_FATURAMENTO_PROPRIO
   return null
