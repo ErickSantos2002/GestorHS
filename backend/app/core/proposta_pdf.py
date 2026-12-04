@@ -361,6 +361,52 @@ table.totais th.right {
 """
 
 
+def _rotulo_documento(doc: Optional[str]) -> str:
+    """`CNPJ` (14 dígitos) ou `CPF` (11); vazio se o documento não for nenhum dos dois."""
+    n = len(re.sub(r"\D", "", str(doc or "")))
+    return "CNPJ" if n == 14 else "CPF" if n == 11 else ""
+
+
+def _linhas_cadastro(copia: dict) -> str:
+    """Linhas de uma cópia de cadastro (razão social, documento, IE, endereço,
+    cidade/UF — CEP, fone e e-mail), uma por `<br>`, só as que têm valor."""
+    linhas = []
+    if copia.get("nome"):
+        linhas.append(f"<strong>{_esc(copia['nome'])}</strong>")
+    if copia.get("documento"):
+        linhas.append(f"CPF/CNPJ: {_fmt_documento(copia['documento'])}")
+    if copia.get("inscricao_estadual"):
+        linhas.append(f"Insc. estadual: {_esc(copia['inscricao_estadual'])}")
+    endereco = linha_endereco(copia)
+    if endereco:
+        linhas.append(_esc(endereco))
+    cidade = _esc(" - ".join(x for x in (copia.get("municipio"), copia.get("estado")) if x))
+    if copia.get("cep"):
+        cidade = f"{cidade} — CEP: {_fmt_cep(copia['cep'])}" if cidade else f"CEP: {_fmt_cep(copia['cep'])}"
+    if cidade:
+        linhas.append(cidade)
+    contato = []
+    if copia.get("telefone"):
+        contato.append(f"Fone: {_esc(copia['telefone'])}")
+    if copia.get("email"):
+        contato.append(f"E-mail: {_esc(copia['email'])}")
+    if contato:
+        linhas.append(" &nbsp;&middot;&nbsp; ".join(contato))
+    return "".join(f"{l}<br>" for l in linhas)
+
+
+def _frase_faturamento(dest: Optional[dict], fat: dict) -> str:
+    """Frase que separa de quem são os equipamentos de quem recebe a nota."""
+    def parte(d):
+        nome = f"<strong>{_esc((d or {}).get('nome') or '—')}</strong>"
+        rot = _rotulo_documento((d or {}).get("documento"))
+        return f"{nome} ({rot} {_fmt_documento(d['documento'])})" if rot else nome
+    return (
+        f"Os equipamentos desta proposta pertencem a {parte(dest)}. "
+        f"O faturamento será emitido em nome de {parte(fat)}."
+    )
+
+
 def montar_html(proposta, cliente) -> str:
     """Monta o HTML COMPLETO (documento com <html>/<head>/<body>) da Proposta
     Técnica, pronto para `renderizar_pdf`. `proposta` é o modelo `Proposta`
@@ -528,22 +574,39 @@ def montar_html(proposta, cliente) -> str:
     if not linhas_endereco:
         linhas_endereco = "—"
 
-    # ── Bloco de endereço: 1 caixa dividida ao meio (Cliente | Entrega) quando há entrega diferente ──
-    if proposta.endereco_entrega_diferente and linhas_entrega:
+    # ── Bloco de endereço: 1 caixa dividida em colunas (Cliente | Faturamento | Entrega) ──
+    tem_entrega = bool(proposta.endereco_entrega_diferente and linhas_entrega)
+    fat = proposta.faturamento
+    if fat or tem_entrega:
+        colunas = []
+        if fat:
+            colunas.append(("Cliente (equipamentos)", linhas_endereco))
+            colunas.append(("Faturamento", _linhas_cadastro(fat) or "—"))
+        else:
+            colunas.append(("Endereço do Cliente", linhas_endereco))
+        if tem_entrega:
+            colunas.append(("Endereço de Entrega", linhas_entrega))
+        # largura explicita so quando ha faturamento: sem ele o HTML fica como era
+        estilo = f' style="width:{100 // len(colunas)}%"' if fat else ""
+        celulas = "".join(
+            f"""
+      <td class="ec-cell"{estilo}>
+        <div class="ec-title">{titulo}</div>
+        {conteudo}
+      </td>"""
+            for titulo, conteudo in colunas
+        )
+        frase = (
+            f"""
+  <div style="margin-top:6px;padding:6px 10px;border:1px solid #999;background:#f3f3f3;font-size:13px;line-height:1.5;">{_frase_faturamento(dest, fat)}</div>"""
+            if fat else ""
+        )
         bloco_endereco = f"""
 <div class="secao">
   <table class="endereco-tbl">
-    <tr>
-      <td class="ec-cell">
-        <div class="ec-title">Endereço do Cliente</div>
-        {linhas_endereco}
-      </td>
-      <td class="ec-cell">
-        <div class="ec-title">Endereço de Entrega</div>
-        {linhas_entrega}
-      </td>
+    <tr>{celulas}
     </tr>
-  </table>
+  </table>{frase}
 </div>"""
     else:
         bloco_endereco = f"""
