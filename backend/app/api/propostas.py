@@ -155,6 +155,35 @@ def _agendar_cliente_no_tiny(db: Session, background_tasks: BackgroundTasks, pro
     background_tasks.add_task(_tiny_cliente_seguro, proposta.cliente)
 
 
+def _agendar_faturamento_no_tiny(db: Session, background_tasks: BackgroundTasks, proposta) -> None:
+    """O cadastro de faturamento (outro CNPJ) tambem precisa existir no Tiny.
+
+    So cria ou adota: cadastro com `tiny_id` nao gasta chamada, e em `erro` fica
+    como esta (recusa que nao muda sozinha). Independe de o faturamento ter mudado.
+    """
+    if not tiny_client.integracao_ativa():
+        return
+    alvos = ((Cliente, proposta.faturar_cliente, _tiny_cliente_seguro),
+             (Empresa, proposta.faturar_empresa, _tiny_seguro))
+    for modelo, alvo_id, seguro in alvos:
+        if alvo_id is None:
+            continue
+        try:
+            cadastro = db.get(modelo, alvo_id)
+            if cadastro is None or cadastro.tiny_id or cadastro.tiny_status == "erro":
+                continue
+            cadastro.tiny_status = "pendente"
+            cadastro.tiny_erro = None
+            db.commit()
+        except Exception:  # noqa: BLE001 - a proposta ja foi salva
+            logger.exception("falha ao marcar o faturamento %s como pendente no Tiny", alvo_id)
+            try:
+                db.rollback()
+            except Exception:  # noqa: BLE001
+                pass
+        background_tasks.add_task(seguro, alvo_id)
+
+
 # ---------------------------------------------------------------------------
 # Listar / criar
 # ---------------------------------------------------------------------------
@@ -296,6 +325,7 @@ def criar(
     saida = ps.montar_saida(db, proposta)
     _agendar_empresa_no_tiny(db, background_tasks, proposta)
     _agendar_cliente_no_tiny(db, background_tasks, proposta)
+    _agendar_faturamento_no_tiny(db, background_tasks, proposta)
     return saida
 
 
@@ -423,6 +453,7 @@ def duplicar(
                                                       original.faturamento))
     saida = ps.montar_saida(db, nova)
     _agendar_cliente_no_tiny(db, background_tasks, nova)
+    _agendar_faturamento_no_tiny(db, background_tasks, nova)
     return saida
 
 
@@ -500,6 +531,7 @@ def atualizar(
     saida = ps.montar_saida(db, atualizado)
     _agendar_empresa_no_tiny(db, background_tasks, atualizado)
     _agendar_cliente_no_tiny(db, background_tasks, atualizado)
+    _agendar_faturamento_no_tiny(db, background_tasks, atualizado)
     return saida
 
 
