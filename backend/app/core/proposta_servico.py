@@ -237,7 +237,7 @@ def criar_proposta(db: Session, dados: PropostaCreate, vendedor: str, *,
     novo (até 5x). Cada tentativa refaz tudo, inclusive a Empresa nova, que o
     rollback levou junto.
     """
-    payload = dados.model_dump(exclude={"itens", "aparelhos", "vendedor", "destinatario"})
+    payload = dados.model_dump(exclude={"itens", "aparelhos", "vendedor", "destinatario", "faturamento"})
     ultimo_exc: Optional[IntegrityError] = None
     for _ in range(5):
         proposta = Proposta(numero=proximo_numero(db), vendedor=vendedor, **payload)
@@ -288,7 +288,7 @@ def atualizar_proposta(db: Session, proposta: Proposta, dados: PropostaUpdate,
         print(f"[PROPOSTA-VERSAO] erro ao arquivar versao da proposta {proposta.id}: {e}")
 
     # vendedor e imutavel: sempre o do criador, nunca sobrescrito por update.
-    payload = dados.model_dump(exclude_unset=True, exclude={"itens", "aparelhos", "vendedor", "destinatario"})
+    payload = dados.model_dump(exclude_unset=True, exclude={"itens", "aparelhos", "vendedor", "destinatario", "faturamento"})
     for k, v in payload.items():
         if v is None and k in NON_NULLABLE:
             continue

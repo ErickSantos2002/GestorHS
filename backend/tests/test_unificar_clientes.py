@@ -404,3 +404,16 @@ def test_unificar_em_cadeia_preserva_absorvido_de_anterior(db_session):
     assert sorted(por_origem[None]) == ["criado"]
     assert sorted(por_origem[b_id]) == ["criado", "unificado"]
     assert sorted(por_origem[c_id]) == ["criado", "unificado"]
+
+
+def test_reaponta_faturar_cliente_da_proposta(db_session, par):
+    from app.models import Proposta
+    fica, vai = par
+    p = Proposta(numero=9001, cliente=fica.id, faturar_cliente=vai.id)
+    db_session.add(p); db_session.commit()
+
+    plano, recusas = planejar(db_session, fica.id, [vai.id])
+    assert recusas == []
+    aplicar(db_session, plano); db_session.commit()
+    db_session.refresh(p)
+    assert p.faturar_cliente == fica.id
