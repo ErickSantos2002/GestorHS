@@ -418,7 +418,9 @@ def duplicar(
     with _erros_de_destinatario(db):
         nova = ps.criar_proposta(db, dados, vendedor=usuario.nome,
                                  vinculo=(original.cliente, original.empresa),
-                                 copia=ps.destinatario_atual(original))
+                                 copia=ps.destinatario_atual(original),
+                                 faturamento_copiado=(original.faturar_cliente, original.faturar_empresa,
+                                                      original.faturamento))
     saida = ps.montar_saida(db, nova)
     _agendar_cliente_no_tiny(db, background_tasks, nova)
     return saida
