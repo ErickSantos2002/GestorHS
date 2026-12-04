@@ -1,9 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 
-vi.mock('../../auth/AuthContext', () => ({
-  useAuth: () => ({ user: { id: 1, nome: 'Erick Santos', email: 'erick@hs.com', funcao_id: 1, funcao: 'Administrador' } }),
-}))
+// `user` estavel entre renders, como no AuthContext real: o efeito de duplicar
+// depende dele e um objeto novo a cada render o reexecutaria sem parar.
+vi.mock('../../auth/AuthContext', () => {
+  const user = { id: 1, nome: 'Erick Santos', email: 'erick@hs.com', funcao_id: 1, funcao: 'Administrador' }
+  return { useAuth: () => ({ user }) }
+})
 
 // react-quill-new nao roda bem em jsdom (Range/getSelection); mockamos o
 // wrapper por um textarea simples controlado, suficiente para testar o fluxo
@@ -542,6 +545,106 @@ describe('PropostaModal — destinatario', () => {
     fireEvent.click(screen.getByText('Criar Proposta'))
     expect(await screen.findByText('Escolha o destinatário antes de salvar a proposta.')).toBeInTheDocument()
     expect(propostasCriar).not.toHaveBeenCalled()
+  })
+})
+
+describe('PropostaModal — faturar em outro CNPJ', () => {
+  const BUSCA_FAT = /Buscar o cadastro de faturamento/
+  const COPIA_FAT = {
+    tipo: 'empresa', id: 9, nome: 'Filial Norte', documento: '11222333000181', cep: null, endereco: null,
+    numero: null, complemento: null, bairro: null, municipio: 'Joao Neiva', estado: 'ES', email: null,
+    telefone: null, inscricao_estadual: null, matriz_id: 5, matriz_nome: 'Cliente Teste',
+  }
+
+  async function prontoParaSalvar() {
+    await aplicarModelo()
+    preencherObrigatorios()
+  }
+
+  it('liga e escolhe cadastro -> payload {tipo, id}', async () => {
+    render(<PropostaModal onClose={vi.fn()} />)
+    await selecionarCliente()
+    fireEvent.click(screen.getByLabelText('Faturar em outro CNPJ'))
+    destinatariosBuscar.mockResolvedValue([RESULTADO_EMPRESA])
+    fireEvent.change(screen.getByPlaceholderText(BUSCA_FAT), { target: { value: 'Filial' } })
+    fireEvent.click(await screen.findByRole('button', { name: /Filial Norte/ }))
+    await prontoParaSalvar()
+    fireEvent.click(screen.getByText('Criar Proposta'))
+    await waitFor(() => expect(propostasCriar).toHaveBeenCalled())
+    expect(propostasCriar.mock.calls[0][0].faturamento).toEqual({ tipo: 'empresa', id: 9 })
+  })
+
+  it('proposta nova sem faturamento manda faturamento null', async () => {
+    render(<PropostaModal onClose={vi.fn()} />)
+    await selecionarCliente()
+    await prontoParaSalvar()
+    fireEvent.click(screen.getByText('Criar Proposta'))
+    await waitFor(() => expect(propostasCriar).toHaveBeenCalled())
+    expect(propostasCriar.mock.calls[0][0].faturamento).toBeNull()
+  })
+
+  it('abre proposta com faturamento com checkbox ligado', async () => {
+    propostasObter.mockResolvedValue({ ...PROPOSTA_BASE, faturamento: COPIA_FAT, faturar_cliente: null, faturar_empresa: 9 })
+    render(<PropostaModal propostaId={900} onClose={vi.fn()} />)
+    const caixa = (await screen.findByLabelText('Faturar em outro CNPJ')) as HTMLInputElement
+    expect(caixa.checked).toBe(true)
+    expect(screen.getByText(/11\.222\.333\/0001-81/)).toBeInTheDocument()
+  })
+
+  it('desliga -> payload faturamento null', async () => {
+    propostasObter.mockResolvedValue({ ...PROPOSTA_BASE, faturamento: COPIA_FAT, faturar_cliente: null, faturar_empresa: 9 })
+    propostasAtualizar.mockResolvedValue({ id: 900 })
+    render(<PropostaModal propostaId={900} onClose={vi.fn()} />)
+    fireEvent.click(await screen.findByLabelText('Faturar em outro CNPJ'))
+    await screen.findByLabelText('Bafômetro X')
+    await prontoParaSalvar()
+    fireEvent.click(screen.getByText('Salvar Alterações'))
+    await waitFor(() => expect(propostasAtualizar).toHaveBeenCalled())
+    expect(propostasAtualizar.mock.calls[0][1].faturamento).toBeNull()
+  })
+
+  it('ligado sem escolha bloqueia salvar', async () => {
+    render(<PropostaModal onClose={vi.fn()} />)
+    await selecionarCliente()
+    fireEvent.click(screen.getByLabelText('Faturar em outro CNPJ'))
+    await prontoParaSalvar()
+    fireEvent.click(screen.getByText('Criar Proposta'))
+    expect(await screen.findByText('Escolha o cadastro de faturamento')).toBeInTheDocument()
+    expect(propostasCriar).not.toHaveBeenCalled()
+  })
+
+  it('recusa o proprio destinatario', async () => {
+    render(<PropostaModal onClose={vi.fn()} />)
+    await selecionarCliente()
+    fireEvent.click(screen.getByLabelText('Faturar em outro CNPJ'))
+    fireEvent.change(screen.getByPlaceholderText(BUSCA_FAT), { target: { value: 'Cliente' } })
+    fireEvent.click(await screen.findByRole('button', { name: /Cliente Teste/ }))
+    expect(screen.getByText('O faturamento não pode ser o próprio destinatário')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText(BUSCA_FAT)).toBeInTheDocument()
+  })
+
+  it('orfa sem toque nao envia o campo', async () => {
+    propostasObter.mockResolvedValue({ ...PROPOSTA_BASE, faturamento: COPIA_FAT, faturar_cliente: null, faturar_empresa: null })
+    propostasAtualizar.mockResolvedValue({ id: 900 })
+    render(<PropostaModal propostaId={900} onClose={vi.fn()} />)
+    expect(await screen.findByText('O cadastro de faturamento não existe mais — escolha outro ou desligue')).toBeInTheDocument()
+    await screen.findByLabelText('Bafômetro X')
+    await prontoParaSalvar()
+    fireEvent.click(screen.getByText('Salvar Alterações'))
+    await waitFor(() => expect(propostasAtualizar).toHaveBeenCalled())
+    const payload = propostasAtualizar.mock.calls[0][1]
+    expect('faturamento' in payload).toBe(false)
+  })
+
+  it('duplicar leva o faturamento da original', async () => {
+    propostasObter.mockResolvedValue({ ...PROPOSTA_BASE, faturamento: COPIA_FAT, faturar_cliente: null, faturar_empresa: 9 })
+    render(<PropostaModal duplicarDe={900} onClose={vi.fn()} />)
+    expect(((await screen.findByLabelText('Faturar em outro CNPJ')) as HTMLInputElement).checked).toBe(true)
+    await screen.findByLabelText('Bafômetro X')
+    await prontoParaSalvar()
+    fireEvent.click(screen.getByText('Criar Proposta'))
+    await waitFor(() => expect(propostasCriar).toHaveBeenCalled())
+    expect(propostasCriar.mock.calls[0][0].faturamento).toEqual({ tipo: 'empresa', id: 9 })
   })
 })
 

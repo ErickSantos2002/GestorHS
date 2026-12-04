@@ -81,6 +81,15 @@ export interface DestinatarioCopia {
   matriz_nome?: string | null
 }
 
+/** Cadastro (Cliente ou Empresa) em cujo CNPJ a proposta e' faturada. */
+export interface FaturamentoVinculo {
+  tipo: 'cliente' | 'empresa'
+  id: number
+}
+
+/** Copia congelada do cadastro de faturamento (`propostas.faturamento`). */
+export type FaturamentoCopia = DestinatarioCopia & { inscricao_estadual?: string | null }
+
 export interface PropostaBase {
   contato: string | null
   vendedor: string | null
@@ -104,6 +113,8 @@ export interface PropostaBase {
 
 export interface PropostaCreate extends PropostaBase {
   destinatario?: DestinatarioIn | null
+  /** Ausente = nao mexe (PUT); null = sem faturamento em outro CNPJ. */
+  faturamento?: FaturamentoVinculo | null
   itens: PropostaItemCreate[]
   aparelhos: PropostaAparelhoCreate[]
 }
@@ -116,6 +127,10 @@ export interface Proposta extends PropostaBase {
   cliente: number | null
   empresa: number | null
   destinatario: DestinatarioCopia | null
+  faturamento: FaturamentoCopia | null
+  /** FKs do cadastro de faturamento; as duas nulas com copia = cadastro sumiu (orfa). */
+  faturar_cliente: number | null
+  faturar_empresa: number | null
   itens: PropostaItem[]
   aparelhos: PropostaAparelho[]
   total_itens: number

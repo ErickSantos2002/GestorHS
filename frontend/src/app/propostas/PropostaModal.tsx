@@ -29,6 +29,11 @@ import {
   type PropostaCreate, type PropostaItemCreate, type EquipamentoClienteFrota,
 } from './api'
 import { DestinatarioBusca } from './DestinatarioBusca'
+import { FaturamentoSecao } from './FaturamentoSecao'
+import {
+  camposFaturamento, escolherFaturamento, estadoDaProposta, FATURAMENTO_DESLIGADO, ligarFaturamento,
+  problemaFaturamento, type EstadoFaturamento,
+} from './faturamento'
 import { clienteDaFrota, descreverSelecao, montarDestinatario, type Selecao } from './destinatario'
 import { htmlTemTexto, obrigatoriosDaProposta, ROTULO_CONTATO, validarProposta } from './validacao'
 
@@ -115,6 +120,8 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
   // tentativa de salvar: campo vazio ainda nao visitado nao e' erro.
   const [tentouSalvar, setTentouSalvar] = useState(false)
   const frotaClienteId = clienteDaFrota(selecao)
+  // Faturar em outro CNPJ (regras em ./faturamento.ts).
+  const [faturamento, setFaturamento] = useState<EstadoFaturamento>(FATURAMENTO_DESLIGADO)
   const frotaAnteriorRef = useRef<number | null | undefined>(undefined)
 
   // ─── Frota / Aparelhos ────────────────────────────────────────────────
@@ -226,6 +233,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
         setFreteStr(numeroParaTexto(p.frete))
         setNumero(p.numero)
         setEditorKey((k) => k + 1)
+        setFaturamento(estadoDaProposta(p))
         void carregarDestinatario(p)
       })
       .catch(() => { if (vivo) setErro('Falha ao carregar a proposta') })
@@ -273,6 +281,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
         setDescontoStr(numeroParaTexto(p.desconto))
         setFreteStr(numeroParaTexto(p.frete))
         setEditorKey((k) => k + 1)
+        setFaturamento(estadoDaProposta(p))
         void carregarDestinatario(p)
       })
       .catch(() => { if (vivo) setErro('Falha ao carregar a proposta para duplicar') })
@@ -423,6 +432,9 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
     ? selecao.cliente.nome
     : selecao?.tipo === 'empresa' ? selecao.empresa.nome : null
   const exigirDocumento = selecao?.tipo === 'nova_empresa'
+  const destinatarioAtual = selecao?.tipo === 'cliente'
+    ? { tipo: 'cliente' as const, id: selecao.cliente.id }
+    : selecao?.tipo === 'empresa' ? { tipo: 'empresa' as const, id: selecao.empresa.id } : null
 
   // ─── Aparelhos ─────────────────────────────────────────────────────────
   function toggleAparelho(id: number) {
@@ -502,9 +514,10 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
       outrosItens: form.outros_itens,
       carregando: carregandoDestinatario,
     })
-    if (problema) {
+    const problemaFat = problema ?? problemaFaturamento(faturamento, destinatarioAtual)
+    if (problemaFat) {
       setTentouSalvar(true)
-      setErro(problema)
+      setErro(problemaFat)
       return
     }
     setErro('')
@@ -520,6 +533,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
         validade_dias: form.validade_dias ? Number(form.validade_dias) : null,
         endereco_entrega: form.endereco_entrega_diferente ? (form.endereco_entrega ?? null) : null,
         destinatario: selecao ? montarDestinatario(selecao, dados) : null,
+        ...camposFaturamento(faturamento),
         itens: itens.map((i) => ({ ...i, quantidade: Number(i.quantidade) || 0, preco_un: Number(i.preco_un) || 0 })),
         aparelhos: aparelhosSelecionados.map((id) => ({ equipamento_cliente: id })),
       }
@@ -639,6 +653,16 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
                 )}
               </div>
             )}
+
+            <FaturamentoSecao
+              ligado={faturamento.ligado}
+              valor={faturamento.valor}
+              copia={faturamento.copia}
+              orfa={faturamento.orfa}
+              destinatario={destinatarioAtual}
+              onLigar={(l) => setFaturamento(ligarFaturamento(l))}
+              onChange={(v, resumo) => setFaturamento(escolherFaturamento(v, resumo))}
+            />
 
             <label className="flex items-center gap-2 text-sm text-slate-300 pt-1 cursor-pointer">
               <input

@@ -14,9 +14,11 @@ function documentoCompleto(termo: string): string | null {
   return d.length === 11 || d.length === 14 ? d : null
 }
 
-export function DestinatarioBusca({ onEscolher, onCadastrarEmpresa }: {
+export function DestinatarioBusca({ onEscolher, onCadastrarEmpresa, placeholder }: {
   onEscolher: (r: DestinatarioResultado) => void
-  onCadastrarEmpresa: (documento: string) => void
+  /** Sem ele, a busca nao oferece "Cadastrar empresa" (ex.: faturamento em outro CNPJ). */
+  onCadastrarEmpresa?: (documento: string) => void
+  placeholder?: string
 }) {
   const [termo, setTermo] = useState('')
   const [resultados, setResultados] = useState<DestinatarioResultado[] | null>(null)
@@ -47,7 +49,7 @@ export function DestinatarioBusca({ onEscolher, onCadastrarEmpresa }: {
     <div className="relative">
       <span className="absolute left-3 top-2.5 text-slate-500 pointer-events-none"><IconSearch className="w-4 h-4" /></span>
       <input value={termo} onChange={(e) => setTermo(e.target.value)} className={inputClass}
-        placeholder="Buscar cliente ou empresa por nome, CNPJ ou CPF" />
+        placeholder={placeholder ?? 'Buscar cliente ou empresa por nome, CNPJ ou CPF'} />
       {buscando && <p className="mt-1 text-xs text-slate-500">Buscando…</p>}
       {!buscando && erro && <p className="mt-1 text-xs text-danger">Falha ao buscar. Tente de novo.</p>}
       {!buscando && resultados && resultados.length > 0 && (
@@ -73,7 +75,7 @@ export function DestinatarioBusca({ onEscolher, onCadastrarEmpresa }: {
       {!buscando && !erro && resultados && resultados.length === 0 && (
         <div className="mt-1.5 flex flex-wrap items-center gap-3">
           <p className="text-xs text-slate-500">Nenhum cliente ou empresa encontrado.</p>
-          {documento && (
+          {documento && onCadastrarEmpresa && (
             <Button type="button" variant="secondary" onClick={() => onCadastrarEmpresa(documento)}>
               Cadastrar empresa com este documento
             </Button>
