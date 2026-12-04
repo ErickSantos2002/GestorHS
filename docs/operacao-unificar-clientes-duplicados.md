@@ -217,6 +217,9 @@ congelado em `os_certificados` — renumerar **não** reescreve o passado.
   encoste em `sincronizar_taskhs_caixas` se a caixa tiver mudado de cliente principal —
   o que não acontece quando o sobrevivente é escolhido pela regra da caixa viva, **a menos
   que os dois cadastros tenham caixa viva** (Rumo e Univale em 11/09).
+- **Faturamento de proposta.** Se o absorvido era o cadastro de **faturamento** de uma
+  proposta cujo destinatário é o sobrevivente, a proposta passa a ter faturamento ==
+  destinatário: o modal acusa na próxima edição e é preciso desligar o faturamento.
 - **Rollback.** Não existe automático. Antes de aplicar, guarde o `INSERT` do cadastro que
   vai sumir e os ids das linhas que vão mudar de dono; desfazer é recriar a linha e rodar
   o `UPDATE` inverso.
