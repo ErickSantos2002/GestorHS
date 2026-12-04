@@ -34,6 +34,11 @@ class Proposta(Base):
     cliente_override = Column(JSON, nullable=True)
     # Copia dos dados do destinatario no momento do salvamento — escrita so pelo servidor.
     destinatario = Column(JSON, nullable=True)
+    # Faturamento em outro CNPJ (opcional): quem recebe a nota, quando difere do destinatario.
+    # `faturamento` e' copia congelada; so o servidor escreve.
+    faturar_cliente = Column(Integer, ForeignKey("clientes.id", ondelete="SET NULL"), nullable=True, index=True)
+    faturar_empresa = Column(Integer, ForeignKey("empresas.id", ondelete="SET NULL"), nullable=True, index=True)
+    faturamento = Column(JSON, nullable=True)
     observacoes = Column(Text, nullable=True)
     assinatura = Column(String(255), nullable=True)
     faturada = Column(Boolean, nullable=False, default=False, server_default=sa.text("false"))
@@ -44,8 +49,8 @@ class Proposta(Base):
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
     updated_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
 
-    cliente_rel = relationship("Cliente", lazy="joined")
-    empresa_rel = relationship("Empresa", lazy="joined")
+    cliente_rel = relationship("Cliente", lazy="joined", foreign_keys=[cliente])
+    empresa_rel = relationship("Empresa", lazy="joined", foreign_keys=[empresa])
     itens = relationship("PropostaItem", back_populates="proposta_rel", cascade="all, delete-orphan", lazy="selectin")
     aparelhos = relationship("PropostaAparelho", back_populates="proposta_rel", cascade="all, delete-orphan", lazy="selectin")
     versoes = relationship("PropostaVersao", back_populates="proposta_rel", cascade="all, delete-orphan", lazy="selectin", order_by="PropostaVersao.numero_versao")

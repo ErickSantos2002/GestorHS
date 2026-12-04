@@ -50,14 +50,16 @@ def _montar_payload_caixa(db, caixa, *, list_id, arquivado) -> dict:
         if rep_nf.nota_fiscal_xml:
             nf_xml_url = nota_fiscal_link.link_nota_fiscal_xml(rep_nf.id)
     proposta_url = None
+    faturamento = None
     if caixa.numero_proposta is not None:
         p = db.query(Proposta).filter(Proposta.numero == caixa.numero_proposta,
                                        Proposta.is_deleted.is_(False)).first()
         if p is not None:
             proposta_url = proposta_link.link_proposta(p.id)
+            faturamento = p.faturamento
     obs = taskhs.montar_obs_caixa(caixa, ordens, certificados_por_os=certificados_por_os,
                                    nota_fiscal_url=nf_url, nota_fiscal_xml_url=nf_xml_url,
-                                   proposta_url=proposta_url, notas=notas)
+                                   proposta_url=proposta_url, notas=notas, faturamento=faturamento)
     return taskhs.montar_payload_caixa(caixa, ordens, list_id=list_id, arquivado=arquivado, obs=obs)
 
 

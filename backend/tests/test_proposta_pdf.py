@@ -258,3 +258,81 @@ def test_sanitizar_html_nbsp_nao_abre_brecha_para_handler():
     from app.core.proposta_pdf import _sanitizar_html
     saida = _sanitizar_html('<p&nbsp;onmouseover=alert(1)>x</p><a&nbsp;onclick="y">z</a>')
     assert "onmouseover" not in saida and "onclick" not in saida
+
+
+# ── Faturamento em outro CNPJ ──
+
+_FAT_B = {
+    "tipo": "cliente", "id": 7, "nome": "MATRIZ FATURA S/A", "documento": "36312056000552",
+    "cep": "29680000", "endereco": "BR 101", "numero": "S/N", "complemento": "KM 196",
+    "bairro": "Zona Rural", "municipio": "Joao Neiva", "estado": "ES",
+    "email": "fat@b.com", "telefone": "2733330000", "inscricao_estadual": "123456789",
+}
+
+
+def _cli_a():
+    from app.models import Cliente
+    return Cliente(nome="ACME LTDA", cgc="08857492000148", endereco="Rua Teste, 100",
+                   municipio="Recife", estado="PE", email="c@acme.com",
+                   celular="81999998888", cep="50030230")
+
+
+def test_pdf_com_faturamento_tem_coluna_e_frase():
+    from app.core import proposta_pdf
+    from app.models import Proposta
+
+    p = Proposta(id=1, numero=99, itens=[], faturamento=_FAT_B)
+    html = proposta_pdf.montar_html(p, _cli_a())
+
+    assert "Cliente (equipamentos)" in html
+    assert ">Faturamento<" in html
+    assert "36.312.056/0005-52" in html
+    assert "Insc. estadual: 123456789" in html
+    assert (
+        "Os equipamentos desta proposta pertencem a <strong>ACME LTDA</strong> "
+        "(CNPJ 08.857.492/0001-48). O faturamento será emitido em nome de "
+        "<strong>MATRIZ FATURA S/A</strong> (CNPJ 36.312.056/0005-52)."
+    ) in html
+    assert "Endereço do Cliente" not in html
+
+
+def test_pdf_com_faturamento_e_entrega_tres_colunas():
+    from app.core import proposta_pdf
+    from app.models import Proposta
+
+    p = Proposta(id=2, numero=98, itens=[], faturamento=_FAT_B,
+                 endereco_entrega_diferente=True,
+                 endereco_entrega={"rua": "Rua Destino", "municipio": "Olinda", "estado": "PE"})
+    html = proposta_pdf.montar_html(p, _cli_a())
+
+    corpo = html.split("<body", 1)[1]
+    assert corpo.count('class="ec-cell"') == 3
+    assert "width:33%" in html.replace(" ", "")
+    assert "Endereço de Entrega" in html
+
+
+def test_pdf_frase_cpf_e_sem_documento():
+    from app.core.proposta_pdf import _frase_faturamento
+
+    f = _frase_faturamento({"nome": "Joao", "documento": "52998224725"},
+                           {"nome": "Maria <b>", "documento": None})
+    assert "<strong>Joao</strong> (CPF 529.982.247-25)" in f
+    assert "<strong>Maria &lt;b&gt;</strong>." in f
+    assert "Maria &lt;b&gt; (" not in f and "</strong> ()" not in f
+
+
+def test_pdf_sem_faturamento_identico():
+    import json
+    from pathlib import Path
+    from app.core import proposta_pdf
+    from app.models import Proposta
+
+    esperado = json.loads(
+        (Path(__file__).parent / "fixtures" / "proposta_pdf_sem_faturamento.json").read_text(encoding="utf-8")
+    )
+    sem = Proposta(id=1, numero=99, contato="Fulano", itens=[])
+    com = Proposta(id=2, numero=98, contato="Fulano", itens=[], endereco_entrega_diferente=True,
+                   endereco_entrega={"destinatario": "Galpao", "rua": "Rua Destino", "numero": "5",
+                                     "municipio": "Olinda", "estado": "PE", "documento": "36312056000552"})
+    assert proposta_pdf.montar_html(sem, _cli_a()) == esperado["sem_entrega"]
+    assert proposta_pdf.montar_html(com, _cli_a()) == esperado["com_entrega"]

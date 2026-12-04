@@ -119,3 +119,76 @@ def test_falha_ao_marcar_pendente_nao_levanta():
     tarefas = SimpleNamespace(add_task=lambda *a, **k: None)
     _agendar_cliente_no_tiny(BancoQuebrado(), tarefas,
                              SimpleNamespace(empresa=None, cliente=1))   # nao levanta
+
+
+# --- cadastro de FATURAMENTO (proposta faturada em outro CNPJ) -------------
+
+
+def _faturando(cliente_id, tipo, alvo_id):
+    return {"destinatario": _dest(cliente_id), "faturamento": {"tipo": tipo, "id": alvo_id}}
+
+
+def test_faturamento_cliente_sem_tiny_agenda(client_comercial, agendados, db_session):
+    a = _cliente(db_session, tiny_id=1, tiny_status="enviada")
+    b = _cliente(db_session, nome="Outro", cgc="11222333000181")
+    r = client_comercial.post("/propostas", json=_faturando(a.id, "cliente", b.id))
+    assert r.status_code == 201, r.text
+    assert agendados["clientes"] == [b.id]
+    db_session.refresh(b)
+    assert b.tiny_status == "pendente" and b.tiny_erro is None
+
+
+def test_faturamento_empresa_sem_tiny_agenda(client_comercial, agendados, db_session):
+    a = _cliente(db_session, tiny_id=1, tiny_status="enviada")
+    e = Empresa(nome="Filial", cgc=CNPJ_FILIAL)
+    db_session.add(e); db_session.commit(); db_session.refresh(e)
+    r = client_comercial.post("/propostas", json=_faturando(a.id, "empresa", e.id))
+    assert r.status_code == 201, r.text
+    assert agendados["empresas"] == [e.id]
+    db_session.refresh(e)
+    assert e.tiny_status == "pendente"
+
+
+def test_faturamento_com_tiny_id_nao_agenda(client_comercial, agendados, db_session):
+    a = _cliente(db_session, tiny_id=1, tiny_status="enviada")
+    b = _cliente(db_session, nome="Outro", cgc="11222333000181", tiny_id=2, tiny_status="enviada")
+    r = client_comercial.post("/propostas", json=_faturando(a.id, "cliente", b.id))
+    assert r.status_code == 201, r.text
+    assert agendados["clientes"] == []
+    db_session.refresh(b)
+    assert b.tiny_status == "enviada"
+
+
+def test_faturamento_em_erro_fica_como_esta(client_comercial, agendados, db_session):
+    a = _cliente(db_session, tiny_id=1, tiny_status="enviada")
+    b = _cliente(db_session, nome="Outro", cgc="11222333000181", tiny_status="erro", tiny_erro="recusado")
+    r = client_comercial.post("/propostas", json=_faturando(a.id, "cliente", b.id))
+    assert r.status_code == 201, r.text
+    assert agendados["clientes"] == []
+    db_session.refresh(b)
+    assert b.tiny_status == "erro" and b.tiny_erro == "recusado"
+
+
+def test_agente_com_faturamento_nao_agenda(client_agente, agendados, db_session):
+    a = _cliente(db_session, tiny_id=1, tiny_status="enviada")
+    b = _cliente(db_session, nome="Outro", cgc="11222333000181")
+    r = client_agente.post("/propostas", json={
+        "destinatario": {"tipo": "cliente", "id": a.id},
+        "faturamento": {"tipo": "cliente", "id": b.id}})
+    assert r.status_code == 201, r.text
+    assert agendados["clientes"] == []
+    db_session.refresh(b)
+    assert b.tiny_status is None
+
+
+def test_duplicar_proposta_agenda_o_cliente_de_faturamento(client_comercial, agendados, db_session):
+    a = _cliente(db_session, tiny_id=1, tiny_status="enviada")
+    b = _cliente(db_session, nome="Outro", cgc="11222333000181")
+    pid = client_comercial.post("/propostas", json=_faturando(a.id, "cliente", b.id)).json()["id"]
+    b.tiny_status = None; db_session.commit()
+    agendados["clientes"].clear()
+    r = client_comercial.post(f"/propostas/{pid}/duplicar")
+    assert r.status_code == 201, r.text
+    assert agendados["clientes"] == [b.id]
+    db_session.refresh(b)
+    assert b.tiny_status == "pendente"

@@ -14,12 +14,14 @@ from sqlalchemy.orm import Session
 
 from app.models.database import get_db
 from app.models.historico_eventos import definir_contexto
-from app.models import Usuario, Cliente, Empresa, Proposta, PropostaVersao
+from app.models import Usuario, Cliente, Empresa, Proposta, PropostaVersao, Caixa
 from app.api.deps import get_current_usuario, require_funcao, via_agente
+from app.api.espelhamento import agendar_espelhamento_caixa
 from app.api.ordens_acoes import agora
 from app.core import proposta_padrao
 from app.core import proposta_servico as ps
 from app.core import proposta_pdf
+from app.core.os_workflow import FASE_FINANCEIRO
 from app.core.busca import digitos_de_documento
 from app.core.empresa import DocumentoInvalido
 from app.core.empresa_servico import DocumentoDuplicado, MatrizInexistente
@@ -155,6 +157,52 @@ def _agendar_cliente_no_tiny(db: Session, background_tasks: BackgroundTasks, pro
     background_tasks.add_task(_tiny_cliente_seguro, proposta.cliente)
 
 
+def _reespelhar_caixas_da_proposta(db: Session, background_tasks: BackgroundTasks, proposta) -> None:
+    """Refaz o card do TaskHS das caixas que apontam para esta proposta, para a
+    linha `FATURAR EM` acompanhar o faturamento. Best-effort, e SO a fase 10
+    (Financeiro): na 6 a obs4 ainda nao aparece, e o sync manda o card para a
+    lista da fase atual — numa caixa que o time ja moveu a mao (inclusive de 7 em
+    diante, 209/210) reespelhar o arrastaria de volta."""
+    try:
+        caixas = db.query(Caixa).filter(
+            Caixa.numero_proposta == proposta.numero,
+            Caixa.fase == FASE_FINANCEIRO,
+        ).all()
+        for caixa in caixas:
+            agendar_espelhamento_caixa(db, background_tasks, caixa)
+    except Exception:
+        logger.exception("falha ao reespelhar caixas da proposta %s no TaskHS", proposta.id)
+
+
+def _agendar_faturamento_no_tiny(db: Session, background_tasks: BackgroundTasks, proposta) -> None:
+    """O cadastro de faturamento (outro CNPJ) tambem precisa existir no Tiny.
+
+    So cria ou adota: cadastro com `tiny_id` nao gasta chamada, e em `erro` fica
+    como esta (recusa que nao muda sozinha). Independe de o faturamento ter mudado.
+    """
+    if not tiny_client.integracao_ativa():
+        return
+    alvos = ((Cliente, proposta.faturar_cliente, _tiny_cliente_seguro),
+             (Empresa, proposta.faturar_empresa, _tiny_seguro))
+    for modelo, alvo_id, seguro in alvos:
+        if alvo_id is None:
+            continue
+        try:
+            cadastro = db.get(modelo, alvo_id)
+            if cadastro is None or cadastro.tiny_id or cadastro.tiny_status == "erro":
+                continue
+            cadastro.tiny_status = "pendente"
+            cadastro.tiny_erro = None
+            db.commit()
+        except Exception:  # noqa: BLE001 - a proposta ja foi salva
+            logger.exception("falha ao marcar o faturamento %s como pendente no Tiny", alvo_id)
+            try:
+                db.rollback()
+            except Exception:  # noqa: BLE001
+                pass
+        background_tasks.add_task(seguro, alvo_id)
+
+
 # ---------------------------------------------------------------------------
 # Listar / criar
 # ---------------------------------------------------------------------------
@@ -287,7 +335,9 @@ def criar(
                 vinculo, copia = ps.vinculo_do_cadastro(db, dest.tipo, dest.id)
             proposta = ps.criar_proposta(db, dados.model_copy(update={"destinatario": None}),
                                          vendedor=usuario.nome, vinculo=vinculo, copia=copia)
-        # Nada agenda o Tiny a partir do agente (spec da fase 2c).
+        # Nada agenda o Tiny a partir do agente (spec da fase 2c); o card do TaskHS nao e' Tiny.
+        if proposta.faturamento_mudou:
+            _reespelhar_caixas_da_proposta(db, background_tasks, proposta)
         logger.info("proposta %s criada por %s", proposta.id, _assinatura(usuario))
         return ps.montar_saida(db, proposta)
     _recusar_vinculo_da_tela(dados)
@@ -296,6 +346,9 @@ def criar(
     saida = ps.montar_saida(db, proposta)
     _agendar_empresa_no_tiny(db, background_tasks, proposta)
     _agendar_cliente_no_tiny(db, background_tasks, proposta)
+    _agendar_faturamento_no_tiny(db, background_tasks, proposta)
+    if proposta.faturamento_mudou:
+        _reespelhar_caixas_da_proposta(db, background_tasks, proposta)
     return saida
 
 
@@ -418,9 +471,12 @@ def duplicar(
     with _erros_de_destinatario(db):
         nova = ps.criar_proposta(db, dados, vendedor=usuario.nome,
                                  vinculo=(original.cliente, original.empresa),
-                                 copia=ps.destinatario_atual(original))
+                                 copia=ps.destinatario_atual(original),
+                                 faturamento_copiado=(original.faturar_cliente, original.faturar_empresa,
+                                                      original.faturamento))
     saida = ps.montar_saida(db, nova)
     _agendar_cliente_no_tiny(db, background_tasks, nova)
+    _agendar_faturamento_no_tiny(db, background_tasks, nova)
     return saida
 
 
@@ -491,13 +547,25 @@ def atualizar(
             raise HTTPException(status_code=409, detail="proposta já faturada: altere pela tela do GestorHS")
         with _erros_de_destinatario(db):  # aparelho fora da frota continua 422
             atualizado = ps.atualizar_proposta(db, proposta, dados, alterado_por=_assinatura(usuario))
+        if atualizado.faturamento_mudou:
+            _reespelhar_caixas_da_proposta(db, background_tasks, atualizado)
         return ps.montar_saida(db, atualizado)  # sem Tiny a partir do agente
     _recusar_vinculo_da_tela(dados)
+    if proposta.faturada and "faturamento" in dados.model_fields_set:
+        gravado = ps._vinculo_faturamento(proposta)
+        novo = (dados.faturamento.tipo, dados.faturamento.id) if dados.faturamento else None
+        if novo != gravado:
+            raise HTTPException(
+                status_code=409,
+                detail="proposta já faturada: desfaça o faturamento para trocar o CNPJ")
     with _erros_de_destinatario(db):
         atualizado = ps.atualizar_proposta(db, proposta, dados, alterado_por=usuario.nome)
     saida = ps.montar_saida(db, atualizado)
     _agendar_empresa_no_tiny(db, background_tasks, atualizado)
     _agendar_cliente_no_tiny(db, background_tasks, atualizado)
+    _agendar_faturamento_no_tiny(db, background_tasks, atualizado)
+    if atualizado.faturamento_mudou:
+        _reespelhar_caixas_da_proposta(db, background_tasks, atualizado)
     return saida
 
 

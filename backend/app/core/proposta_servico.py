@@ -25,7 +25,9 @@ from app.models.proposta_versao import PropostaVersao
 from app.models import Cliente, Empresa, EquipamentoCliente
 from app.models.historico_eventos import definir_origem
 from app.schemas.empresa import EmpresaIn
-from app.schemas.proposta import PropostaCreate, PropostaUpdate, PropostaOut, DestinatarioIn
+from app.schemas.proposta import (
+    PropostaCreate, PropostaUpdate, PropostaOut, DestinatarioIn, FaturamentoVinculoIn,
+)
 
 # Campos NOT NULL no modelo: nunca sobrescrever com None num update parcial.
 NON_NULLABLE = {"desconto", "frete"}
@@ -37,6 +39,10 @@ class DestinatarioInvalido(ValueError):
 
 class DestinatarioInativo(Exception):
     """Cliente/Empresa desativado escolhido para proposta nova ou troca (409)."""
+
+
+class FaturamentoInvalido(DestinatarioInvalido):
+    """Faturamento recusado (422): hoje, so o caso de ser igual ao destinatario."""
 
 
 # Campos do Cliente que o modal da proposta gerencia. O resto do cadastro
@@ -167,6 +173,65 @@ def vinculo_do_cadastro(db: Session, tipo: str, cadastro_id: Optional[int]
     raise DestinatarioInvalido("tipo de destinatario invalido")
 
 
+def copia_faturamento(db: Session, tipo: str, cadastro_id: int) -> dict:
+    """Copia congelada de quem recebe a nota: a mesma do destinatario
+    (`vinculo_do_cadastro`, que so aponta e nunca escreve) acrescida da
+    inscricao estadual. A chave nova entra SO aqui — `dados_destinatario` nao
+    muda, e o PDF sem faturamento continua identico."""
+    _, copia = vinculo_do_cadastro(db, tipo, cadastro_id)
+    registro = db.get(Cliente if tipo == "cliente" else Empresa, cadastro_id)
+    ie = (registro.insc_est or "").strip()
+    return {**copia, "inscricao_estadual": ie or None}
+
+
+def _vinculo_faturamento(proposta: Proposta) -> Optional[tuple[str, int]]:
+    if proposta.faturar_empresa is not None:
+        return ("empresa", proposta.faturar_empresa)
+    if proposta.faturar_cliente is not None:
+        return ("cliente", proposta.faturar_cliente)
+    return None
+
+
+def aplicar_faturamento(db: Session, proposta: Proposta,
+                        fat: Optional[FaturamentoVinculoIn]) -> bool:
+    """Acerta `faturar_cliente`/`faturar_empresa` e a copia `faturamento`.
+
+    Roda DEPOIS do destinatario: a comparacao vale contra o destinatario final.
+    No maximo uma das duas FKs fica preenchida. Devolve True se algo mudou —
+    vinculo, remocao (havendo o que remover) ou a copia recongelada — que e' o
+    que decide reespelhar os cards das caixas da proposta.
+    """
+    antes = (proposta.faturar_cliente, proposta.faturar_empresa, proposta.faturamento)
+    if fat is None:
+        proposta.faturar_cliente = proposta.faturar_empresa = None
+        proposta.faturamento = None
+        return antes != (None, None, None)
+
+    destino = (("empresa", proposta.empresa) if proposta.empresa is not None
+               else ("cliente", proposta.cliente))
+    if (fat.tipo, fat.id) == destino:
+        raise FaturamentoInvalido("faturamento igual ao destinatário")
+
+    if _vinculo_faturamento(proposta) == (fat.tipo, fat.id):
+        # Mesmo vinculo e cadastro desativado depois: mantem a copia sem erro,
+        # senao a proposta nao poderia mais ser editada nem para corrigir preco.
+        registro = db.get(Cliente if fat.tipo == "cliente" else Empresa, fat.id)
+        if registro is not None and not registro.ativo:
+            return False
+
+    try:
+        copia = copia_faturamento(db, fat.tipo, fat.id)  # 422 inexistente / 409 inativo
+    except (DestinatarioInativo, DestinatarioInvalido) as exc:
+        # mesma classe (mesmo status HTTP), mensagem dizendo de qual cadastro se fala
+        raise type(exc)(f"cadastro de faturamento: {exc}") from exc
+    if fat.tipo == "cliente":
+        proposta.faturar_cliente, proposta.faturar_empresa = fat.id, None
+    else:
+        proposta.faturar_cliente, proposta.faturar_empresa = None, fat.id
+    proposta.faturamento = copia
+    return (proposta.faturar_cliente, proposta.faturar_empresa, proposta.faturamento) != antes
+
+
 def destinatario_atual(proposta: Proposta) -> Optional[dict]:
     """Copia congelada; proposta anterior as Empresas e ainda nao congelada pelo
     script cai no que o PDF sempre mostrou (cadastro + cliente_override). Proposta
@@ -219,7 +284,9 @@ def _aplicar_aparelhos(db: Session, proposta: Proposta, aparelhos) -> None:
 
 def criar_proposta(db: Session, dados: PropostaCreate, vendedor: str, *,
                    vinculo: Optional[tuple[Optional[int], Optional[int]]] = None,
-                   copia: Optional[dict] = None) -> Proposta:
+                   copia: Optional[dict] = None,
+                   faturamento_copiado: Optional[tuple[Optional[int], Optional[int], Optional[dict]]] = None,
+                   ) -> Proposta:
     """Cria a proposta com número sequencial. Vendedor = quem criou (imutável).
 
     `dados.destinatario` grava no cadastro e acerta as FKs, tudo na MESMA
@@ -232,12 +299,16 @@ def criar_proposta(db: Session, dados: PropostaCreate, vendedor: str, *,
     NUNCA recongelada do cadastro, senao uma proposta legada (override
     congelado, sem `destinatario`) perderia o override ao duplicar.
 
+    `dados.faturamento` vincula e congela o faturamento (`aplicar_faturamento`).
+    `faturamento_copiado=(faturar_cliente, faturar_empresa, faturamento)` e' o
+    duplicar: repete o da original como esta, sem recongelar.
+
     Retry anti-corrida: dois requests podem calcular o mesmo `proximo_numero`;
     `numero` e' UNIQUE, entao o segundo commit estoura IntegrityError e tenta de
     novo (até 5x). Cada tentativa refaz tudo, inclusive a Empresa nova, que o
     rollback levou junto.
     """
-    payload = dados.model_dump(exclude={"itens", "aparelhos", "vendedor", "destinatario"})
+    payload = dados.model_dump(exclude={"itens", "aparelhos", "vendedor", "destinatario", "faturamento"})
     ultimo_exc: Optional[IntegrityError] = None
     for _ in range(5):
         proposta = Proposta(numero=proximo_numero(db), vendedor=vendedor, **payload)
@@ -245,6 +316,11 @@ def criar_proposta(db: Session, dados: PropostaCreate, vendedor: str, *,
             _aplicar_destinatario(db, proposta, dados.destinatario)
         elif vinculo is not None:
             proposta.cliente, proposta.empresa = vinculo
+        mudou = False
+        if dados.faturamento is not None:
+            mudou = aplicar_faturamento(db, proposta, dados.faturamento)
+        elif faturamento_copiado is not None:
+            proposta.faturar_cliente, proposta.faturar_empresa, proposta.faturamento = faturamento_copiado
         _validar_aparelhos(db, proposta.cliente, [a.equipamento_cliente for a in dados.aparelhos or []])
         _aplicar_itens(proposta, dados.itens or [])
         _aplicar_aparelhos(db, proposta, dados.aparelhos or [])
@@ -259,6 +335,8 @@ def criar_proposta(db: Session, dados: PropostaCreate, vendedor: str, *,
                     proposta.destinatario = copia
             db.commit()
             db.refresh(proposta)
+            # Transitorio, como `empresa_para_tiny`: a rota le para reespelhar.
+            proposta.faturamento_mudou = mudou
             return proposta
         except IntegrityError as exc:
             ultimo_exc = exc
@@ -288,13 +366,22 @@ def atualizar_proposta(db: Session, proposta: Proposta, dados: PropostaUpdate,
         print(f"[PROPOSTA-VERSAO] erro ao arquivar versao da proposta {proposta.id}: {e}")
 
     # vendedor e imutavel: sempre o do criador, nunca sobrescrito por update.
-    payload = dados.model_dump(exclude_unset=True, exclude={"itens", "aparelhos", "vendedor", "destinatario"})
+    payload = dados.model_dump(exclude_unset=True, exclude={"itens", "aparelhos", "vendedor", "destinatario", "faturamento"})
     for k, v in payload.items():
         if v is None and k in NON_NULLABLE:
             continue
         setattr(proposta, k, v)
     if dados.destinatario is not None:
         _aplicar_destinatario(db, proposta, dados.destinatario)
+    # Campo AUSENTE nao mexe; `null` explicito remove.
+    mudou = False
+    if "faturamento" in dados.model_fields_set:
+        mudou = aplicar_faturamento(db, proposta, dados.faturamento)
+    elif dados.destinatario is not None:
+        destino = (("empresa", proposta.empresa) if proposta.empresa is not None
+                   else ("cliente", proposta.cliente))
+        if _vinculo_faturamento(proposta) == destino:
+            raise FaturamentoInvalido("faturamento igual ao destinatário")
     if dados.aparelhos is not None:
         _validar_aparelhos(db, proposta.cliente, [a.equipamento_cliente for a in dados.aparelhos])
     elif dados.destinatario is not None:
@@ -314,6 +401,7 @@ def atualizar_proposta(db: Session, proposta: Proposta, dados: PropostaUpdate,
         _congelar_destinatario(db, proposta)
     db.commit()
     db.refresh(proposta)
+    proposta.faturamento_mudou = mudou
     return proposta
 
 
@@ -350,6 +438,8 @@ def snapshot_proposta(proposta: Proposta) -> dict:
         "cliente_documento": (dest or {}).get("documento"),
         "empresa": proposta.empresa,
         "destinatario": dest,
+        "faturamento_nome": (proposta.faturamento or {}).get("nome"),
+        "faturamento_documento": (proposta.faturamento or {}).get("documento"),
         "total": round(total, 2),
         "total_itens": round(total_itens, 2),
         "desconto": float(proposta.desconto or 0),

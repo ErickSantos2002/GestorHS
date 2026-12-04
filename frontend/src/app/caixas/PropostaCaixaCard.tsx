@@ -1,17 +1,26 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../../components/ui/Button'
+import { Modal } from '../../components/ui/Modal'
 import { Badge } from '../../components/ui/Badge'
 import { Spinner } from '../../components/ui/Spinner'
 import { useAuth } from '../../auth/AuthContext'
 import { podeFaturarProposta, podeDesfaturarProposta, podeTrocarPropostaCaixa } from '../../auth/roles'
 import { ApiError } from '../../lib/api'
 import { formatData } from '../../lib/utils'
-import { formatarDocumento } from '../../lib/documento'
+import { formatarDocumento, soDigitos } from '../../lib/documento'
 import { formatarMoeda } from '../../lib/moeda'
 import { propostasApi, type Proposta } from '../propostas/api'
 import { VisualizarPropostaModal } from '../propostas/VisualizarPropostaModal'
 import { caixasApi } from './api'
 import { TrocarPropostaModal } from './TrocarPropostaModal'
+
+/** "CNPJ 00.000.000/0001-00" (ou CPF); vazio sem documento. */
+function rotuloDocumento(doc: string | null | undefined): string {
+  const d = soDigitos(doc)
+  if (!d) return ''
+  const rotulo = d.length === 14 ? 'CNPJ' : d.length === 11 ? 'CPF' : ''
+  return `${rotulo ? `${rotulo} ` : ''}${formatarDocumento(d)}`
+}
 
 /** Bloco da proposta comercial no aside da caixa — para o Financeiro conferir e
  *  faturar sem sair da tela da OS.
@@ -41,6 +50,7 @@ export function PropostaCaixaCard({ caixaId, numeroProposta, fase = null, onTroc
   const [ocupado, setOcupado] = useState(false)
   const [visualizar, setVisualizar] = useState(false)
   const [trocar, setTrocar] = useState(false)
+  const [confirmarFat, setConfirmarFat] = useState(false)
 
   useEffect(() => {
     if (numeroProposta == null) return
@@ -65,6 +75,11 @@ export function PropostaCaixaCard({ caixaId, numeroProposta, fase = null, onTroc
     } finally {
       setOcupado(false)
     }
+  }
+
+  function faturarAgora() {
+    if (!proposta) return
+    return acao(() => propostasApi.faturar(proposta.id), 'Falha ao marcar como faturada')
   }
 
   async function baixar() {
@@ -98,8 +113,25 @@ export function PropostaCaixaCard({ caixaId, numeroProposta, fase = null, onTroc
   }
   if (!proposta) return null
 
+  const fat = proposta.faturamento
+  const docFat = rotuloDocumento(fat?.documento)
+  const docDest = rotuloDocumento(proposta.destinatario?.documento)
+
   return (
     <section className="rounded-2xl bg-background-surface border border-border p-5">
+      {fat && (
+        <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
+          <p>
+            <span className="font-semibold">Faturar em outro CNPJ:</span>
+            {` ${fat.nome ?? '—'}${docFat ? ` — ${docFat}` : ''}${fat.inscricao_estadual ? ` · IE ${fat.inscricao_estadual}` : ''}`}
+          </p>
+          <p className="mt-1 text-xs text-amber-300/80">
+            Equipamentos de {proposta.destinatario?.nome ?? proposta.cliente_nome ?? '—'}
+            {docDest ? ` — ${docDest}` : ''}
+          </p>
+        </div>
+      )}
+
       <div className="flex items-center justify-between gap-2 mb-3">
         <p className="text-sm font-semibold text-slate-100">Proposta #{proposta.numero}</p>
         {proposta.is_deleted
@@ -142,7 +174,7 @@ export function PropostaCaixaCard({ caixaId, numeroProposta, fase = null, onTroc
           <Button
             className="px-3 py-1.5"
             disabled={ocupado}
-            onClick={() => acao(() => propostasApi.faturar(proposta.id), 'Falha ao marcar como faturada')}
+            onClick={() => (fat ? setConfirmarFat(true) : faturarAgora())}
           >
             Marcar como faturada
           </Button>
@@ -165,6 +197,22 @@ export function PropostaCaixaCard({ caixaId, numeroProposta, fase = null, onTroc
       </div>
 
       {erro && <p className="mt-2 text-sm text-danger">{erro}</p>}
+
+      <Modal
+        open={confirmarFat}
+        onClose={() => setConfirmarFat(false)}
+        title="Confirmar faturamento"
+        footer={(
+          <>
+            <Button onClick={() => { setConfirmarFat(false); faturarAgora() }}>Confirmar</Button>
+            <Button variant="secondary" onClick={() => setConfirmarFat(false)}>Cancelar</Button>
+          </>
+        )}
+      >
+        <p className="text-sm text-slate-300">
+          A nota foi emitida em {fat?.nome ?? '—'}{docFat ? ` — ${docFat}` : ''}?
+        </p>
+      </Modal>
 
       {visualizar && (
         <VisualizarPropostaModal

@@ -57,6 +57,7 @@ REFERENCIAS = (
     ("mensagens", "cliente"),
     ("ordens", "cliente"),
     ("propostas", "cliente"),
+    ("propostas", "faturar_cliente"),
     ("solicitacoes", "cliente"),
     ("testes", "cliente"),
     ("testes_detalhes", "cliente"),

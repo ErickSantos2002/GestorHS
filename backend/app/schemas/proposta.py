@@ -117,10 +117,19 @@ class DestinatarioVinculoIn(BaseModel):
 DestinatarioPayload = Union[DestinatarioVinculoIn, DestinatarioIn]
 
 
+class FaturamentoVinculoIn(BaseModel):
+    """Quem recebe a nota quando difere do destinatario: so vincula a um cadastro."""
+    model_config = ConfigDict(extra="forbid")
+
+    tipo: Literal["cliente", "empresa"]
+    id: int
+
+
 class PropostaCreate(PropostaBase):
     itens: List[PropostaItemCreate] = Field(default_factory=list)
     aparelhos: List[PropostaAparelhoCreate] = Field(default_factory=list)
     destinatario: Optional[DestinatarioPayload] = None
+    faturamento: Optional[FaturamentoVinculoIn] = None
 
 
 class PropostaUpdate(BaseModel):
@@ -146,6 +155,8 @@ class PropostaUpdate(BaseModel):
     itens: Optional[List[PropostaItemCreate]] = None
     aparelhos: Optional[List[PropostaAparelhoCreate]] = None
     destinatario: Optional[DestinatarioPayload] = None
+    # PUT distingue ausente de null por model_fields_set
+    faturamento: Optional[FaturamentoVinculoIn] = None
 
 
 class PropostaVersaoOut(BaseModel):
@@ -164,6 +175,9 @@ class PropostaOut(PropostaBase):
     cliente: Optional[int] = None
     empresa: Optional[int] = None
     destinatario: Optional[dict] = None
+    faturamento: Optional[dict] = None
+    faturar_cliente: Optional[int] = None
+    faturar_empresa: Optional[int] = None
     itens: List[PropostaItemOut] = Field(default_factory=list)
     aparelhos: List[PropostaAparelhoOut] = Field(default_factory=list)
     total_itens: float = 0

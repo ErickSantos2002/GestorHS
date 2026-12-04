@@ -55,3 +55,34 @@ def test_obs4_cai_no_formato_legado_sem_notas():
         nota_fiscal_url="u1", nota_fiscal_xml_url="u2")
     assert "Nota fiscal: 999" in obs["obs4"]
     assert "NF em PDF: u1" in obs["obs4"]
+
+
+def test_obs4_com_faturamento_primeira_linha():
+    cx = SimpleNamespace(id=7, numero_proposta=None)
+    obs = taskhs.montar_obs_caixa(
+        cx, [_os(fase=10, pago=True)], certificados_por_os={},
+        faturamento={"nome": "BETA LTDA", "documento": "11222333000181"})
+    linhas = obs["obs4"].splitlines()
+    assert linhas[0] == "- FATURAR EM: BETA LTDA — CNPJ 11.222.333/0001-81"
+    assert linhas[1].startswith("- Pagamento:")
+
+
+def test_obs4_faturamento_cpf_e_sem_documento():
+    cx = SimpleNamespace(id=7, numero_proposta=None)
+    cpf = taskhs.montar_obs_caixa(cx, [_os(fase=10)], certificados_por_os={},
+                                  faturamento={"nome": "Fulano", "documento": "12345678909"})
+    assert cpf["obs4"].splitlines()[0] == "- FATURAR EM: Fulano — CPF 123.456.789-09"
+    sem = taskhs.montar_obs_caixa(cx, [_os(fase=10)], certificados_por_os={},
+                                  faturamento={"nome": "Fulano", "documento": None})
+    assert sem["obs4"].splitlines()[0] == "- FATURAR EM: Fulano"
+
+
+def test_obs4_sem_faturamento_inalterada():
+    cx = SimpleNamespace(id=7, numero_proposta=None)
+    obs = taskhs.montar_obs_caixa(cx, [_os(fase=10)], certificados_por_os={})
+    assert "FATURAR EM" not in obs["obs4"]
+    assert obs["obs4"].startswith("- Pagamento:")
+    # antes da fase 10 nao ha obs4, com ou sem faturamento
+    antes = taskhs.montar_obs_caixa(cx, [_os(fase=6)], certificados_por_os={},
+                                    faturamento={"nome": "X", "documento": None})
+    assert antes["obs4"] is None

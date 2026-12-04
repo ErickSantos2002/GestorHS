@@ -8,6 +8,8 @@ um construtor por OS até set/2026; ele foi removido porque abria um segundo car
 para a mesma caixa.
 """
 
+import re
+
 from app.core import os_workflow as wf
 
 SOURCE = "gestorhs"
@@ -109,9 +111,24 @@ def _linha_nota(nota: dict) -> str:
     return f"{base} — {links}" if links else base
 
 
+def _linha_faturar_em(faturamento: dict) -> str:
+    """`FATURAR EM: nome — CNPJ 00.000.000/0000-00` (CPF para 11 digitos). Mesma
+    regra de rotulo do PDF da proposta; sem documento valido, so o nome."""
+    nome = faturamento.get("nome") or "—"
+    d = re.sub(r"\D", "", str(faturamento.get("documento") or ""))
+    if len(d) == 14:
+        doc = f"CNPJ {d[:2]}.{d[2:5]}.{d[5:8]}/{d[8:12]}-{d[12:]}"
+    elif len(d) == 11:
+        doc = f"CPF {d[:3]}.{d[3:6]}.{d[6:9]}-{d[9:]}"
+    else:
+        doc = None
+    return f"FATURAR EM: {nome} — {doc}" if doc else f"FATURAR EM: {nome}"
+
+
 def _sec_financeiro(ordem, notas: list[dict] | None = None,
                     nota_fiscal_url: str | None = None,
-                    nota_fiscal_xml_url: str | None = None) -> str | None:
+                    nota_fiscal_xml_url: str | None = None,
+                    faturamento: dict | None = None) -> str | None:
     if wf.posicao(ordem.fase) < wf.posicao(10):
         return None
     if ordem.pago:
@@ -134,7 +151,8 @@ def _sec_financeiro(ordem, notas: list[dict] | None = None,
             f"NF em PDF: {nota_fiscal_url}" if nota_fiscal_url else None,
             f"NF em XML: {nota_fiscal_xml_url}" if nota_fiscal_xml_url else None,
         ]
-    return _bloco([pagamento, *linhas])
+    cabecalho = _linha_faturar_em(faturamento) if faturamento else None
+    return _bloco([cabecalho, pagamento, *linhas])
 
 
 def _sec_preparando(ordem) -> str | None:
@@ -180,7 +198,7 @@ def _linha_aparelho_lab(ordem, certificados: list[dict]) -> str:
 
 
 def montar_obs_caixa(caixa, ordens, *, certificados_por_os: dict, nota_fiscal_url=None,
-                     nota_fiscal_xml_url=None, proposta_url=None, notas=None) -> dict:
+                     nota_fiscal_xml_url=None, proposta_url=None, notas=None, faturamento=None) -> dict:
     cliente_os = next((o for o in ordens if o.cliente_nome), ordens[0] if ordens else None)
     cabecalho = "\n".join(_cabecalho(cliente_os)) if cliente_os else None
     aparelhos = _bloco([
@@ -196,7 +214,7 @@ def montar_obs_caixa(caixa, ordens, *, certificados_por_os: dict, nota_fiscal_ur
         "obs1": obs1,
         "obs2": obs2,
         "obs3": _sec_posvendas(rep, numero_proposta=numero_proposta, proposta_url=proposta_url) if rep else None,
-        "obs4": _sec_financeiro(rep, notas, nota_fiscal_url, nota_fiscal_xml_url) if rep else None,
+        "obs4": _sec_financeiro(rep, notas, nota_fiscal_url, nota_fiscal_xml_url, faturamento) if rep else None,
         "obs5": _sec_preparando(rep) if rep else None,
         "obs6": _sec_finalizada(rep) if rep else None,
     }
