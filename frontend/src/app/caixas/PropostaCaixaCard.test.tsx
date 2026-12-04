@@ -135,6 +135,55 @@ describe('PropostaCaixaCard', () => {
     expect(screen.getAllByText('Proposta #189').length).toBe(2)  // card + titulo da modal
   })
 
+  describe('Faturar em outro CNPJ', () => {
+    const FAT = {
+      destinatario: { tipo: 'cliente', id: 1, nome: 'FILIAL OBRA LTDA', documento: '12345678000195' },
+      faturamento: { tipo: 'empresa', id: 7, nome: 'MATRIZ SA', documento: '01899414000167', inscricao_estadual: '123456' },
+    }
+
+    it('mostra bloco de faturamento em outro CNPJ', async () => {
+      proposta.mockResolvedValue({ ...PROPOSTA, ...FAT })
+      render(<PropostaCaixaCard caixaId={952} numeroProposta={189} />)
+
+      expect(await screen.findByText('Faturar em outro CNPJ:')).toBeTruthy()
+      expect(screen.getByText(/MATRIZ SA — CNPJ 01\.899\.414\/0001-67 · IE 123456/)).toBeTruthy()
+      expect(screen.getByText(/Equipamentos de FILIAL OBRA LTDA — CNPJ 12\.345\.678\/0001-95/)).toBeTruthy()
+    })
+
+    it('sem faturamento nao mostra bloco', async () => {
+      proposta.mockResolvedValue({ ...PROPOSTA, faturamento: null })
+      render(<PropostaCaixaCard caixaId={952} numeroProposta={189} />)
+      await screen.findByText('Proposta #189')
+      expect(screen.queryByText('Faturar em outro CNPJ:')).toBeNull()
+    })
+
+    it('faturar com faturamento pede confirmacao e so chama api ao confirmar', async () => {
+      proposta.mockResolvedValue({ ...PROPOSTA, ...FAT })
+      faturar.mockResolvedValue({ ...PROPOSTA, ...FAT, faturada: true, faturada_por: 'Fulano' })
+      render(<PropostaCaixaCard caixaId={952} numeroProposta={189} />)
+
+      fireEvent.click(await screen.findByText('Marcar como faturada'))
+      expect(screen.getByText(/A nota foi emitida em MATRIZ SA — CNPJ 01\.899\.414\/0001-67\?/)).toBeTruthy()
+      expect(faturar).not.toHaveBeenCalled()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+      expect(faturar).not.toHaveBeenCalled()
+      expect(screen.queryByRole('button', { name: 'Confirmar' })).toBeNull()
+
+      fireEvent.click(screen.getByText('Marcar como faturada'))
+      fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+      await waitFor(() => expect(faturar).toHaveBeenCalledWith(42))
+    })
+
+    it('faturar sem faturamento chama api direto', async () => {
+      faturar.mockResolvedValue({ ...PROPOSTA, faturada: true, faturada_por: 'Fulano' })
+      render(<PropostaCaixaCard caixaId={952} numeroProposta={189} />)
+      fireEvent.click(await screen.findByText('Marcar como faturada'))
+      await waitFor(() => expect(faturar).toHaveBeenCalledWith(42))
+      expect(screen.queryByRole('button', { name: 'Confirmar' })).toBeNull()
+    })
+  })
+
   describe('Trocar proposta', () => {
     it('Comercial Pos-Vendas ve o botao ate a fase 7', async () => {
       mockUser = { funcao: 'Comercial Pós-Vendas' }
