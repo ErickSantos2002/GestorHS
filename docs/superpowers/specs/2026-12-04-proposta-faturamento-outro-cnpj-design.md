@@ -187,8 +187,8 @@ o aviso aparece nos três lugares por onde o Financeiro passa.
    `faturamento=` esquecido.
    - **Reespelhar quando o faturamento muda.** Se um PUT ou criação altera o faturamento (vínculo,
      troca ou remoção), agenda `agendar_espelhamento_caixa` para as caixas com
-     `numero_proposta == proposta.numero` **nas fases 6 ou 10** (via `posicao()`/constantes, nunca
-     lista de ID cru solta). Caixa da fase 7 em diante **não** é reespelhada: o sync pela fase pode
+     `numero_proposta == proposta.numero` **na fase 10** (constante `FASE_FINANCEIRO`, nunca ID cru). Caixa da fase 6 **não** é
+     reespelhada (a obs4 ainda não aparece e o sync arrastaria cards movidos à mão), nem a da fase 7 em diante: o sync pela fase pode
      arrastar de volta um card que a expedição já moveu (ver CLAUDE.md, "Sync do TaskHS regride o
      card"). A troca do número da proposta na caixa já reespelha o card, então isso fica coberto.
    - Não vale para o board do GrowthHS (comercial), que fica fora.
@@ -201,7 +201,7 @@ o aviso aparece nos três lugares por onde o Financeiro passa.
 - `unificar_clientes` reaponta `propostas.faturar_cliente`.
 - Frontend: checkbox, busca, payload `null` ao desligar, bloqueio sem cadastro escolhido, bloco de
   destaque no `PropostaCaixaCard` e confirmação do "Marcar como Faturada" citando o CNPJ.
-- obs4 pela corrente inteira, com e sem faturamento. Reespelhamento só nas fases 6/10.
+- obs4 pela corrente inteira, com e sem faturamento. Reespelhamento só na fase 10.
 
 ## Fica com quem implementar
 
