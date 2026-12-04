@@ -97,3 +97,34 @@ def test_anexar_nota_fiscal_reagenda_card(client, usuario_financeiro, fases_seed
     # testes de `test_taskhs_caixa.py` chamam montar_obs_caixa direto e nao
     # pegariam um `notas=notas` esquecido na chamada de espelhamento.py.
     assert "NF 555" in captura[0]["obs4"]
+
+
+def _proposta_com_faturamento(db_session, numero=9001, nome="BETA LTDA", doc="11222333000181"):
+    from app.models import Proposta
+    p = Proposta(numero=numero, faturamento={"nome": nome, "documento": doc})
+    db_session.add(p); db_session.commit(); db_session.refresh(p)
+    return p
+
+
+def test_obs4_faturamento_pela_corrente_inteira(client, usuario_financeiro, fases_seed,
+                                                os_base, caixa_base, db_session, upload_tmp, captura):
+    """HTTP -> agendar_espelhamento_caixa -> _montar_payload_caixa -> obs4: o
+    faturamento da proposta tem de chegar ao card (um `faturamento=` esquecido
+    na chamada de espelhamento.py nao seria pego pelos testes de unidade)."""
+    import io
+    from app.models import Caixa, Ordem
+    _proposta_com_faturamento(db_session)
+    cx = db_session.get(Caixa, caixa_base)
+    cx.fase = 10
+    cx.numero_proposta = 9001
+    o = Ordem(cliente=os_base["cliente"], equipamento_cliente=os_base["equipamento_cliente"],
+              fase=10, tipo_servico="C", situacao="E", caixa=cx.id)
+    db_session.add(o); db_session.commit()
+    h = _headers(client, "fin@hs.com", "senha123")
+    captura.clear()
+    r = client.post(f"/caixas/{caixa_base}/notas-fiscais",
+                    files=[("arquivos_pdf", ("nf.pdf", io.BytesIO(b"%PDF-1.4 fake"), "application/pdf")),
+                           ("arquivos_xml", ("nf.xml", io.BytesIO(b"<nfse/>"), "application/xml"))],
+                    data={"numeros": ["555"]}, headers=h)
+    assert r.status_code == 200
+    assert captura[-1]["obs4"].startswith("- FATURAR EM: BETA LTDA — CNPJ 11.222.333/0001-81")

@@ -236,3 +236,80 @@ def test_aplicar_faturamento_mantem_uma_fk_so(db_session, a, b, e):
     db_session.add(p); db_session.flush()
     assert ps.aplicar_faturamento(db_session, p, FaturamentoVinculoIn(tipo="empresa", id=e.id)) is True
     assert (p.faturar_cliente, p.faturar_empresa) == (None, e.id)
+
+
+# --- reespelhamento do card do TaskHS ---------------------------------------
+
+@pytest.fixture()
+def taskhs_captura(monkeypatch, fases_seed):
+    from app.core.config import settings
+    from app.integrations import taskhs_client
+    monkeypatch.setattr(settings, "TASKHS_BASE_URL", "http://taskhs.test/api")
+    monkeypatch.setattr(settings, "TASKHS_API_KEY", "k-123")
+    chamadas = []
+    monkeypatch.setattr(taskhs_client, "enviar_card", lambda payload: chamadas.append(payload))
+    return chamadas
+
+
+def _caixa_da_proposta(db, os_base, numero, fase):
+    from app.models import Caixa, Ordem
+    cx = Caixa(cliente_principal=os_base["cliente"], fase=fase, numero_proposta=numero)
+    db.add(cx); db.commit(); db.refresh(cx)
+    o = Ordem(cliente=os_base["cliente"], equipamento_cliente=os_base["equipamento_cliente"],
+              fase=fase, tipo_servico="C", situacao="E", caixa=cx.id)
+    db.add(o); db.commit()
+    return cx
+
+
+def test_mudar_faturamento_reespelha_caixa_na_fase_10(client_comercial, db_session, a, b, os_base,
+                                                      taskhs_captura):
+    p = _criar(client_comercial, a)
+    cx = _caixa_da_proposta(db_session, os_base, p["numero"], 10)
+    taskhs_captura.clear()
+    r = client_comercial.put(f"/propostas/{p['id']}", json={"faturamento": {"tipo": "cliente", "id": b.id}})
+    assert r.status_code == 200, r.text
+    assert len(taskhs_captura) == 1
+    assert taskhs_captura[0]["external_id"] == str(cx.id)
+    assert taskhs_captura[0]["obs4"].startswith("- FATURAR EM: BETA LTDA")
+
+
+def test_mudar_faturamento_reespelha_caixa_na_fase_6(client_comercial, db_session, a, b, os_base,
+                                                     taskhs_captura):
+    p = _criar(client_comercial, a)
+    _caixa_da_proposta(db_session, os_base, p["numero"], 6)
+    taskhs_captura.clear()
+    r = client_comercial.put(f"/propostas/{p['id']}", json={"faturamento": {"tipo": "cliente", "id": b.id}})
+    assert r.status_code == 200, r.text
+    assert len(taskhs_captura) == 1
+
+
+def test_mudar_faturamento_nao_reespelha_caixa_na_fase_7(client_comercial, db_session, a, b, os_base,
+                                                         taskhs_captura):
+    p = _criar(client_comercial, a)
+    _caixa_da_proposta(db_session, os_base, p["numero"], 7)
+    taskhs_captura.clear()
+    r = client_comercial.put(f"/propostas/{p['id']}", json={"faturamento": {"tipo": "cliente", "id": b.id}})
+    assert r.status_code == 200, r.text
+    assert taskhs_captura == []
+
+
+def test_put_sem_mudar_faturamento_nao_reespelha(client_comercial, db_session, a, b, os_base,
+                                                 taskhs_captura):
+    p = _criar(client_comercial, a, {"tipo": "cliente", "id": b.id})
+    _caixa_da_proposta(db_session, os_base, p["numero"], 10)
+    taskhs_captura.clear()
+    r = client_comercial.put(f"/propostas/{p['id']}", json={"observacao": "x"})
+    assert r.status_code == 200, r.text
+    assert taskhs_captura == []
+
+
+def test_agente_mudar_faturamento_reespelha(como, usuario_comercial, db_session, a, b, os_base,
+                                            taskhs_captura):
+    c = como("comercial@hs.com")
+    r = c.post("/propostas", json={"destinatario": {"tipo": "cliente", "id": a.id}})
+    assert r.status_code == 201, r.text
+    _caixa_da_proposta(db_session, os_base, r.json()["numero"], 10)
+    taskhs_captura.clear()
+    r = c.put(f"/propostas/{r.json()['id']}", json={"faturamento": {"tipo": "cliente", "id": b.id}})
+    assert r.status_code == 200, r.text
+    assert len(taskhs_captura) == 1
