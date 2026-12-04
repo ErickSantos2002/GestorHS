@@ -219,7 +219,11 @@ def aplicar_faturamento(db: Session, proposta: Proposta,
         if registro is not None and not registro.ativo:
             return False
 
-    copia = copia_faturamento(db, fat.tipo, fat.id)  # 422 inexistente / 409 inativo
+    try:
+        copia = copia_faturamento(db, fat.tipo, fat.id)  # 422 inexistente / 409 inativo
+    except (DestinatarioInativo, DestinatarioInvalido) as exc:
+        # mesma classe (mesmo status HTTP), mensagem dizendo de qual cadastro se fala
+        raise type(exc)(f"cadastro de faturamento: {exc}") from exc
     if fat.tipo == "cliente":
         proposta.faturar_cliente, proposta.faturar_empresa = fat.id, None
     else:
@@ -373,6 +377,11 @@ def atualizar_proposta(db: Session, proposta: Proposta, dados: PropostaUpdate,
     mudou = False
     if "faturamento" in dados.model_fields_set:
         mudou = aplicar_faturamento(db, proposta, dados.faturamento)
+    elif dados.destinatario is not None:
+        destino = (("empresa", proposta.empresa) if proposta.empresa is not None
+                   else ("cliente", proposta.cliente))
+        if _vinculo_faturamento(proposta) == destino:
+            raise FaturamentoInvalido("faturamento igual ao destinatário")
     if dados.aparelhos is not None:
         _validar_aparelhos(db, proposta.cliente, [a.equipamento_cliente for a in dados.aparelhos])
     elif dados.destinatario is not None:

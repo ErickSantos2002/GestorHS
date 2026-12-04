@@ -179,3 +179,16 @@ def test_agente_com_faturamento_nao_agenda(client_agente, agendados, db_session)
     assert agendados["clientes"] == []
     db_session.refresh(b)
     assert b.tiny_status is None
+
+
+def test_duplicar_proposta_agenda_o_cliente_de_faturamento(client_comercial, agendados, db_session):
+    a = _cliente(db_session, tiny_id=1, tiny_status="enviada")
+    b = _cliente(db_session, nome="Outro", cgc="11222333000181")
+    pid = client_comercial.post("/propostas", json=_faturando(a.id, "cliente", b.id)).json()["id"]
+    b.tiny_status = None; db_session.commit()
+    agendados["clientes"].clear()
+    r = client_comercial.post(f"/propostas/{pid}/duplicar")
+    assert r.status_code == 201, r.text
+    assert agendados["clientes"] == [b.id]
+    db_session.refresh(b)
+    assert b.tiny_status == "pendente"

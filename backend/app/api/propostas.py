@@ -21,7 +21,7 @@ from app.api.ordens_acoes import agora
 from app.core import proposta_padrao
 from app.core import proposta_servico as ps
 from app.core import proposta_pdf
-from app.core.os_workflow import FASE_FINANCEIRO, FASE_POSVENDAS
+from app.core.os_workflow import FASE_FINANCEIRO
 from app.core.busca import digitos_de_documento
 from app.core.empresa import DocumentoInvalido
 from app.core.empresa_servico import DocumentoDuplicado, MatrizInexistente
@@ -159,13 +159,14 @@ def _agendar_cliente_no_tiny(db: Session, background_tasks: BackgroundTasks, pro
 
 def _reespelhar_caixas_da_proposta(db: Session, background_tasks: BackgroundTasks, proposta) -> None:
     """Refaz o card do TaskHS das caixas que apontam para esta proposta, para a
-    linha `FATURAR EM` acompanhar o faturamento. Best-effort, e SO as fases 6 e 10:
-    o sync manda o card para a lista da fase atual, e de 7 em diante a expedicao
-    ja o moveu a mao (209/210) — reespelhar o arrastaria de volta."""
+    linha `FATURAR EM` acompanhar o faturamento. Best-effort, e SO a fase 10
+    (Financeiro): na 6 a obs4 ainda nao aparece, e o sync manda o card para a
+    lista da fase atual — numa caixa que o time ja moveu a mao (inclusive de 7 em
+    diante, 209/210) reespelhar o arrastaria de volta."""
     try:
         caixas = db.query(Caixa).filter(
             Caixa.numero_proposta == proposta.numero,
-            Caixa.fase.in_((FASE_POSVENDAS, FASE_FINANCEIRO)),
+            Caixa.fase == FASE_FINANCEIRO,
         ).all()
         for caixa in caixas:
             agendar_espelhamento_caixa(db, background_tasks, caixa)
@@ -550,6 +551,13 @@ def atualizar(
             _reespelhar_caixas_da_proposta(db, background_tasks, atualizado)
         return ps.montar_saida(db, atualizado)  # sem Tiny a partir do agente
     _recusar_vinculo_da_tela(dados)
+    if proposta.faturada and "faturamento" in dados.model_fields_set:
+        gravado = ps._vinculo_faturamento(proposta)
+        novo = (dados.faturamento.tipo, dados.faturamento.id) if dados.faturamento else None
+        if novo != gravado:
+            raise HTTPException(
+                status_code=409,
+                detail="proposta já faturada: desfaça o faturamento para trocar o CNPJ")
     with _erros_de_destinatario(db):
         atualizado = ps.atualizar_proposta(db, proposta, dados, alterado_por=usuario.nome)
     saida = ps.montar_saida(db, atualizado)

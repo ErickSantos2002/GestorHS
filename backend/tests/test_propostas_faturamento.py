@@ -273,14 +273,15 @@ def test_mudar_faturamento_reespelha_caixa_na_fase_10(client_comercial, db_sessi
     assert taskhs_captura[0]["obs4"].startswith("- FATURAR EM: BETA LTDA")
 
 
-def test_mudar_faturamento_reespelha_caixa_na_fase_6(client_comercial, db_session, a, b, os_base,
-                                                     taskhs_captura):
+def test_mudar_faturamento_nao_reespelha_caixa_na_fase_6(client_comercial, db_session, a, b, os_base,
+                                                         taskhs_captura):
+    """Na fase 6 a obs4 ainda nao aparece e o sync arrastaria cards movidos a mao."""
     p = _criar(client_comercial, a)
     _caixa_da_proposta(db_session, os_base, p["numero"], 6)
     taskhs_captura.clear()
     r = client_comercial.put(f"/propostas/{p['id']}", json={"faturamento": {"tipo": "cliente", "id": b.id}})
     assert r.status_code == 200, r.text
-    assert len(taskhs_captura) == 1
+    assert taskhs_captura == []
 
 
 def test_mudar_faturamento_nao_reespelha_caixa_na_fase_7(client_comercial, db_session, a, b, os_base,
@@ -313,3 +314,71 @@ def test_agente_mudar_faturamento_reespelha(como, usuario_comercial, db_session,
     r = c.put(f"/propostas/{r.json()['id']}", json={"faturamento": {"tipo": "cliente", "id": b.id}})
     assert r.status_code == 200, r.text
     assert len(taskhs_captura) == 1
+
+
+# --- onda final: proposta faturada, mensagens ------------------------------
+
+def _faturar(db, proposta_id):
+    p = db.get(Proposta, proposta_id)
+    p.faturada = True
+    db.commit()
+
+
+def test_faturada_recusa_trocar_faturamento(client_comercial, db_session, a, b, e):
+    p = _criar(client_comercial, a, {"tipo": "cliente", "id": b.id})
+    _faturar(db_session, p["id"])
+    r = client_comercial.put(f"/propostas/{p['id']}", json={"faturamento": {"tipo": "empresa", "id": e.id}})
+    assert r.status_code == 409
+    assert r.json()["detail"] == "proposta já faturada: desfaça o faturamento para trocar o CNPJ"
+
+
+def test_faturada_recusa_remover_faturamento(client_comercial, db_session, a, b):
+    p = _criar(client_comercial, a, {"tipo": "cliente", "id": b.id})
+    _faturar(db_session, p["id"])
+    r = client_comercial.put(f"/propostas/{p['id']}", json={"faturamento": None})
+    assert r.status_code == 409
+    db_session.expire_all()
+    assert db_session.get(Proposta, p["id"]).faturar_cliente == b.id
+
+
+def test_faturada_aceita_reenviar_o_mesmo_vinculo(client_comercial, db_session, a, b):
+    p = _criar(client_comercial, a, {"tipo": "cliente", "id": b.id})
+    _faturar(db_session, p["id"])
+    r = client_comercial.put(f"/propostas/{p['id']}", json={"faturamento": {"tipo": "cliente", "id": b.id}})
+    assert r.status_code == 200, r.text
+
+
+def test_faturada_sem_faturamento_gravado_aceita_null(client_comercial, db_session, a):
+    p = _criar(client_comercial, a)
+    _faturar(db_session, p["id"])
+    r = client_comercial.put(f"/propostas/{p['id']}", json={"faturamento": None})
+    assert r.status_code == 200, r.text
+
+
+def test_nao_faturada_troca_normalmente(client_comercial, a, b, e):
+    p = _criar(client_comercial, a, {"tipo": "cliente", "id": b.id})
+    r = client_comercial.put(f"/propostas/{p['id']}", json={"faturamento": {"tipo": "empresa", "id": e.id}})
+    assert r.status_code == 200, r.text
+
+
+def test_destinatario_novo_igual_ao_faturamento_gravado_422(client_comercial, a, b):
+    """PUT com destinatario = faturamento gravado e sem o campo `faturamento`."""
+    p = _criar(client_comercial, a, {"tipo": "cliente", "id": b.id})
+    r = client_comercial.put(f"/propostas/{p['id']}", json={"destinatario": _dest(b)})
+    assert r.status_code == 422
+    assert r.json()["detail"] == "faturamento igual ao destinatário"
+
+
+def test_faturamento_inativo_mensagem_nomeia_o_cadastro_de_faturamento(client_comercial, db_session, a, b):
+    b.ativo = False; db_session.commit()
+    r = client_comercial.post("/propostas", json={"destinatario": _dest(a),
+                                                  "faturamento": {"tipo": "cliente", "id": b.id}})
+    assert r.status_code == 409
+    assert r.json()["detail"] == "cadastro de faturamento: cliente desativado"
+
+
+def test_faturamento_inexistente_mensagem_nomeia_o_cadastro_de_faturamento(client_comercial, a):
+    r = client_comercial.post("/propostas", json={"destinatario": _dest(a),
+                                                  "faturamento": {"tipo": "empresa", "id": 9999}})
+    assert r.status_code == 422
+    assert r.json()["detail"] == "cadastro de faturamento: empresa nao encontrada"
