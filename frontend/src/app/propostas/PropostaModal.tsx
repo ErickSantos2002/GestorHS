@@ -671,7 +671,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
                 onChange={(e) => setField('endereco_entrega_diferente', e.target.checked)}
                 className="h-4 w-4 rounded border-border text-primary focus:ring-primary/50"
               />
-              Endereço de entrega diferente do endereço de cobrança
+              Endereço de entrega diferente do endereço do cliente
             </label>
             {form.endereco_entrega_diferente && (
               // Simplificação: sem busca de CEP (ver relatório da task) — texto livre.

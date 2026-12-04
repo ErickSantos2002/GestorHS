@@ -150,6 +150,25 @@ describe('PropostaCaixaCard', () => {
       expect(screen.getByText(/Equipamentos de FILIAL OBRA LTDA — CNPJ 12\.345\.678\/0001-95/)).toBeTruthy()
     })
 
+    it('rotula CPF com 11 digitos', async () => {
+      proposta.mockResolvedValue({
+        ...PROPOSTA, ...FAT,
+        faturamento: { ...FAT.faturamento, documento: '52998224725' },
+      })
+      render(<PropostaCaixaCard caixaId={952} numeroProposta={189} />)
+      expect(await screen.findByText(/MATRIZ SA — CPF 529\.982\.247-25/)).toBeTruthy()
+    })
+
+    it('documento fora do padrao aparece sem rotulo', async () => {
+      proposta.mockResolvedValue({
+        ...PROPOSTA, ...FAT,
+        faturamento: { ...FAT.faturamento, documento: '123456' },
+      })
+      render(<PropostaCaixaCard caixaId={952} numeroProposta={189} />)
+      const el = await screen.findByText(/MATRIZ SA — 123456/)
+      expect(el.textContent).not.toMatch(/CNPJ 123456|CPF 123456/)
+    })
+
     it('sem faturamento nao mostra bloco', async () => {
       proposta.mockResolvedValue({ ...PROPOSTA, faturamento: null })
       render(<PropostaCaixaCard caixaId={952} numeroProposta={189} />)

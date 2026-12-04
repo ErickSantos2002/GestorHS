@@ -18,7 +18,8 @@ import { TrocarPropostaModal } from './TrocarPropostaModal'
 function rotuloDocumento(doc: string | null | undefined): string {
   const d = soDigitos(doc)
   if (!d) return ''
-  return `${d.length === 11 ? 'CPF' : 'CNPJ'} ${formatarDocumento(d)}`
+  const rotulo = d.length === 14 ? 'CNPJ' : d.length === 11 ? 'CPF' : ''
+  return `${rotulo ? `${rotulo} ` : ''}${formatarDocumento(d)}`
 }
 
 /** Bloco da proposta comercial no aside da caixa — para o Financeiro conferir e
