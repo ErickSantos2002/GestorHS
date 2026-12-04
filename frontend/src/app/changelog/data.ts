@@ -23,6 +23,16 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.69.0',
+    data: '04/12/2026',
+    itens: [
+      { tipo: 'novidade', texto: 'Proposta faturada em outro CNPJ: no modal da proposta, marque "Faturar em outro CNPJ" e escolha o cliente ou a empresa que vai receber a nota.' },
+      { tipo: 'melhoria', texto: 'PDF da proposta: nova coluna "Faturamento" com os dados do CNPJ de faturamento, junto de uma frase explicativa.' },
+      { tipo: 'melhoria', texto: 'Tela da caixa: aviso em destaque com o CNPJ de faturamento e confirmação ao marcar a proposta como Faturada.' },
+      { tipo: 'melhoria', texto: 'Card do TaskHS: a observação do Financeiro começa com "FATURAR EM", mostrando o nome e o CNPJ/CPF de faturamento.' },
+    ],
+  },
+  {
     versao: '1.68.1',
     data: '30/11/2026',
     itens: [
