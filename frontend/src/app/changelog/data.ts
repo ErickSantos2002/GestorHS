@@ -23,6 +23,13 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.70.2',
+    data: '07/12/2026',
+    itens: [
+      { tipo: 'melhoria', texto: 'No PDF da proposta com faturamento em outro CNPJ, a coluna do cliente dos aparelhos virou "Cadastro dos equipamentos" e deixa claro que esses dados são só referência: a nota fiscal não é emitida nem enviada para esse cadastro.' },
+    ],
+  },
+  {
     versao: '1.70.1',
     data: '07/12/2026',
     itens: [
