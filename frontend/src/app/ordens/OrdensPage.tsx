@@ -126,7 +126,7 @@ function Quadro({ clienteId, onAbrir }: { clienteId?: number; onAbrir: (id: numb
                       {cx.modulo && (
                         <span
                           className="text-xs px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 shrink-0"
-                          title="O que esta caixa carrega. Caixa com Phoebus ou módulo não vira card automático no TaskHS — o card dela é feito à mão. Só a caixa 100% módulo pula o Pós-Vendas."
+                          title="O que esta caixa carrega. Caixa com Phoebus/EBS ou módulo não vira card no CRM; só a caixa 100% módulo fica fora do TaskHS e pula o Pós-Vendas."
                         >
                           {ROTULO_MODULO[cx.modulo]}
                         </span>
@@ -155,11 +155,12 @@ function Quadro({ clienteId, onAbrir }: { clienteId?: number; onAbrir: (id: numb
 /** Texto do badge de Phoebus/Módulo. Os três casos são reais na base: a caixa leva só
  *  o aparelho, só o módulo, ou os dois juntos. O badge diz a COMPOSIÇÃO — é por ela
  *  que se sabe que o card do TaskHS dessa caixa é manual. Não confundir com o desvio
- *  do Pós-Vendas, que desde 18/09/2026 só vale para a caixa 100% módulo. */
+ *  do Pós-Vendas, que desde 18/09/2026 só vale para a caixa 100% módulo.
+ *  Desde dez/2026 o EBS-010 e o Módulo para EBS seguem as mesmas regras. */
 const ROTULO_MODULO: Record<'phoebus' | 'modulo' | 'ambos', string> = {
-  phoebus: 'Phoebus',
+  phoebus: 'Phoebus/EBS',
   modulo: 'Módulo',
-  ambos: 'Phoebus + Módulo',
+  ambos: 'Phoebus/EBS + Módulo',
 }
 
 /** Períodos prontos do filtro de chegada. Devolvem a faixa [de, até] em ISO, ou

@@ -36,7 +36,7 @@ describe('badge de Phoebus/Modulo no quadro', () => {
   it('mostra "Phoebus" quando a caixa so tem o aparelho', async () => {
     quadro.mockResolvedValue(caixaNoFinanceiro('phoebus'))
     tela()
-    expect(await screen.findByText('Phoebus')).toBeInTheDocument()
+    expect(await screen.findByText('Phoebus/EBS')).toBeInTheDocument()
   })
 
   it('mostra "Modulo" quando a caixa so tem o modulo', async () => {
@@ -49,7 +49,7 @@ describe('badge de Phoebus/Modulo no quadro', () => {
     // 22 caixas na base. Desde 18/09/2026 elas passam pelo Pos-Vendas, nao pulam.
     quadro.mockResolvedValue(caixaNoFinanceiro('ambos'))
     tela()
-    expect(await screen.findByText('Phoebus + Módulo')).toBeInTheDocument()
+    expect(await screen.findByText('Phoebus/EBS + Módulo')).toBeInTheDocument()
   })
 
   it('nao mostra aviso em caixa de aparelho comum', async () => {
@@ -69,6 +69,6 @@ describe('badge de Phoebus/Modulo no quadro', () => {
     }])
     tela()
     expect(await screen.findByText('CX 900')).toBeInTheDocument()
-    expect(screen.getByText('Phoebus + Módulo')).toBeInTheDocument()
+    expect(screen.getByText('Phoebus/EBS + Módulo')).toBeInTheDocument()
   })
 })
