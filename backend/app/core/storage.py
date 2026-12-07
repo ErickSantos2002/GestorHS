@@ -1,3 +1,4 @@
+import shutil
 import uuid
 from pathlib import Path
 
@@ -60,6 +61,26 @@ def caminho_arquivo(subdir: str, basename: str) -> Path:
     if alvo.parent != subdir_base:
         raise ArquivoInvalido(400, "caminho inválido")
     return alvo
+
+
+def copiar_arquivo(subdir_origem: str, basename: str, subdir_destino: str) -> str | None:
+    """Copia um arquivo ja gravado para outro subdir, com nome NOVO.
+
+    Copia e nao compartilha: o registro de destino pode ser apagado (e o arquivo
+    junto) sem levar o da origem. Devolve o basename novo, ou None se a origem
+    nao existir em disco — quem chama decide pular o registro.
+    """
+    try:
+        origem = caminho_arquivo(subdir_origem, basename)
+    except ArquivoInvalido:
+        return None
+    if not origem.is_file():
+        return None
+    novo = uuid.uuid4().hex[:16] + origem.suffix
+    destino = _base() / subdir_destino
+    destino.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(origem, destino / novo)
+    return novo
 
 
 def remover_arquivo(subdir: str, basename: str) -> None:

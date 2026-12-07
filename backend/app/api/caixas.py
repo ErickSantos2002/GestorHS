@@ -5,11 +5,12 @@ from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.models.database import get_db
-from app.models import Usuario, Caixa, Ordem, Fase, Proposta, NotaFiscal
+from app.models import Usuario, Caixa, Ordem, Fase, Proposta, NotaFiscal, LogOS, EquipamentoCliente, Foto
 from app.core import os_workflow as wf
 from app.core import fluxo_modulo
 from app.core.caixa import cliente_unico, contar_outros, principal_valido
 from app.core import proposta_servico
+from app.core import storage
 from app.core.proposta_caixa import conferir as conferir_proposta
 from app.api.deps import ADMIN, get_current_usuario, require_funcao, via_agente
 from app.api.cadastros_common import excluir_protegido
@@ -405,3 +406,114 @@ def cancelar_caixa(
     db.refresh(cx)
     agendar_espelhamento_caixa(db, background_tasks, cx, origem=origem, arquivado=True)
     return cx
+
+
+# Campos de CADASTRO que a OS nova herda da antiga. Todo o resto (datas, calibracao,
+# certificado, nota, aceite, pagamento, codigos de envio/retorno, desfecho) e' do
+# PROCESSO e recomeca do zero — herdar isso afirmaria trabalho que nao foi feito.
+_HERDA_DA_OS = ("cliente", "equipamento_cliente", "tipo_servico", "tipo_calibragem",
+                "condicao_chegada", "checklist", "pilhas", "sopradores", "acessorios",
+                "garantia", "obs")
+
+
+def _os_para_reabrir(db: Session, cx: Caixa) -> list[Ordem]:
+    """As OS da caixa encerrada que voltam na caixa nova.
+
+    Caixa finalizada: as que chegaram na 8 (a cancelada avulsa fica de fora).
+    Caixa cancelada: todas estao na 9, entao quem separa a OS cancelada SOZINHA
+    (aberta por engano) e' o log que so `POST /ordens/{id}/cancelar` grava.
+    Um aparelho por OS nova, mesmo que tenha aparecido duas vezes na caixa.
+    """
+    if cx.fase == wf.FASE_FINALIZADA:
+        candidatas = [o for o in cx.ordens if o.fase == wf.FASE_FINALIZADA]
+    else:
+        canceladas = [o for o in cx.ordens if o.fase == wf.FASE_CANCELADA]
+        ids = [o.id for o in canceladas]
+        avulsas = {os_id for (os_id,) in db.query(LogOS.os).filter(
+            LogOS.os.in_(ids), LogOS.texto.like("OS cancelada:%")).all()} if ids else set()
+        candidatas = [o for o in canceladas if o.id not in avulsas]
+    vistos: set[int] = set()
+    saida = []
+    for o in sorted(candidatas, key=lambda o: o.id):
+        if o.equipamento_cliente is not None and o.equipamento_cliente in vistos:
+            continue
+        vistos.add(o.equipamento_cliente)
+        saida.append(o)
+    return saida
+
+
+@router.post("/{caixa_id}/reabrir", response_model=CaixaDetalhe,
+             status_code=http_status.HTTP_201_CREATED)
+def reabrir_caixa(
+    caixa_id: int,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(_escrita),
+):
+    """Reabre uma caixa encerrada (finalizada ou cancelada) como uma caixa NOVA.
+
+    A caixa antiga fica intacta, como historico — o numero da caixa e' o id, e
+    "reabrir" no mesmo numero desfaria o rastro (e o card) do ciclo encerrado.
+    A nova nasce no Recebido com uma OS por aparelho, herdando so o cadastro
+    (`_HERDA_DA_OS`). Mesma funcao de quem abre OS (`podeAbrirOS` no frontend).
+    """
+    cx = _get_caixa(db, caixa_id)
+    if cx.fase is not None and cx.fase != wf.FASE_FINALIZADA:
+        raise HTTPException(status_code=409,
+                            detail="só caixa finalizada ou cancelada pode ser reaberta")
+    antigas = _os_para_reabrir(db, cx)
+    if not antigas:
+        raise HTTPException(status_code=409, detail="caixa sem OS para reabrir")
+    eqs = [o.equipamento_cliente for o in antigas if o.equipamento_cliente is not None]
+    ocupadas = (db.query(Ordem).filter(Ordem.equipamento_cliente.in_(eqs),
+                                       Ordem.fase.in_(wf.ATIVAS)).all() if eqs else [])
+    if ocupadas:
+        lista = ", ".join(f"#{o.id} (caixa #{o.caixa})" for o in ocupadas)
+        raise HTTPException(status_code=409,
+                            detail=f"aparelho já possui OS ativa: {lista}")
+    nova = Caixa(data=date.today(), obs=cx.obs, fase=wf.FASE_RECEBIDO,
+                 cliente_principal=cx.cliente_principal)
+    db.add(nova)
+    db.flush()
+    copiados: list[tuple[str, str]] = []  # (subdir, basename) a desfazer se o commit cair
+    try:
+        _criar_os_reabertas(db, cx, nova, antigas, usuario, copiados)
+        sincronizar_principal(db, nova)
+        db.commit()
+    except Exception:
+        db.rollback()
+        for subdir, nome in copiados:
+            storage.remover_arquivo(subdir, nome)
+        raise
+    db.refresh(nova)
+    agendar_espelhamento_caixa(db, background_tasks, nova)
+    return nova
+
+
+def _criar_os_reabertas(db: Session, cx: Caixa, nova: Caixa, antigas: list[Ordem],
+                        usuario: Usuario, copiados: list[tuple[str, str]]) -> None:
+    for velha in antigas:
+        o = Ordem(**{c: getattr(velha, c) for c in _HERDA_DA_OS},
+                  fase=wf.FASE_RECEBIDO, situacao="E", recebido=True,
+                  data_chegada=agora(), caixa=nova.id)
+        db.add(o)
+        db.flush()
+        if o.equipamento_cliente is not None:
+            ec = db.get(EquipamentoCliente, o.equipamento_cliente)
+            if ec is not None:
+                ec.os_atual = o.id
+        registrar_log(db, o, usuario,
+                      f"OS aberta — Recebido (reabertura da caixa #{cx.id}, OS #{velha.id})")
+        registrar_log(db, velha, usuario, f"Caixa reaberta como caixa #{nova.id} (OS #{o.id})")
+        # As fotos da chegada sao do aparelho, que e' o mesmo: voltam como COPIA
+        # (arquivo novo em os/{nova}), para excluir uma nao apagar a outra.
+        fotos = db.query(Foto).filter(Foto.os == velha.id).order_by(Foto.id).all()
+        for f in fotos:
+            if not f.arquivo:
+                continue
+            nome = storage.copiar_arquivo(f"os/{velha.id}", f.arquivo, f"os/{o.id}")
+            if nome is None:  # registro sem arquivo em disco: copiar daria foto quebrada
+                continue
+            copiados.append((f"os/{o.id}", nome))
+            db.add(Foto(os=o.id, cliente=f.cliente, codigo=f.codigo, cor=f.cor, tipo=f.tipo,
+                        posicao=f.posicao, arquivo=nome, legenda=f.legenda))
