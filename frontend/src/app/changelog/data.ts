@@ -23,6 +23,13 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.71.0',
+    data: '07/12/2026',
+    itens: [
+      { tipo: 'melhoria', texto: 'O EBS-010 e o Módulo de Calibração para EBS agora seguem as mesmas regras do Phoebus e do Módulo Phoebus: caixa só de módulo vai do Laboratório direto para o Financeiro e fica fora do TaskHS e do CRM; caixa com o aparelho EBS passa pelo Pós-Vendas e segue pelo card do TaskHS.' },
+    ],
+  },
+  {
     versao: '1.70.2',
     data: '07/12/2026',
     itens: [
