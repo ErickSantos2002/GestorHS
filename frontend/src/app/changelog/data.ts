@@ -23,6 +23,13 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.70.0',
+    data: '07/12/2026',
+    itens: [
+      { tipo: 'novidade', texto: 'Reabrir caixa: numa caixa finalizada ou cancelada, o botão "Reabrir como nova caixa" cria uma caixa nova no Recebido com os mesmos aparelhos, o material que veio junto, as fotos e as observações. A caixa antiga fica como está, para o histórico.' },
+    ],
+  },
+  {
     versao: '1.69.0',
     data: '04/12/2026',
     itens: [
