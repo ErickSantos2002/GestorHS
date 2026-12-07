@@ -284,13 +284,17 @@ def test_pdf_com_faturamento_tem_coluna_e_frase():
     p = Proposta(id=1, numero=99, itens=[], faturamento=_FAT_B)
     html = proposta_pdf.montar_html(p, _cli_a())
 
-    assert "Cliente (equipamentos)" in html
+    assert ">Cadastro dos equipamentos<" in html
+    assert "Somente para referência — não recebe a nota fiscal nem o envio." in html
+    assert "Cliente (equipamentos)" not in html
     assert ">Faturamento<" in html
     assert "36.312.056/0005-52" in html
     assert "Insc. estadual: 123456789" in html
     assert (
-        "Os equipamentos desta proposta pertencem a <strong>ACME LTDA</strong> "
-        "(CNPJ 08.857.492/0001-48). O faturamento será emitido em nome de "
+        "Os equipamentos desta proposta estão cadastrados em nosso sistema em nome de "
+        "<strong>ACME LTDA</strong> (CNPJ 08.857.492/0001-48). Esses dados servem apenas "
+        "para identificar os aparelhos: <strong>nenhuma nota fiscal será emitida nem "
+        "enviada para esse cadastro</strong>. O faturamento será emitido em nome de "
         "<strong>MATRIZ FATURA S/A</strong> (CNPJ 36.312.056/0005-52)."
     ) in html
     assert "Endereço do Cliente" not in html

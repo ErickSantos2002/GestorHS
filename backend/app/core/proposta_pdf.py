@@ -402,7 +402,9 @@ def _frase_faturamento(dest: Optional[dict], fat: dict) -> str:
         rot = _rotulo_documento((d or {}).get("documento"))
         return f"{nome} ({rot} {_fmt_documento(d['documento'])})" if rot else nome
     return (
-        f"Os equipamentos desta proposta pertencem a {parte(dest)}. "
+        f"Os equipamentos desta proposta estão cadastrados em nosso sistema em nome de "
+        f"{parte(dest)}. Esses dados servem apenas para identificar os aparelhos: "
+        f"<strong>nenhuma nota fiscal será emitida nem enviada para esse cadastro</strong>. "
         f"O faturamento será emitido em nome de {parte(fat)}."
     )
 
@@ -580,7 +582,14 @@ def montar_html(proposta, cliente) -> str:
     if fat or tem_entrega:
         colunas = []
         if fat:
-            colunas.append(("Cliente (equipamentos)", linhas_endereco))
+            # Financeiro pediu (dez/2026): deixar claro que este cadastro so
+            # identifica onde os aparelhos estao no sistema — nao recebe nota
+            # nem envio.
+            aviso_ref = (
+                '<div style="font-size:11px;font-style:italic;color:#555;margin-bottom:4px;">'
+                "Somente para referência — não recebe a nota fiscal nem o envio.</div>"
+            )
+            colunas.append(("Cadastro dos equipamentos", aviso_ref + linhas_endereco))
             colunas.append(("Faturamento", _linhas_cadastro(fat) or "—"))
         else:
             colunas.append(("Endereço do Cliente", linhas_endereco))
