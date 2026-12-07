@@ -22,11 +22,41 @@ def test_os_de_modulo_sem_equipamento_nao_bloqueia():
     assert fluxo_modulo.os_de_modulo(_os(None)) is False
 
 
-def test_os_de_modulo_modulo_ebs_nao_bloqueia():
-    """Decisao de escopo: o Modulo de Calibracao para EBS (catalogo 49) e o EBS (37)
-    NAO entram na regra. Este teste trava a decisao."""
-    assert fluxo_modulo.os_de_modulo(_os(49)) is False
-    assert fluxo_modulo.os_de_modulo(_os(37)) is False
+def test_os_de_modulo_reconhece_ebs_e_modulo_ebs():
+    """Desde dez/2026 o EBS (37) segue as regras do Phoebus e o Modulo para EBS (49)
+    as do Modulo PHOEBUS."""
+    assert fluxo_modulo.os_de_modulo(_os(settings.EQUIPAMENTO_EBS_ID)) is True
+    assert fluxo_modulo.os_de_modulo(_os(settings.EQUIPAMENTO_MODULO_EBS_ID)) is True
+
+
+def test_ids_do_catalogo_de_producao():
+    """Os ids batem com o catalogo de producao: 36 Phoebus, 37 EBS-010,
+    47 Modulo PHOEBUS, 49 Modulo para EBS."""
+    assert fluxo_modulo.hospedeiros() == {36, 37}
+    assert fluxo_modulo.modulos() == {47, 49}
+
+
+def test_pula_posvendas_so_modulo_ebs():
+    assert fluxo_modulo.caixa_pula_posvendas(
+        [_os(settings.EQUIPAMENTO_MODULO_EBS_ID)] * 2) is True
+
+
+def test_pula_posvendas_modulos_dos_dois_tipos_juntos():
+    assert fluxo_modulo.caixa_pula_posvendas(
+        [_os(settings.EQUIPAMENTO_MODULO_ID), _os(settings.EQUIPAMENTO_MODULO_EBS_ID)]) is True
+
+
+def test_pula_posvendas_ebs_com_modulo_ebs_nao_pula():
+    """Igual ao par Phoebus+Modulo: o aparelho gera servico e precisa do aceite."""
+    assert fluxo_modulo.caixa_pula_posvendas(
+        [_os(settings.EQUIPAMENTO_EBS_ID), _os(settings.EQUIPAMENTO_MODULO_EBS_ID)]) is False
+
+
+def test_rotulo_ebs_e_modulo_ebs():
+    assert fluxo_modulo.rotulo_modulo([_os(settings.EQUIPAMENTO_EBS_ID)]) == "phoebus"
+    assert fluxo_modulo.rotulo_modulo([_os(settings.EQUIPAMENTO_MODULO_EBS_ID)]) == "modulo"
+    assert fluxo_modulo.rotulo_modulo(
+        [_os(settings.EQUIPAMENTO_EBS_ID), _os(settings.EQUIPAMENTO_MODULO_EBS_ID)]) == "ambos"
 
 
 def test_caixa_de_modulo_qualquer_os_contamina():

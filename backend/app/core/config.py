@@ -69,6 +69,8 @@ class Settings(BaseSettings):
     # Id de catalogo do "Modulo de Calibracao do Bafometro Automatizado PHOEBUS".
     # Fonte unica; tambem usada como default do script de carga (Task 3).
     EQUIPAMENTO_MODULO_ID: int = 47
+    # "Modulo de Calibracao para EBS": segue as regras do Modulo PHOEBUS (dez/2026).
+    EQUIPAMENTO_MODULO_EBS_ID: int = 49
     # Ids de catalogo dos hospedeiros (nao calibram) e do estoque interno.
     EQUIPAMENTO_PHOEBUS_ID: int = 36
     EQUIPAMENTO_EBS_ID: int = 37

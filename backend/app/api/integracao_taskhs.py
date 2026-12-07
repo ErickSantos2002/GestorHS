@@ -18,8 +18,8 @@ from sqlalchemy.orm import Session
 from app.api.caixas import executar_avanco_caixa, _ordens_ativas
 from app.api.deps import require_taskhs_inbound
 from app.core import avanco_inbound as ai
+from app.core import fluxo_modulo
 from app.core import os_workflow as wf
-from app.core.config import settings
 from app.models import Caixa
 from app.models.database import get_db
 
@@ -60,8 +60,8 @@ def _tem_phoebus(ativas) -> bool:
     comercial, Phoebus sem proposta la), entao nao existe "Ganho" que traria o
     aceite por outro caminho. Barrar aqui travaria a caixa pra sempre.
     """
-    return any(getattr(o, "equipamento_catalogo", None) == settings.EQUIPAMENTO_PHOEBUS_ID
-               for o in ativas)
+    hosp = fluxo_modulo.hospedeiros()   # Phoebus ou EBS-010 (dez/2026)
+    return any(getattr(o, "equipamento_catalogo", None) in hosp for o in ativas)
 
 
 @router.post("/caixas/{caixa_id}/financeiro", response_model=FinanceiroOut)

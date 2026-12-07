@@ -126,6 +126,18 @@ def test_caixa_com_os_sem_equipamento_recusa_409(client, db_session):
     assert _chamar(client, cx_id).status_code == 409
 
 
+def test_ebs_com_modulo_ebs_avanca_para_financeiro(client, db_session):
+    """EBS segue as regras do Phoebus desde dez/2026."""
+    cx_id, _ = _caixa(db_session, catalogos=[settings.EQUIPAMENTO_EBS_ID,
+                                             settings.EQUIPAMENTO_MODULO_EBS_ID])
+    assert _chamar(client, cx_id).json()["movida"] is True
+
+
+def test_caixa_100_por_cento_modulo_ebs_recusa_409(client, db_session):
+    cx_id, _ = _caixa(db_session, catalogos=[settings.EQUIPAMENTO_MODULO_EBS_ID])
+    assert _chamar(client, cx_id).status_code == 409
+
+
 def test_caixa_100_por_cento_modulo_recusa_409(client, db_session):
     """Essa nao tem card no board (fica fora do espelhamento), entao nao deveria
     chegar aqui. Se chegar, recusa."""

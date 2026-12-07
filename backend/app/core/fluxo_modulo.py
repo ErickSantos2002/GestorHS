@@ -1,5 +1,10 @@
 """Modulo e Phoebus tem regras proprias — duas, que NAO coincidem.
 
+Desde dez/2026 o par do EBS segue as MESMAS regras: o EBS-010 (37) vale como o
+Phoebus (`hospedeiros()`) e o Modulo para EBS (49) como o Modulo PHOEBUS
+(`modulos()`). Abaixo, "Phoebus" quer dizer "Phoebus ou EBS" e "Modulo" quer
+dizer "qualquer um dos dois modulos".
+
 1. Caixa que contenha um deles nao vira card no board do GrowthHS
    (`caixa_de_modulo`, `any`). Board comercial: Phoebus nao tem proposta la,
    entao qualquer OS de modulo/phoebus na caixa basta para bloquear. Consumido
@@ -24,14 +29,24 @@ calibra e o elo com o Phoebus foi construido para aparecer nesses payloads.
 from app.core.config import settings
 
 
+def hospedeiros() -> set[int]:
+    """Aparelhos que recebem modulo: Phoebus (36) e EBS-010 (37)."""
+    return {settings.EQUIPAMENTO_PHOEBUS_ID, settings.EQUIPAMENTO_EBS_ID}
+
+
+def modulos() -> set[int]:
+    """Modulos de calibracao: o do PHOEBUS (47) e o para EBS (49)."""
+    return {settings.EQUIPAMENTO_MODULO_ID, settings.EQUIPAMENTO_MODULO_EBS_ID}
+
+
 def equipamentos_de_modulo() -> set[int]:
-    """Ids de catalogo que bloqueiam o card: Phoebus (36) e Modulo PHOEBUS (47).
+    """Ids de catalogo que bloqueiam o card do GrowthHS: hospedeiros + modulos.
 
     Lido a cada chamada em vez de num set de modulo: uma constante de modulo
     congelaria o valor no momento do import, furando override por env e
-    monkeypatch em teste. O Modulo para EBS (49) e o EBS (37) NAO entram.
+    monkeypatch em teste.
     """
-    return {settings.EQUIPAMENTO_PHOEBUS_ID, settings.EQUIPAMENTO_MODULO_ID}
+    return hospedeiros() | modulos()
 
 
 def os_de_modulo(ordem) -> bool:
@@ -58,10 +73,9 @@ def rotulo_modulo(ordens) -> str | None:
     Phoebus e o par. A implicacao que vale (e tem teste) e' a estreita: caixa que
     desvia tem rotulo 'modulo'.
     """
-    tem_phoebus = any(getattr(o, "equipamento_catalogo", None) == settings.EQUIPAMENTO_PHOEBUS_ID
-                      for o in ordens)
-    tem_modulo = any(getattr(o, "equipamento_catalogo", None) == settings.EQUIPAMENTO_MODULO_ID
-                     for o in ordens)
+    hosp, mods = hospedeiros(), modulos()
+    tem_phoebus = any(getattr(o, "equipamento_catalogo", None) in hosp for o in ordens)
+    tem_modulo = any(getattr(o, "equipamento_catalogo", None) in mods for o in ordens)
     if tem_phoebus and tem_modulo:
         return "ambos"
     if tem_phoebus:
@@ -87,10 +101,10 @@ def caixa_de_modulo(ordens) -> bool:
 
 
 def caixa_so_de_modulo(ordens) -> bool:
-    """True SO se todas as OS sao Modulo (47). Nucleo de DUAS decisoes: pular o
+    """True SO se todas as OS sao Modulo (47 ou 49). Nucleo de DUAS decisoes: pular o
     Pos-Vendas e ficar fora do board do TaskHS.
 
-    ⚠️ "modulo" aqui e' ESTRITAMENTE o catalogo 47. Em `caixa_de_modulo`, logo
+    ⚠️ "modulo" aqui e' ESTRITAMENTE `modulos()` (47 e 49). Em `caixa_de_modulo`, logo
     acima, "modulo" quer dizer "modulo OU phoebus" (`any`) — nomes parecidos,
     conjuntos diferentes. `caixa_de_modulo` segue valendo para o board do
     GrowthHS, que e' comercial e onde Phoebus nao tem proposta.
@@ -99,9 +113,9 @@ def caixa_so_de_modulo(ordens) -> bool:
     False: caixa sem OS ativa nao tem para onde desviar nem card a suprimir.
     """
     ativas = list(ordens)
+    mods = modulos()
     return bool(ativas) and all(
-        getattr(o, "equipamento_catalogo", None) == settings.EQUIPAMENTO_MODULO_ID
-        for o in ativas)
+        getattr(o, "equipamento_catalogo", None) in mods for o in ativas)
 
 
 def caixa_pula_posvendas(ordens) -> bool:
