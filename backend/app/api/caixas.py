@@ -12,7 +12,7 @@ from app.core.caixa import cliente_unico, contar_outros, principal_valido
 from app.core import proposta_servico
 from app.core import storage
 from app.core.proposta_caixa import conferir as conferir_proposta
-from app.api.deps import ADMIN, get_current_usuario, require_funcao, via_agente
+from app.api.deps import ADMIN, CANCELA_CAIXA_QUALQUER_FASE, get_current_usuario, require_funcao, via_agente
 from app.api.cadastros_common import excluir_protegido
 from app.schemas.caixas import (
     CaixaCreate, CaixaUpdate, CaixaOut, CaixaDetalhe, CaixaPage, VincularOrdemIn,
@@ -395,7 +395,8 @@ def cancelar_caixa(
     cx = _get_caixa(db, caixa_id)
     if cx.fase is None:
         raise HTTPException(status_code=409, detail="caixa sem fase ativa")
-    exige_funcao_da_fase(db, usuario, cx.fase)
+    if not (usuario.funcao in CANCELA_CAIXA_QUALQUER_FASE and wf.eh_ativa(cx.fase)):
+        exige_funcao_da_fase(db, usuario, cx.fase)
     origem = cx.fase
     for o in _ordens_ativas(cx):
         o.fase = wf.FASE_CANCELADA

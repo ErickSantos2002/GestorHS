@@ -115,6 +115,16 @@ export function podeAvancarCaixa(user: User | null, fase: number | null): boolea
   return isAdmin(user) || (fase != null && user?.funcao === FUNCAO_RESPONSAVEL_POR_FASE[fase])
 }
 
+/** Cancelar a CAIXA inteira.
+ *
+ * Regra da função da fase (igual a avançar) e, além dela, a Expedição em
+ * qualquer fase ATIVA — é quem recebe e devolve a caixa (dez/2026).
+ * Espelha CANCELA_CAIXA_QUALQUER_FASE + `cancelar_caixa` em app/api/caixas.py. */
+export function podeCancelarCaixa(user: User | null, fase: number | null): boolean {
+  if (user?.funcao === FUNCAO_EXPEDICAO && faseAtiva(fase)) return true
+  return podeAvancarCaixa(user, fase)
+}
+
 /** Cancelar UMA OS, tirando ela do meio de uma caixa que segue viva.
  *
  * Administrador, Laboratório e Expedição, em qualquer fase ATIVA — não depende

@@ -7,7 +7,7 @@ import { Input } from '../../components/ui/Input'
 import { Table, TH, TD } from '../../components/ui/Table'
 import { Badge } from '../../components/ui/Badge'
 import { useAuth } from '../../auth/AuthContext'
-import { podeAbrirOS, podeAvancarCaixa, podeMarcarSemConserto, podeAnexarNotaFiscal, podeAvancarSemNotaFiscal } from '../../auth/roles'
+import { podeAbrirOS, podeAvancarCaixa, podeCancelarCaixa, podeMarcarSemConserto, podeAnexarNotaFiscal, podeAvancarSemNotaFiscal } from '../../auth/roles'
 import { apiJson, ApiError } from '../../lib/api'
 import { cn } from '../../lib/utils'
 import { caixasApi, formatData, type CaixaDetalhe } from './api'
@@ -325,6 +325,7 @@ export function CaixaDetailPage() {
   // Quem move a caixa é a função responsável pela fase ATUAL dela (Admin sempre pode) —
   // espelha exige_funcao_da_fase no backend, não podeAbrirOS (Expedição/Admin).
   const podeAvancar = podeAvancarCaixa(user, caixa.fase)
+  const podeCancelar = podeCancelarCaixa(user, caixa.fase)
 
   // A janela de correcao da nota vai do Financeiro (10) ate Preparando Retorno (7).
   // Comparacao por POSICAO, nunca por ID: o 10 e' maior que o 7 mas vem antes dele.
@@ -359,26 +360,30 @@ export function CaixaDetailPage() {
               )}
             </p>
           </div>
-          {podeAvancar && caixa.fase != null && (
+          {(podeAvancar || podeCancelar) && caixa.fase != null && (
             <div className="flex gap-2 flex-wrap">
-              <Button
-                onClick={clicarAvancarCaixa}
-                disabled={pendentesLab > 0 || avancandoCaixa}
-              >
-                {avancandoCaixa
-                  ? 'Avançando…'
-                  : `Avançar caixa${transicaoCaixa ? ` — ${transicaoCaixa.rotulo}` : ''}`}
-              </Button>
-              <Button
-                variant="danger"
-                onClick={() => {
-                  setMotivoCancelar('')
-                  setErroCancelar('')
-                  setCancelarCaixaAberto(true)
-                }}
-              >
-                Cancelar caixa
-              </Button>
+              {podeAvancar && (
+                <Button
+                  onClick={clicarAvancarCaixa}
+                  disabled={pendentesLab > 0 || avancandoCaixa}
+                >
+                  {avancandoCaixa
+                    ? 'Avançando…'
+                    : `Avançar caixa${transicaoCaixa ? ` — ${transicaoCaixa.rotulo}` : ''}`}
+                </Button>
+              )}
+              {podeCancelar && (
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    setMotivoCancelar('')
+                    setErroCancelar('')
+                    setCancelarCaixaAberto(true)
+                  }}
+                >
+                  Cancelar caixa
+                </Button>
+              )}
             </div>
           )}
           {podeEscrever && (caixa.fase == null || caixa.fase === 8) && (

@@ -187,3 +187,7 @@ EDITOR_CADASTRO = GESTOR_CADASTRO + ("Comercial Pós-Vendas",)
 # Quem pode cancelar UMA OS avulsa, em qualquer fase ativa. O motivo e' obrigatorio
 # e o log grava quem cancelou, entao o rastro fica. Espelha podeCancelarOS no frontend.
 CANCELA_OS = (ADMIN, "Laboratório", "Expedição")
+# Expedicao cancela a CAIXA em qualquer fase ativa (dez/2026): e quem recebe e devolve
+# a caixa, e o cliente desiste no meio do caminho. As demais funcoes seguem presas a
+# funcao da fase. Espelho: podeCancelarCaixa em frontend/src/auth/roles.ts.
+CANCELA_CAIXA_QUALQUER_FASE = ("Expedição",)

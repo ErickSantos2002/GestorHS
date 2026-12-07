@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { podeCancelarOS, podeGerenciarCertificadosGerais } from './roles'
+import { podeCancelarCaixa, podeCancelarOS, podeGerenciarCertificadosGerais } from './roles'
 
 const u = (funcao: string | null) => ({ funcao }) as never
 
@@ -31,5 +31,24 @@ describe('podeCancelarOS', () => {
     expect(podeCancelarOS(u('Administrador'), 9)).toBe(false)
     expect(podeCancelarOS(u('Administrador'), 8)).toBe(false)
     expect(podeCancelarOS(u('Administrador'), null)).toBe(false)
+  })
+})
+
+describe('podeCancelarCaixa', () => {
+  it('expedicao cancela em qualquer fase ativa', () => {
+    for (const fase of [4, 5, 6, 10, 7]) {
+      expect(podeCancelarCaixa(u('Expedição'), fase)).toBe(true)
+    }
+  })
+  it('expedicao nao cancela caixa finalizada, cancelada ou arquivada', () => {
+    expect(podeCancelarCaixa(u('Expedição'), 8)).toBe(false)
+    expect(podeCancelarCaixa(u('Expedição'), 9)).toBe(false)
+    expect(podeCancelarCaixa(u('Expedição'), null)).toBe(false)
+  })
+  it('demais funcoes seguem a funcao da fase', () => {
+    expect(podeCancelarCaixa(u('Laboratório'), 5)).toBe(true)
+    expect(podeCancelarCaixa(u('Laboratório'), 4)).toBe(false)
+    expect(podeCancelarCaixa(u('Administrador'), 6)).toBe(true)
+    expect(podeCancelarCaixa(null, 4)).toBe(false)
   })
 })
