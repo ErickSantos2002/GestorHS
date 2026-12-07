@@ -135,3 +135,31 @@ def test_alvo_ignora_caixa_com_phoebus_no_financeiro(db_session):
     Pos-Vendas na reversao de 18/09/2026."""
     _caixa(db_session, catalogo_id=settings.EQUIPAMENTO_PHOEBUS_ID)
     assert caixas_alvo(db_session, excluir=set()) == []
+
+
+def test_somente_restringe_o_alvo_as_caixas_informadas(db_session):
+    """`--caixas`: encerra SO as listadas, mesmo havendo outras de modulo no Financeiro
+    (dez/2026: fechar a 904 sem tocar nas de Modulo PHOEBUS que seguem na empresa)."""
+    alvo, _ = _caixa(db_session, catalogo_id=settings.EQUIPAMENTO_MODULO_EBS_ID)
+    outra, outra_os = _caixa(db_session)
+
+    assert [c.id for c in caixas_alvo(db_session, excluir=set(), somente={alvo})] == [alvo]
+    processar(db_session, excluir=set(), somente={alvo}, aplicar=True)
+
+    db_session.expire_all()
+    assert db_session.get(Caixa, alvo).fase == 8
+    assert db_session.get(Caixa, outra).fase == 10
+    assert db_session.get(Ordem, outra_os).cod_retorno is None
+
+
+def test_somente_nao_fura_o_criterio(db_session):
+    """Listar uma caixa com Phoebus nao faz ela entrar: o predicado continua valendo."""
+    cx_id, _ = _caixa(db_session, catalogo_id=settings.EQUIPAMENTO_PHOEBUS_ID)
+    assert caixas_alvo(db_session, excluir=set(), somente={cx_id}) == []
+
+
+def test_marcador_configuravel(db_session):
+    _, os_id = _caixa(db_session)
+    processar(db_session, excluir=set(), aplicar=True, marcador="ENC-ADM-20261207")
+    db_session.expire_all()
+    assert db_session.get(Ordem, os_id).cod_retorno == "ENC-ADM-20261207"

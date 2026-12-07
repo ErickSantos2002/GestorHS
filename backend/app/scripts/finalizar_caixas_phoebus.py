@@ -22,6 +22,10 @@ SIMULA POR PADRAO. Para gravar: --aplicar
     python -m app.scripts.finalizar_caixas_phoebus --excluir 1051,1049,1047
     python -m app.scripts.finalizar_caixas_phoebus --excluir 1051,1049,1047 --aplicar
 
+So algumas caixas, com marcador proprio (dez/2026):
+
+    python -m app.scripts.finalizar_caixas_phoebus --caixas 904 --marcador ENC-ADM-20261207
+
 Para achar tudo o que esta rodada fez:
 
     select * from ordens where cod_retorno = 'ENC-ADM-20260918';
@@ -48,15 +52,21 @@ def _ordens_ativas(caixa: Caixa) -> list:
     return [o for o in caixa.ordens if wf.eh_ativa(o.fase)]
 
 
-def caixas_alvo(db: Session, *, excluir: set[int]) -> list[Caixa]:
+def caixas_alvo(db: Session, *, excluir: set[int],
+                somente: set[int] | None = None) -> list[Caixa]:
     """Caixas no Financeiro cujas OS ativas sao TODAS Modulo, menos `excluir`.
 
     Mesmo predicado do avanco (`fluxo_modulo.caixa_pula_posvendas`). Caixa com
     Phoebus dentro tem nota fiscal a receber e segue o fluxo dela, entao nunca entra
     aqui — nem se for passada em `--excluir` ao contrario.
+
+    `somente` (dez/2026) restringe o alvo as caixas listadas — o predicado continua
+    valendo, entao listar uma caixa fora do criterio nao a faz entrar.
     """
     alvo = []
     for cx in db.query(Caixa).filter(Caixa.fase == ORIGEM).order_by(Caixa.id).all():
+        if somente is not None and cx.id not in somente:
+            continue
         if cx.id in excluir:
             continue
         if fluxo_modulo.caixa_pula_posvendas(_ordens_ativas(cx)):
@@ -64,8 +74,9 @@ def caixas_alvo(db: Session, *, excluir: set[int]) -> list[Caixa]:
     return alvo
 
 
-def processar(db: Session, *, excluir: set[int], aplicar: bool) -> dict:
-    caixas = caixas_alvo(db, excluir=excluir)
+def processar(db: Session, *, excluir: set[int], aplicar: bool,
+              somente: set[int] | None = None, marcador: str = MARCADOR) -> dict:
+    caixas = caixas_alvo(db, excluir=excluir, somente=somente)
     detalhes = []
     total_ordens = 0
 
@@ -83,11 +94,11 @@ def processar(db: Session, *, excluir: set[int], aplicar: bool) -> dict:
         for o in ativas:
             o.fase = DESTINO
             o.situacao = "F"
-            o.cod_retorno = MARCADOR
+            o.cod_retorno = marcador
             o.data_retorno = quando
             registrar_log(db, o, None,
                           f"Caixa #{cx.id}: {ORIGEM} -> {DESTINO} "
-                          f"(encerramento administrativo {MARCADOR}: caixa de "
+                          f"(encerramento administrativo {marcador}: caixa de "
                           f"Phoebus/Modulo ja despachada, sem nota fiscal e sem rastreio)")
         cx.fase = DESTINO
 
@@ -106,13 +117,18 @@ def main() -> None:
     ap.add_argument("--excluir", type=_ids, default=set(), metavar="IDS",
                     help="ids de caixa a POUPAR, separados por virgula "
                          "(as que ainda estao na empresa)")
+    ap.add_argument("--caixas", type=_ids, default=None, metavar="IDS",
+                    help="encerra SO estas caixas (ids separados por virgula)")
+    ap.add_argument("--marcador", default=MARCADOR,
+                    help=f"valor gravado em cod_retorno (padrao {MARCADOR})")
     ap.add_argument("--aplicar", action="store_true",
                     help="grava de fato (sem isso, so simula)")
     args = ap.parse_args()
 
     db = SessionLocal()
     try:
-        r = processar(db, excluir=args.excluir, aplicar=args.aplicar)
+        r = processar(db, excluir=args.excluir, aplicar=args.aplicar,
+                      somente=args.caixas, marcador=args.marcador)
     finally:
         db.close()
 
@@ -122,7 +138,7 @@ def main() -> None:
 
     if args.excluir:
         print(f"\nPoupadas ({len(args.excluir)}): {sorted(args.excluir)}")
-    print(f"Caixas: {r['caixas']} / OS: {r['ordens']} · marcador {MARCADOR}")
+    print(f"Caixas: {r['caixas']} / OS: {r['ordens']} · marcador {args.marcador}")
     if args.aplicar:
         print("APLICADO.")
     else:
