@@ -23,6 +23,13 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.70.1',
+    data: '07/12/2026',
+    itens: [
+      { tipo: 'melhoria', texto: 'A Expedição agora pode cancelar a caixa em qualquer fase em andamento (Recebido, Laboratório, Pós-Vendas, Financeiro e Preparando Retorno), não só nas fases dela.' },
+    ],
+  },
+  {
     versao: '1.70.0',
     data: '07/12/2026',
     itens: [
