@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { Spinner } from '../../components/ui/Spinner'
 import { Modal } from '../../components/ui/Modal'
@@ -42,6 +42,7 @@ export function CaixaDetailPage() {
   const { id } = useParams<{ id: string }>()
   const caixaId = Number(id)
   const { user } = useAuth()
+  const navigate = useNavigate()
   const podeEscrever = podeAbrirOS(user)
   const podeSemConserto = podeMarcarSemConserto(user)
   const podeAnexarNF = podeAnexarNotaFiscal(user)
@@ -70,6 +71,11 @@ export function CaixaDetailPage() {
   const [motivoCancelar, setMotivoCancelar] = useState('')
   const [erroCancelar, setErroCancelar] = useState('')
   const [cancelandoCaixa, setCancelandoCaixa] = useState(false)
+
+  // Reabrir caixa encerrada como caixa nova
+  const [reabrirAberto, setReabrirAberto] = useState(false)
+  const [reabrindo, setReabrindo] = useState(false)
+  const [erroReabrir, setErroReabrir] = useState('')
 
   // Sem conserto (por OS, fase 5)
   const [semConsertoOsId, setSemConsertoOsId] = useState<number | null>(null)
@@ -197,6 +203,20 @@ export function CaixaDetailPage() {
       setErroCancelar(err instanceof ApiError ? err.message : 'Falha ao cancelar caixa')
     } finally {
       setCancelandoCaixa(false)
+    }
+  }
+
+  async function confirmarReabrir() {
+    setReabrindo(true)
+    setErroReabrir('')
+    try {
+      const nova = await caixasApi.reabrir(caixaId)
+      setReabrirAberto(false)
+      navigate(`/app/caixas/${nova.id}`)
+    } catch (err) {
+      setErroReabrir(err instanceof ApiError ? err.message : 'Falha ao reabrir a caixa')
+    } finally {
+      setReabrindo(false)
     }
   }
 
@@ -360,6 +380,17 @@ export function CaixaDetailPage() {
                 Cancelar caixa
               </Button>
             </div>
+          )}
+          {podeEscrever && (caixa.fase == null || caixa.fase === 8) && (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setErroReabrir('')
+                setReabrirAberto(true)
+              }}
+            >
+              Reabrir como nova caixa
+            </Button>
           )}
         </div>
         {erroAcao && (
@@ -624,6 +655,36 @@ export function CaixaDetailPage() {
             </div>
             {erroCancelar && <p className="text-sm text-danger">{erroCancelar}</p>}
           </form>
+        </Modal>
+      )}
+
+      {/* Modal: Reabrir caixa */}
+      {reabrirAberto && (
+        <Modal
+          open
+          onClose={() => setReabrirAberto(false)}
+          title={`Reabrir caixa #${caixa.id}`}
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setReabrirAberto(false)}>Voltar</Button>
+              <Button onClick={confirmarReabrir} disabled={reabrindo}>
+                {reabrindo ? 'Reabrindo…' : 'Criar caixa nova'}
+              </Button>
+            </>
+          }
+        >
+          <div className="space-y-3 text-sm text-slate-300">
+            <p>
+              Cria uma <strong>caixa nova</strong>, no Recebido, com os mesmos aparelhos desta e uma OS
+              nova para cada um. A caixa #{caixa.id} continua como está, para o histórico.
+            </p>
+            <p className="text-slate-400">
+              A OS nova traz o material que veio junto, as fotos, o tipo de serviço, a condição de
+              chegada, pilhas, bocais e observações. Calibração, certificado, nota fiscal, aceite e pagamento começam do zero.
+              OS cancelada sozinha (aberta por engano) não volta.
+            </p>
+            {erroReabrir && <p className="text-danger">{erroReabrir}</p>}
+          </div>
         </Modal>
       )}
 

@@ -7,13 +7,13 @@ vi.mock('../../auth/AuthContext', () => ({
   useAuth: () => ({ user: mockUser })
 }))
 
-const { obter, desvincularOrdem, avancar, removerNotaFiscalCaixa, baixarNotaFiscalCaixa } = vi.hoisted(() => ({
+const { obter, desvincularOrdem, avancar, removerNotaFiscalCaixa, baixarNotaFiscalCaixa, reabrir } = vi.hoisted(() => ({
   obter: vi.fn(), desvincularOrdem: vi.fn(), avancar: vi.fn(),
-  removerNotaFiscalCaixa: vi.fn(), baixarNotaFiscalCaixa: vi.fn(),
+  removerNotaFiscalCaixa: vi.fn(), baixarNotaFiscalCaixa: vi.fn(), reabrir: vi.fn(),
 }))
 vi.mock('./api', async (orig) => {
   const real = await orig<typeof import('./api')>()
-  return { ...real, caixasApi: { ...real.caixasApi, obter, desvincularOrdem, avancar, removerNotaFiscalCaixa, baixarNotaFiscalCaixa } }
+  return { ...real, caixasApi: { ...real.caixasApi, obter, desvincularOrdem, avancar, removerNotaFiscalCaixa, baixarNotaFiscalCaixa, reabrir } }
 })
 
 import { ApiError } from '../../lib/api'
@@ -510,5 +510,59 @@ describe('CaixaDetailPage — OS cancelada sai da lista', () => {
     tela()
     await screen.findByText('Ordens de serviço (1)')
     expect(screen.queryByText(/OS cancelada/)).toBeNull()
+  })
+})
+
+describe('CaixaDetailPage — reabrir como nova caixa', () => {
+  const CANCELADA = { id: 337, fase: null, data: '2026-04-06', total_os: 1, clientes: ['INPASA'],
+    ordens: [{ id: 9927, cliente: 1, cliente_nome: 'INPASA', fase: 9, desfecho_lab: 'concluido' }],
+    notas_fiscais: [] }
+
+  function telaCaixa(id: number) {
+    return render(
+      <MemoryRouter initialEntries={[`/app/caixas/${id}`]}>
+        <Routes><Route path="/app/caixas/:id" element={<CaixaDetailPage />} /></Routes>
+      </MemoryRouter>,
+    )
+  }
+
+  beforeEach(() => {
+    mockUser = { funcao: 'Administrador' }
+    obter.mockReset(); reabrir.mockReset()
+  })
+
+  it('caixa cancelada mostra o botao e, ao confirmar, abre a caixa nova', async () => {
+    obter.mockImplementation((id: number) => Promise.resolve(
+      id === 337 ? { ...CANCELADA } : { ...CANCELADA, id: 1200, fase: 4, ordens: [] }))
+    reabrir.mockResolvedValue({ ...CANCELADA, id: 1200, fase: 4 })
+    telaCaixa(337)
+    fireEvent.click(await screen.findByRole('button', { name: /reabrir como nova caixa/i }))
+    fireEvent.click(screen.getByRole('button', { name: /criar caixa nova/i }))
+    await screen.findByText('Caixa #1200')
+    expect(reabrir).toHaveBeenCalledWith(337)
+  })
+
+  it('caixa em andamento nao mostra o botao', async () => {
+    obter.mockResolvedValue({ ...CANCELADA, fase: 6, ordens: [{ ...CANCELADA.ordens[0], fase: 6 }] })
+    telaCaixa(337)
+    await screen.findByText('Caixa #337')
+    expect(screen.queryByRole('button', { name: /reabrir como nova caixa/i })).toBeNull()
+  })
+
+  it('quem nao abre OS nao ve o botao', async () => {
+    mockUser = { funcao: 'Laboratório' }
+    obter.mockResolvedValue({ ...CANCELADA })
+    telaCaixa(337)
+    await screen.findByText('Caixa #337')
+    expect(screen.queryByRole('button', { name: /reabrir como nova caixa/i })).toBeNull()
+  })
+
+  it('mostra o erro do servidor (aparelho com OS ativa)', async () => {
+    obter.mockResolvedValue({ ...CANCELADA })
+    reabrir.mockRejectedValue(new ApiError(409, 'aparelho já possui OS ativa: #1 (caixa #2)'))
+    telaCaixa(337)
+    fireEvent.click(await screen.findByRole('button', { name: /reabrir como nova caixa/i }))
+    fireEvent.click(screen.getByRole('button', { name: /criar caixa nova/i }))
+    expect(await screen.findByText(/aparelho já possui OS ativa/)).toBeTruthy()
   })
 })

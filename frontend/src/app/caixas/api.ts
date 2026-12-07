@@ -141,6 +141,10 @@ export const caixasApi = {
     apiJson<CaixaDetalhe>(`/caixas/${id}/avancar`, { method: 'POST', body: JSON.stringify(payload) }),
   cancelar: (id: number, payload: { motivo: string }): Promise<CaixaDetalhe> =>
     apiJson<CaixaDetalhe>(`/caixas/${id}/cancelar`, { method: 'POST', body: JSON.stringify(payload) }),
+  // Caixa finalizada ou cancelada vira uma caixa NOVA no Recebido, com os mesmos
+  // aparelhos; a antiga fica como esta. Devolve a caixa nova.
+  reabrir: (id: number): Promise<CaixaDetalhe> =>
+    apiJson<CaixaDetalhe>(`/caixas/${id}/reabrir`, { method: 'POST' }),
   desfechoLab: (osId: number, payload: { desfecho: 'concluido' | 'sem_conserto' | 'liberado'; obs: string | null }): Promise<unknown> =>
     apiJson(`/ordens/${osId}/desfecho-lab`, { method: 'POST', body: JSON.stringify(payload) }),
   // Anexa N notas da caixa numa chamada so — a caixa pode levar a nota do servico
