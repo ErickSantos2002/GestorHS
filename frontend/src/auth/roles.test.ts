@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   isAdmin,
   podeAbrirOS,
+  podeSepararCaixa,
   podeRegistrarContato,
   podeAtenderSolicitacao,
   podeGerenciarPropostas,
@@ -40,6 +41,20 @@ describe('auth/roles — podeAbrirOS', () => {
   it('Expedição pode', () => expect(podeAbrirOS(u('Expedição'))).toBe(true))
   it('Laboratório não pode', () => expect(podeAbrirOS(u('Laboratório'))).toBe(false))
   it('null não pode', () => expect(podeAbrirOS(null)).toBe(false))
+})
+
+describe('auth/roles — podeSepararCaixa', () => {
+  it('Expedição e admin nas fases 4, 5 e 6', () => {
+    for (const f of [4, 5, 6]) {
+      expect(podeSepararCaixa(u('Expedição'), f)).toBe(true)
+      expect(podeSepararCaixa(u('Administrador'), f)).toBe(true)
+    }
+  })
+  it('do Financeiro em diante, arquivada ou outra funcao: nao', () => {
+    for (const f of [10, 7, 8, null]) expect(podeSepararCaixa(u('Administrador'), f)).toBe(false)
+    expect(podeSepararCaixa(u('Laboratório'), 6)).toBe(false)
+    expect(podeSepararCaixa(null, 6)).toBe(false)
+  })
 })
 
 describe('auth/roles — podeRegistrarContato', () => {

@@ -21,6 +21,14 @@ export function podeAbrirOS(user: User | null): boolean {
   return isAdmin(user) || user?.funcao === FUNCAO_EXPEDICAO
 }
 
+// Espelho de `motivo_recusa` em backend/app/core/separar_caixa.py: so ate o
+// Pos-Vendas (Financeiro em diante tem nota/pagamento da caixa inteira).
+const FASES_SEPARAVEIS = [4, 5, 6]
+
+export function podeSepararCaixa(user: User | null, fase: number | null): boolean {
+  return podeAbrirOS(user) && fase != null && FASES_SEPARAVEIS.includes(fase)
+}
+
 export const FUNCAO_COMERCIAL = 'Comercial Pós-Vendas'
 
 export const FUNCAO_FINANCEIRO = 'Financeiro'

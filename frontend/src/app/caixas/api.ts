@@ -141,6 +141,9 @@ export const caixasApi = {
     apiJson<CaixaDetalhe>(`/caixas/${id}/avancar`, { method: 'POST', body: JSON.stringify(payload) }),
   cancelar: (id: number, payload: { motivo: string }): Promise<CaixaDetalhe> =>
     apiJson<CaixaDetalhe>(`/caixas/${id}/cancelar`, { method: 'POST', body: JSON.stringify(payload) }),
+  // Tira as OS indicadas e cria uma caixa NOVA na mesma fase (ate o Pos-Vendas).
+  separar: (id: number, ordens: number[]): Promise<CaixaDetalhe> =>
+    apiJson<CaixaDetalhe>(`/caixas/${id}/separar`, { method: 'POST', body: JSON.stringify({ ordens }) }),
   // Caixa finalizada ou cancelada vira uma caixa NOVA no Recebido, com os mesmos
   // aparelhos; a antiga fica como esta. Devolve a caixa nova.
   reabrir: (id: number): Promise<CaixaDetalhe> =>

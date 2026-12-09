@@ -7,13 +7,13 @@ vi.mock('../../auth/AuthContext', () => ({
   useAuth: () => ({ user: mockUser })
 }))
 
-const { obter, desvincularOrdem, avancar, removerNotaFiscalCaixa, baixarNotaFiscalCaixa, reabrir } = vi.hoisted(() => ({
+const { obter, desvincularOrdem, avancar, removerNotaFiscalCaixa, baixarNotaFiscalCaixa, reabrir, separar, vincularOrdem } = vi.hoisted(() => ({
   obter: vi.fn(), desvincularOrdem: vi.fn(), avancar: vi.fn(),
-  removerNotaFiscalCaixa: vi.fn(), baixarNotaFiscalCaixa: vi.fn(), reabrir: vi.fn(),
+  removerNotaFiscalCaixa: vi.fn(), baixarNotaFiscalCaixa: vi.fn(), reabrir: vi.fn(), separar: vi.fn(), vincularOrdem: vi.fn(),
 }))
 vi.mock('./api', async (orig) => {
   const real = await orig<typeof import('./api')>()
-  return { ...real, caixasApi: { ...real.caixasApi, obter, desvincularOrdem, avancar, removerNotaFiscalCaixa, baixarNotaFiscalCaixa, reabrir } }
+  return { ...real, caixasApi: { ...real.caixasApi, obter, desvincularOrdem, avancar, removerNotaFiscalCaixa, baixarNotaFiscalCaixa, reabrir, separar, vincularOrdem } }
 })
 
 import { ApiError } from '../../lib/api'
@@ -564,5 +564,111 @@ describe('CaixaDetailPage — reabrir como nova caixa', () => {
     fireEvent.click(await screen.findByRole('button', { name: /reabrir como nova caixa/i }))
     fireEvent.click(screen.getByRole('button', { name: /criar caixa nova/i }))
     expect(await screen.findByText(/aparelho já possui OS ativa/)).toBeTruthy()
+  })
+})
+
+describe('CaixaDetailPage — separar em caixa nova', () => {
+  const os_ = (id: number, cliente_nome: string, fase = 6) => ({
+    id, cliente: id, cliente_nome, equipamento_descricao: 'Mercury', equipamento_serie: `S${id}`,
+    fase, fase_descricao: 'Pós-Vendas', fase_cor: 'abc', desfecho_lab: 'concluido',
+  })
+  const CX = { id: 1285, fase: 6, data: '2026-11-19', obs: 'Paranagua', total_os: 3, clientes: [],
+    ordens: [os_(11829, 'Paranagua II'), os_(11830, 'Sao Franc do Sul'), os_(11831, 'Velha', 9)],
+    notas_fiscais: [] }
+
+  function telaCaixa(id = 1285) {
+    return render(
+      <MemoryRouter initialEntries={[`/app/caixas/${id}`]}>
+        <Routes><Route path="/app/caixas/:id" element={<CaixaDetailPage />} /></Routes>
+      </MemoryRouter>,
+    )
+  }
+
+  beforeEach(() => {
+    mockUser = { funcao: 'Expedição' }
+    obter.mockReset(); separar.mockReset()
+    obter.mockImplementation((id: number) => Promise.resolve(
+      id === 1285 ? { ...CX } : { ...CX, id, ordens: [os_(11830, 'Sao Franc do Sul')] }))
+  })
+
+  it('mostra checkbox so nas OS ativas e o botao so com alguma marcada', async () => {
+    telaCaixa()
+    await screen.findByText('Caixa #1285')
+    expect(screen.getByRole('checkbox', { name: 'Selecionar OS #11829' })).toBeTruthy()
+    expect(screen.getByRole('checkbox', { name: 'Selecionar OS #11830' })).toBeTruthy()
+    expect(screen.queryByRole('checkbox', { name: 'Selecionar OS #11831' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /separar em caixa nova/i })).toBeNull()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar OS #11830' }))
+    expect(screen.getByRole('button', { name: 'Separar em caixa nova (1)' })).toBeTruthy()
+  })
+
+  it('marcar todas as ativas desabilita o botao', async () => {
+    telaCaixa()
+    await screen.findByText('Caixa #1285')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar OS #11829' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar OS #11830' }))
+    expect((screen.getByRole('button', { name: 'Separar em caixa nova (2)' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('confirma, chama a API e abre a caixa nova; avisa do CRM no Pos-Vendas', async () => {
+    separar.mockResolvedValue({ ...CX, id: 1400 })
+    telaCaixa()
+    await screen.findByText('Caixa #1285')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar OS #11830' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Separar em caixa nova (1)' }))
+    const dialogo = await screen.findByTestId('modal-backdrop')
+    expect(within(dialogo).getByText(/CRM/)).toBeTruthy()
+    fireEvent.click(within(dialogo).getByRole('button', { name: /^separar$/i }))
+    await screen.findByText('Caixa #1400')
+    expect(separar).toHaveBeenCalledWith(1285, [11830])
+  })
+
+  it('mostra o erro do servidor no modal', async () => {
+    separar.mockRejectedValue(new ApiError(409, 'a caixa original precisa ficar com pelo menos uma OS'))
+    telaCaixa()
+    await screen.findByText('Caixa #1285')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar OS #11830' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Separar em caixa nova (1)' }))
+    const dialogo = await screen.findByTestId('modal-backdrop')
+    fireEvent.click(within(dialogo).getByRole('button', { name: /^separar$/i }))
+    await waitFor(() => expect(within(dialogo).getByText(/pelo menos uma OS/)).toBeTruthy())
+  })
+
+  it('OS marcada que saiu da caixa (Mover) nao vai junto no separar', async () => {
+    const tres = { ...CX, ordens: [os_(11829, 'Paranagua II'), os_(11830, 'Sao Franc do Sul'), os_(11832, 'Outro')] }
+    const sem30 = { ...tres, ordens: tres.ordens.filter((o) => o.id !== 11830) }
+    obter.mockReset()
+    obter.mockResolvedValueOnce(tres).mockResolvedValue(sem30)
+    vincularOrdem.mockResolvedValue({})
+    separar.mockResolvedValue({ ...CX, id: 1400 })
+    telaCaixa()
+    await screen.findByText('Caixa #1285')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar OS #11830' }))
+    // move a 11830 para outra caixa pelo "Mover"
+    const linha = screen.getByRole('checkbox', { name: 'Selecionar OS #11830' }).closest('tr')!
+    fireEvent.click(within(linha).getByRole('button', { name: 'Mover' }))
+    fireEvent.change(screen.getByLabelText(/caixa destino/i), { target: { value: '7' } })
+    fireEvent.click(within(screen.getByTestId('modal-backdrop')).getByRole('button', { name: /^mover$/i }))
+    await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Selecionar OS #11830' })).toBeNull())
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar OS #11832' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Separar em caixa nova (1)' }))
+    const dialogo = await screen.findByTestId('modal-backdrop')
+    fireEvent.click(within(dialogo).getByRole('button', { name: /^separar$/i }))
+    await waitFor(() => expect(separar).toHaveBeenCalled())
+    expect(separar).toHaveBeenCalledWith(1285, [11832])
+  })
+
+  it('caixa no Financeiro nao tem checkbox', async () => {
+    obter.mockResolvedValue({ ...CX, fase: 10, ordens: CX.ordens.map((o) => ({ ...o, fase: 10 })) })
+    telaCaixa()
+    await screen.findByText('Caixa #1285')
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
+  })
+
+  it('quem nao abre OS nao tem checkbox', async () => {
+    mockUser = { funcao: 'Laboratório' }
+    telaCaixa()
+    await screen.findByText('Caixa #1285')
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
   })
 })

@@ -7,7 +7,7 @@ import { Input } from '../../components/ui/Input'
 import { Table, TH, TD } from '../../components/ui/Table'
 import { Badge } from '../../components/ui/Badge'
 import { useAuth } from '../../auth/AuthContext'
-import { podeAbrirOS, podeAvancarCaixa, podeCancelarCaixa, podeMarcarSemConserto, podeAnexarNotaFiscal, podeAvancarSemNotaFiscal } from '../../auth/roles'
+import { podeAbrirOS, podeAvancarCaixa, podeCancelarCaixa, podeMarcarSemConserto, podeAnexarNotaFiscal, podeAvancarSemNotaFiscal, podeSepararCaixa } from '../../auth/roles'
 import { apiJson, ApiError } from '../../lib/api'
 import { cn } from '../../lib/utils'
 import { caixasApi, formatData, type CaixaDetalhe } from './api'
@@ -84,6 +84,12 @@ export function CaixaDetailPage() {
   const [notaFiscalAberta, setNotaFiscalAberta] = useState(false)
   const [removendoNota, setRemovendoNota] = useState<number | null>(null)
 
+  // Separar OS marcadas numa caixa nova (mesma fase)
+  const [selecionadas, setSelecionadas] = useState<Set<number>>(new Set())
+  const [separarAberto, setSepararAberto] = useState(false)
+  const [separando, setSeparando] = useState(false)
+  const [erroSeparar, setErroSeparar] = useState('')
+
   // Modal: Mover OS para outra caixa
   const [moverOsId, setMoverOsId] = useState<number | null>(null)
   const [caixaDestino, setCaixaDestino] = useState('')
@@ -101,6 +107,9 @@ export function CaixaDetailPage() {
   function carregar() {
     setCarregando(true)
     setErro('')
+    // Recarregar (Mover, cancelar OS, outra caixa pela mesma rota) pode tirar da
+    // caixa uma OS que estava marcada: a selecao recomeca.
+    setSelecionadas(new Set())
     caixasApi.obter(caixaId)
       .then((c) => {
         setCaixa(c)
@@ -220,6 +229,30 @@ export function CaixaDetailPage() {
     }
   }
 
+  function alternarSelecao(osId: number) {
+    setSelecionadas((atual) => {
+      const nova = new Set(atual)
+      if (nova.has(osId)) nova.delete(osId)
+      else nova.add(osId)
+      return nova
+    })
+  }
+
+  async function confirmarSeparar() {
+    setSeparando(true)
+    setErroSeparar('')
+    try {
+      const nova = await caixasApi.separar(caixaId, marcadas.map((o) => o.id))
+      setSepararAberto(false)
+      setSelecionadas(new Set())
+      navigate(`/app/caixas/${nova.id}`)
+    } catch (err) {
+      setErroSeparar(err instanceof ApiError ? err.message : 'Falha ao separar a caixa')
+    } finally {
+      setSeparando(false)
+    }
+  }
+
   async function confirmarMover(e: FormEvent) {
     e.preventDefault()
     const destino = Number(caixaDestino)
@@ -318,6 +351,10 @@ export function CaixaDetailPage() {
   // que segue viva com um aparelho cancelado no meio confunde quem opera.
   const ordensCanceladas = caixa.ordens.filter((o) => faseCancelada(o.fase))
   const ordensVisiveis = caixa.ordens.filter((o) => !faseCancelada(o.fase))
+  const podeSeparar = podeSepararCaixa(user, caixa.fase)
+  const ordensSeparaveis = podeSeparar ? caixa.ordens.filter((o) => faseAtiva(o.fase)) : []
+  const marcadas = ordensSeparaveis.filter((o) => selecionadas.has(o.id))
+  const ficam = ordensSeparaveis.filter((o) => !selecionadas.has(o.id))
   const ordensAtivasLab = caixa.fase === 5 ? caixa.ordens.filter((o) => faseAtiva(o.fase)) : []
   const prontosLab = ordensAtivasLab.filter((o) => o.desfecho_lab === 'concluido' || o.desfecho_lab === 'sem_conserto' || o.desfecho_lab === 'liberado').length
   const pendentesLab = ordensAtivasLab.filter((o) => o.desfecho_lab === 'pendente').length
@@ -411,6 +448,19 @@ export function CaixaDetailPage() {
           {(podeEscrever || (naJanelaDaNota && podeAnexarNF)) && (
             <div className="flex gap-2 flex-wrap">
               {podeEscrever && <Button onClick={abrirPicker}>Abrir OS</Button>}
+              {marcadas.length > 0 && (
+                <Button
+                  variant="secondary"
+                  disabled={ficam.length === 0}
+                  title={ficam.length === 0 ? 'A caixa original precisa ficar com pelo menos uma OS' : undefined}
+                  onClick={() => {
+                    setErroSeparar('')
+                    setSepararAberto(true)
+                  }}
+                >
+                  {`Separar em caixa nova (${marcadas.length})`}
+                </Button>
+              )}
               {naJanelaDaNota && podeAnexarNF && (
                 <Button variant="secondary" onClick={() => setNotaFiscalAberta(true)}>
                   Anexar nota fiscal
@@ -479,6 +529,7 @@ export function CaixaDetailPage() {
             ) : (
               <Table head={
                 <>
+                  {podeSeparar && <TH><span className="sr-only">Selecionar</span></TH>}
                   <TH>OS</TH>
                   <TH>Cliente</TH>
                   <TH>Equipamento</TH>
@@ -488,6 +539,19 @@ export function CaixaDetailPage() {
               }>
                 {ordensVisiveis.map((o) => (
                   <tr key={o.id} className="hover:bg-background-elevated transition-colors">
+                    {podeSeparar && (
+                      <TD>
+                        {faseAtiva(o.fase) && (
+                          <input
+                            type="checkbox"
+                            aria-label={`Selecionar OS #${o.id}`}
+                            checked={selecionadas.has(o.id)}
+                            onChange={() => alternarSelecao(o.id)}
+                            className="h-4 w-4 accent-primary cursor-pointer"
+                          />
+                        )}
+                      </TD>
+                    )}
                     <TD>
                       <Link to={`/app/ordens/${o.id}`} className="font-semibold text-primary hover:underline">
                         #{o.id}
@@ -715,6 +779,53 @@ export function CaixaDetailPage() {
             carregar()
           }}
         />
+      )}
+
+      {/* Modal: Separar OS marcadas em caixa nova */}
+      {separarAberto && (
+        <Modal
+          open
+          onClose={() => setSepararAberto(false)}
+          title="Separar em caixa nova"
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setSepararAberto(false)}>Cancelar</Button>
+              <Button onClick={confirmarSeparar} disabled={separando}>
+                {separando ? 'Separando…' : 'Separar'}
+              </Button>
+            </>
+          }
+        >
+          <div className="space-y-4 text-sm">
+            <p className="text-slate-400">
+              As OS marcadas vão para uma caixa nova, já em {caixa.fase_descricao ?? 'esta fase'},
+              levando calibração, certificado e fotos — sem refazer as etapas anteriores.
+            </p>
+            <div>
+              <p className="font-semibold text-slate-300 mb-1">Vão para a caixa nova</p>
+              <ul className="space-y-0.5">
+                {marcadas.map((o) => (
+                  <li key={o.id}>#{o.id} · {o.cliente_nome ?? '—'} · {o.equipamento_serie ?? '—'}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="font-semibold text-slate-300 mb-1">Ficam na caixa #{caixa.id}</p>
+              <ul className="space-y-0.5">
+                {ficam.map((o) => (
+                  <li key={o.id}>#{o.id} · {o.cliente_nome ?? '—'} · {o.equipamento_serie ?? '—'}</li>
+                ))}
+              </ul>
+            </div>
+            {caixa.fase != null && posicaoFase(caixa.fase) >= posicaoFase(6) && (
+              <div className="rounded-lg bg-warning/10 border border-warning/20 px-3 py-2.5 text-warning">
+                Depois de separar, tire os aparelhos separados do card da caixa #{caixa.id} no CRM —
+                o CRM não atualiza card que já existe.
+              </div>
+            )}
+            {erroSeparar && <p className="text-danger">{erroSeparar}</p>}
+          </div>
+        </Modal>
       )}
 
       {/* Modal: Mover OS para outra caixa */}
