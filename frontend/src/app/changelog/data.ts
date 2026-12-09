@@ -23,6 +23,13 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.72.0',
+    data: '09/12/2026',
+    itens: [
+      { tipo: 'novidade', texto: 'Na tela da caixa, dá para marcar uma ou mais OS e separá-las numa caixa nova que já nasce na mesma fase (até o Pós-Vendas), sem refazer Expedição e Laboratório. TaskHS e CRM são atualizados; no CRM, tire à mão os aparelhos do card da caixa original.' },
+    ],
+  },
+  {
     versao: '1.71.0',
     data: '07/12/2026',
     itens: [
