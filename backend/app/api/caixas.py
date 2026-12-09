@@ -12,13 +12,14 @@ from app.core.caixa import cliente_unico, contar_outros, principal_valido
 from app.core import proposta_servico
 from app.core import storage
 from app.core.proposta_caixa import conferir as conferir_proposta
+from app.core.separar_caixa import motivo_recusa as motivo_recusa_separar, principal_apos
 from app.api.deps import ADMIN, CANCELA_CAIXA_QUALQUER_FASE, get_current_usuario, require_funcao, via_agente
 from app.api.cadastros_common import excluir_protegido
 from app.schemas.caixas import (
     CaixaCreate, CaixaUpdate, CaixaOut, CaixaDetalhe, CaixaPage, VincularOrdemIn,
     CaixaQuadroItem, QuadroCaixaColuna,
 )
-from app.schemas.caixa_acoes import CaixaAvancarIn, CaixaCancelarIn, CaixaTrocarPropostaIn
+from app.schemas.caixa_acoes import CaixaAvancarIn, CaixaCancelarIn, CaixaSepararIn, CaixaTrocarPropostaIn
 from app.schemas.proposta import PropostaOut
 from app.api.ordens_acoes import registrar_log, exige_funcao_da_fase, agora, espelhar_calibracao
 from app.api.espelhamento import agendar_espelhamento_caixa
@@ -251,6 +252,66 @@ def vincular_ordem(
     db.commit()
     db.refresh(cx)
     return cx
+
+
+@router.post("/{caixa_id}/separar", response_model=CaixaDetalhe,
+             status_code=http_status.HTTP_201_CREATED)
+def separar_caixa(
+    caixa_id: int,
+    dados: CaixaSepararIn,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(_escrita),
+):
+    """Tira as OS indicadas desta caixa e as poe numa caixa NOVA, na MESMA fase.
+
+    Para aparelhos de clientes diferentes que chegaram juntos: cada um precisa do
+    proprio card no TaskHS e no CRM, e mover para caixa nova pelo "Mover" faria a OS
+    recomecar do Recebido. A OS leva tudo o que ja tem (calibracao, certificado,
+    fotos, desfecho). Regra em `core/separar_caixa.py`.
+
+    O card da caixa ORIGINAL no GrowthHS nao perde os aparelhos: o CRM e'
+    create-or-return por (source, external_id) e nao atualiza card existente — a
+    tela avisa para tirar a mao.
+    """
+    cx = _get_caixa(db, caixa_id)
+    ativas = _ordens_ativas(cx)
+    pedidas = set(dados.ordens)
+    ficam = [o for o in ativas if o.id not in pedidas]
+    movidas = [o for o in ativas if o.id in pedidas]
+    recusa = motivo_recusa_separar(
+        cx.fase, [o.id for o in ativas], dados.ordens,
+        so_modulo_fica=fluxo_modulo.caixa_pula_posvendas(ficam),
+        so_modulo_sai=fluxo_modulo.caixa_pula_posvendas(movidas))
+    if recusa is not None:
+        raise HTTPException(status_code=recusa[0], detail=recusa[1])
+    por_id = {o.id: o for o in ativas}
+    movidas = [por_id[oid] for oid in dados.ordens]  # na ordem pedida (a 1a da o nome)
+    principal_original = cx.cliente_principal
+    nova = Caixa(data=cx.data, fase=cx.fase, obs=movidas[0].cliente_nome or cx.obs)
+    db.add(nova)
+    db.flush()
+    for o in movidas:
+        o.caixa = nova.id
+    db.flush()
+    db.expire(cx, ["ordens"])
+    nova.cliente_principal = principal_apos(principal_original, [o.cliente for o in movidas])
+    cx.cliente_principal = principal_apos(principal_original, [o.cliente for o in ficam])
+    for o in movidas:
+        registrar_log(db, o, usuario,
+                      f"OS separada da caixa #{cx.id} para a caixa nova #{nova.id} (mesma fase)")
+    lista = ", ".join(f"#{o.id}" for o in movidas)
+    for o in cx.ordens:
+        if wf.eh_ativa(o.fase):
+            registrar_log(db, o, usuario, f"OS {lista} separada(s) desta caixa para a caixa nova #{nova.id}")
+    db.commit()
+    db.refresh(cx)
+    db.refresh(nova)
+    agendar_espelhamento_caixa(db, background_tasks, cx)
+    agendar_espelhamento_caixa(db, background_tasks, nova)
+    if wf.posicao(nova.fase) > wf.posicao(wf.FASE_LABORATORIO):
+        agendar_card_caixa(db, background_tasks, nova)
+    return nova
 
 
 @router.delete("/{caixa_id}/ordens/{ordem_id}", status_code=http_status.HTTP_204_NO_CONTENT)

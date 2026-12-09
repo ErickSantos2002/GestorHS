@@ -11,6 +11,11 @@ class CaixaAvancarIn(BaseModel):
     sem_nota_fiscal: bool = False
 
 
+class CaixaSepararIn(BaseModel):
+    """OS que vao para a caixa nova (`POST /caixas/{id}/separar`)."""
+    ordens: list[int]
+
+
 class CaixaCancelarIn(BaseModel):
     motivo: str
 
