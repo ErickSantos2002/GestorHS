@@ -9,6 +9,7 @@ import { EmpresasVinculadasSection } from './EmpresasVinculadasSection'
 import { FuncionariosSection } from './FuncionariosSection'
 import { UsuariosPortalSection } from './UsuariosPortalSection'
 import { DetailGrid, DetailMain, DetailAside } from '../../components/ui/Page'
+import { Button } from '../../components/ui/Button'
 import { useCliente } from './ClienteLayout'
 
 export function ClienteDadosTab() {
@@ -44,6 +45,7 @@ export function ClienteDadosTab() {
             podeEditar={podeEditar} enviando={enviando} labelSubmit="Salvar alterações" onSubmit={salvar} />
         </DetailMain>
         <DetailAside>
+          <LinkConsultaSection cgc={cliente.cgc} />
           <EmpresasVinculadasSection clienteId={cliente.id} />
           <FuncionariosSection clienteId={cliente.id} podeEditar={podeEditar} />
           {/* Usuarios do portal criam CREDENCIAL de acesso do cliente — continua so Admin,
@@ -52,6 +54,38 @@ export function ClienteDadosTab() {
         </DetailAside>
       </DetailGrid>
     </>
+  )
+}
+
+/** Copia o link da consulta publica de certificados deste CNPJ (para o Suporte mandar por WhatsApp). */
+function LinkConsultaSection({ cgc }: { cgc: string | null }) {
+  const [estado, setEstado] = useState<'' | 'copiado' | 'manual'>('')
+  const digitos = (cgc ?? '').replace(/\D/g, '')
+  if (!digitos) return null
+  const url = `${window.location.origin}/consulta/cnpj/${digitos}`
+
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(url)
+      setEstado('copiado')
+    } catch {
+      setEstado('manual')
+    }
+  }
+
+  return (
+    <div className="rounded-2xl bg-background-surface border border-border p-5 space-y-3">
+      <h2 className="text-sm font-semibold text-slate-100">Consulta pública</h2>
+      <Button type="button" variant="secondary" onClick={() => void copiar()}>Link da consulta</Button>
+      {estado === 'copiado' && <p role="status" className="text-xs text-slate-400">Link copiado</p>}
+      {estado === 'manual' && (
+        <div className="space-y-1">
+          <p className="text-xs text-slate-400">Não foi possível copiar sozinho. Copie o link abaixo:</p>
+          <input readOnly value={url} onFocus={(e) => e.target.select()}
+            className="w-full rounded-lg bg-background-elevated border border-border px-2 py-1 text-xs text-slate-200" />
+        </div>
+      )}
+    </div>
   )
 }
 
