@@ -8,6 +8,7 @@ import { Spinner } from './components/ui/Spinner'
 
 const AppRoutes = lazy(() => import('./app/routes'))
 const PortalRoutes = lazy(() => import('./portal/routes'))
+const ConsultaRoutes = lazy(() => import('./consulta/routes'))
 
 function FullScreenSpinner() {
   return (
@@ -37,6 +38,7 @@ export default function App() {
             <Route path="/app/*" element={<ProtectedRoute><AppRoutes /></ProtectedRoute>} />
           </Route>
           <Route path="/portal/*" element={<PortalRoutes />} />
+          <Route path="/consulta/*" element={<ConsultaRoutes />} />
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Routes>
       </Suspense>
