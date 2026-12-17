@@ -59,11 +59,23 @@ def _dia(valor) -> date | None:
     return valor
 
 
+def _dono_com_cnpj(aparelho: EquipamentoCliente) -> bool:
+    cli = aparelho.cliente_rel
+    if cli is None or not cli.cgc:
+        return False
+    try:
+        validar_cnpj(cli.cgc)
+    except DocumentoInvalido:
+        return False
+    return True
+
+
 def _certificados_por_aparelho(db: Session, aparelhos: list[EquipamentoCliente]) -> dict[int, list[CertItem]]:
     """Uma consulta por fonte para a lista inteira de aparelhos (sem N+1)."""
     ids = [a.id for a in aparelhos]
-    sem_url = {a.id: bool(not (a.cliente_rel and a.cliente_rel.cgc) and (a.cliente_rel and a.cliente_rel.cpf))
-               for a in aparelhos}
+    # LGPD: o PDF imprime nome/documento/endereco do dono, entao so ha download
+    # quando o documento cadastrado e um CNPJ valido (CPF em `cgc` nao conta).
+    sem_url = {a.id: not _dono_com_cnpj(a) for a in aparelhos}
     saida: dict[int, list[CertItem]] = defaultdict(list)
     if not ids:
         return saida

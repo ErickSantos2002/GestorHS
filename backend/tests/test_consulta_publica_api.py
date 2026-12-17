@@ -211,3 +211,18 @@ def test_data_no_fuso_de_sp():
     assert _dia(datetime(2026, 3, 10, 1, 30)) == date(2026, 3, 10)  # ingenuo passa direto
     assert _dia(date(2026, 3, 10)) == date(2026, 3, 10)
     assert _dia(None) is None
+
+
+def test_cpf_guardado_em_cgc_url_nula(client, db_session, fases_seed):
+    for cgc, serie in (("52998224725", "CPF11"), ("529.982.247-25", "CPFMASC"), ("5299822472", "CPF10")):
+        c = _cliente(db_session, cgc=cgc, nome=f"PF{serie}")
+        a = _aparelho(db_session, c, serie=serie)
+        _os(db_session, c, a, 8)
+    ok = _cliente(db_session, cgc="11.222.333/0001-81", nome="PJ")
+    _os(db_session, ok, _aparelho(db_session, ok, serie="PJ1"), 8)
+    db_session.commit()
+    for serie in ("CPF11", "CPFMASC", "CPF10"):
+        r = client.get(f"/publico/consulta/serie/{serie}").json()["aparelhos"][0]
+        assert len(r["certificados"]) == 1 and r["certificados"][0]["url"] is None
+    r = client.get("/publico/consulta/serie/PJ1").json()["aparelhos"][0]
+    assert r["certificados"][0]["url"] is not None
