@@ -59,6 +59,11 @@ export function podeGerenciarEmpresas(user: User | null): boolean {
   return isAdmin(user) || user?.funcao === FUNCAO_COMERCIAL || user?.funcao === FUNCAO_FINANCEIRO
 }
 
+// Espelha `POST /empresas/{id}/transformar-em-cliente` (so Administrador).
+export function podeTransformarEmpresaEmCliente(user: User | null): boolean {
+  return isAdmin(user)
+}
+
 export function podeAnexarNotaFiscal(user: User | null): boolean {
   return isAdmin(user) || user?.funcao === FUNCAO_FINANCEIRO
 }

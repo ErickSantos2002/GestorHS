@@ -89,6 +89,8 @@ export const empresasApi = {
   reativar: (id: number) => apiJson<Empresa>(`/empresas/${id}/reativar`, { method: 'POST' }),
   historico: (id: number) => apiJson<RegistroHistorico[]>(`/empresas/${id}/historico`),
   reenviarTiny: (id: number) => apiJson<Empresa>(`/empresas/${id}/tiny`, { method: 'POST' }),
+  transformarEmCliente: (id: number) =>
+    apiJson<{ cliente_id: number }>(`/empresas/${id}/transformar-em-cliente`, { method: 'POST' }),
 }
 
 export const destinatariosApi = {

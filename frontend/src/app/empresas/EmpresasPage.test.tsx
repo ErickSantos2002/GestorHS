@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 let mockUser = { id: 1, nome: 'Com', email: 'c@c.com', funcao_id: 1, funcao: 'Comercial Pós-Vendas' }
 vi.mock('../../auth/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }))
@@ -144,5 +144,41 @@ describe('EmpresasPage', () => {
     renderPagina()
     await screen.findByText('Filial Norte')
     expect(screen.queryByRole('button', { name: 'Reenviar ao Tiny' })).toBeNull()
+  })
+
+  it('so Administrador ve o botao de transformar em cliente', async () => {
+    renderPagina()
+    await screen.findByText('Filial Norte')
+    expect(screen.queryByRole('button', { name: 'Transformar em cliente' })).toBeNull()
+  })
+
+  it('transformar em cliente confirma, chama a api e abre o cliente novo', async () => {
+    mockUser = { ...mockUser, funcao: 'Administrador' }
+    const transformar = vi.spyOn(empresasApi, 'transformarEmCliente').mockResolvedValue({ cliente_id: 77 })
+    render(
+      <MemoryRouter initialEntries={['/app/empresas']}>
+        <Routes>
+          <Route path="/app/empresas" element={<EmpresasPage />} />
+          <Route path="/app/clientes/:id" element={<p>pagina do cliente 77</p>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    await screen.findByText('Filial Norte')
+    fireEvent.click(screen.getByRole('button', { name: 'Transformar em cliente' }))
+    expect(screen.getByText(/A empresa deixa de existir/)).toBeInTheDocument()
+    expect(transformar).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Transformar' }))
+    await waitFor(() => expect(transformar).toHaveBeenCalledWith(9))
+    expect(await screen.findByText('pagina do cliente 77')).toBeInTheDocument()
+  })
+
+  it('transformar em cliente mostra o erro da api', async () => {
+    mockUser = { ...mockUser, funcao: 'Administrador' }
+    vi.spyOn(empresasApi, 'transformarEmCliente').mockRejectedValue(new ApiError(409, 'Documento já cadastrado como Cliente: X'))
+    renderPagina()
+    await screen.findByText('Filial Norte')
+    fireEvent.click(screen.getByRole('button', { name: 'Transformar em cliente' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Transformar' }))
+    expect(await screen.findByText('Documento já cadastrado como Cliente: X')).toBeInTheDocument()
   })
 })
