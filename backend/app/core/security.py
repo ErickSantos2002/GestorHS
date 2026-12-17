@@ -28,7 +28,7 @@ def _criar_token(
     agora = datetime.now(timezone.utc)
     payload = {
         "sub": sub,
-        "tipo": tipo,            # "usuario" (equipe) ou "cliente" (portal)
+        "tipo": tipo,            # "usuario" (equipe)
         "token_use": token_use,  # "access" ou "refresh"
         "iat": agora,
         "exp": agora + expira_em,

@@ -75,46 +75,6 @@ def test_refresh_sem_claims_retorna_401(client):
     assert r.status_code == 401
 
 
-def test_login_portal_sucesso(client, cliente_portal):
-    r = client.post("/auth/login-portal", json={"documento": "11.222.333/0001-44", "login": "cliente1", "senha": "portal123"})
-    assert r.status_code == 200
-    corpo = r.json()
-    assert corpo["token_type"] == "bearer"
-    assert corpo["access_token"] and corpo["refresh_token"]
-
-
-def test_login_portal_documento_sem_pontuacao(client, cliente_portal):
-    r = client.post("/auth/login-portal", json={"documento": "11222333000144", "login": "cliente1", "senha": "portal123"})
-    assert r.status_code == 200
-
-
-def test_login_portal_senha_errada_401(client, cliente_portal):
-    r = client.post("/auth/login-portal", json={"documento": "11222333000144", "login": "cliente1", "senha": "errada"})
-    assert r.status_code == 401
-
-
-def test_login_portal_documento_inexistente_401(client, cliente_portal):
-    r = client.post("/auth/login-portal", json={"documento": "00000000000000", "login": "cliente1", "senha": "portal123"})
-    assert r.status_code == 401
-
-
-def test_login_portal_login_errado_401(client, cliente_portal):
-    r = client.post("/auth/login-portal", json={"documento": "11222333000144", "login": "naoexiste", "senha": "portal123"})
-    assert r.status_code == 401
-
-
-def test_token_portal_nao_acessa_me_de_usuario(client, cliente_portal):
-    tokens = client.post("/auth/login-portal", json={"documento": "11222333000144", "login": "cliente1", "senha": "portal123"}).json()
-    r = client.get("/auth/me", headers={"Authorization": f"Bearer {tokens['access_token']}"})
-    assert r.status_code == 401
-
-
-def test_login_portal_emite_claim_cliente_correto(client, cliente_portal):
-    from app.core.security import decodificar_token
-    tok = client.post("/auth/login-portal", json={"documento": "11222333000144", "login": "cliente1", "senha": "portal123"}).json()
-    assert decodificar_token(tok["access_token"]).get("cliente") == cliente_portal.cliente
-
-
 def test_refresh_apos_reset_e_negado(client, usuario_admin, db_session):
     from app.models import Usuario
     tokens = client.post("/auth/login", json={"email": "admin@hs.com", "senha": "senha123"}).json()
@@ -161,17 +121,6 @@ def test_login_normal_nao_pede_redefinir(client, usuario_admin):
     assert body["access_token"]
 
 
-def test_login_portal_precisa_redefinir(client, cliente_portal, db_session):
-    from app.models import UsuarioCliente
-    from app.core.security import hash_senha
-    cli = db_session.query(UsuarioCliente).filter(UsuarioCliente.id == cliente_portal.id).first()
-    cli.precisa_redefinir_senha = True
-    cli.senha = hash_senha("provisoria1")
-    db_session.commit()
-    r = client.post("/auth/login-portal", json={"documento": "11222333000144", "login": "cliente1", "senha": "provisoria1"})
-    assert r.status_code == 200 and r.json()["precisa_redefinir"] is True
-
-
 def test_definir_senha_fluxo(client, db_session):
     from app.models import Usuario
     from app.core.security import hash_senha
@@ -196,19 +145,6 @@ def test_definir_senha_atual_errada_401(client, db_session):
 def test_definir_senha_conta_sem_flag_400(client, usuario_admin):
     r = client.post("/auth/definir-senha", json={"email": "admin@hs.com", "senha_atual": "senha123", "nova_senha": "novasenha123"})
     assert r.status_code == 400
-
-
-def test_definir_senha_portal_fluxo(client, cliente_portal, db_session):
-    from app.models import UsuarioCliente
-    from app.core.security import hash_senha
-    cli = db_session.query(UsuarioCliente).filter(UsuarioCliente.id == cliente_portal.id).first()
-    cli.precisa_redefinir_senha = True
-    cli.senha = hash_senha("provisoria1")
-    db_session.commit()
-    r = client.post("/auth/definir-senha-portal", json={"documento": "11222333000144", "login": "cliente1", "senha_atual": "provisoria1", "nova_senha": "novasenha123"})
-    assert r.status_code == 200 and r.json()["access_token"]
-    r2 = client.post("/auth/login-portal", json={"documento": "11222333000144", "login": "cliente1", "senha": "novasenha123"})
-    assert r2.status_code == 200 and r2.json()["access_token"] and not r2.json().get("precisa_redefinir")
 
 
 def test_login_usuario_desativado_403(client, usuario_admin, usuario_comum, db_session):
@@ -239,4 +175,11 @@ def test_refresh_de_usuario_desativado_401(client, usuario_admin, usuario_comum,
     alvo.ativo = False
     db_session.commit()
     r = client.post("/auth/refresh", json={"refresh_token": tok["refresh_token"]})
+    assert r.status_code == 401
+
+
+def test_refresh_de_token_cliente_recusado(client):
+    from app.core.security import criar_refresh_token
+    token = criar_refresh_token(sub="1", tipo="cliente", cliente=1)
+    r = client.post("/auth/refresh", json={"refresh_token": token})
     assert r.status_code == 401

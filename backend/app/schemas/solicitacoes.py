@@ -2,26 +2,6 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict
 
 
-class SolicitarIn(BaseModel):
-    equipamento_cliente: int
-    obs: str | None = None
-
-
-class PortalSolicitacaoItem(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    id: int
-    equipamento_cliente: int
-    equipamento_descricao: str | None = None
-    status: str
-    data_solicitacao: datetime | None = None
-    data_atendimento: datetime | None = None
-
-
-class PortalSolicitacaoPage(BaseModel):
-    items: list[PortalSolicitacaoItem]
-    total: int
-
-
 class SolicitacaoItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int

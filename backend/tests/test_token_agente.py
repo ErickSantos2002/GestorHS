@@ -146,12 +146,6 @@ def test_auth_fora_do_me_403(client_agente):
     assert resp.status_code == 403
 
 
-def test_portal_nunca_aceita(client, cliente_portal, agente):
-    # Mesmo com um Usuario interno do mesmo e-mail, o portal recusa.
-    resp = client.get("/portal/me", headers=_h(agente("cliente1")))
-    assert resp.status_code == 401
-
-
 def test_guarda_o_bot_no_request(client_agente, monkeypatch):
     from fastapi import Depends, Request
     from app.api.deps import get_current_usuario

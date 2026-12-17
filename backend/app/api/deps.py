@@ -8,7 +8,7 @@ from jose import JWTError
 from sqlalchemy.orm import Session
 
 from app.models.database import get_db
-from app.models import Usuario, UsuarioCliente
+from app.models import Usuario
 from app.core.config import settings
 from app.core.security import decodificar_token
 from app.core.agente import TokenDeAgenteInvalido, agente_pode, eh_token_de_agente, validar_token_de_agente
@@ -106,24 +106,6 @@ def get_current_usuario(request: Request, token: str = Depends(oauth2_scheme), d
     _barrar_escrita_de_consulta(request, usuario)
     usuario.via_agente = None
     return usuario
-
-
-def get_current_cliente(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> UsuarioCliente:
-    # O portal NUNCA aceita token de agente — recusa explicita, sem depender do
-    # jose falhar no EdDSA.
-    if eh_token_de_agente(token):
-        raise _cred_invalida
-    dados = _payload_valido(token, "cliente")
-    try:
-        sub_id = int(dados["sub"])
-    except (KeyError, ValueError, TypeError):
-        raise _cred_invalida
-    cli = db.query(UsuarioCliente).filter(UsuarioCliente.id == sub_id).first()
-    if cli is None:
-        raise _cred_invalida
-    if dados.get("cliente") != cli.cliente:
-        raise _cred_invalida
-    return cli
 
 
 def _require_inbound_key(nome: str, chave: Callable[[], str]):

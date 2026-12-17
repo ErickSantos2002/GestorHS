@@ -79,17 +79,14 @@ def test_sem_funcao_nao_quebra(client, db_session):
 
 
 # Escritas que NAO passam por get_current_usuario — logo, fora da trava da Consulta.
-# Cada uma tem a sua propria porta (login/senha, token de cliente do portal, chave de
+# Cada uma tem a sua propria porta (login/senha, chave de
 # API do inbound). Rota de escrita nova sem get_current_usuario quebra este teste de
 # proposito: decida se ela devia estar travada antes de acrescentar aqui.
 ESCRITA_SEM_USUARIO = {
     ("POST", "/auth/login"),
-    ("POST", "/auth/login-portal"),
     ("POST", "/auth/refresh"),
     ("POST", "/auth/definir-senha"),
-    ("POST", "/auth/definir-senha-portal"),
     ("POST", "/auth/sso/exchange"),
-    ("POST", "/portal/solicitar-recalibracao"),
     ("POST", "/integracao/growthhs/caixas/{caixa_id}/ganho"),
     ("PUT", "/integracao/growthhs/caixas/{caixa_id}/proposta"),
     ("POST", "/integracao/taskhs/caixas/{caixa_id}/financeiro"),
