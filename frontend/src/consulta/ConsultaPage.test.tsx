@@ -50,9 +50,12 @@ describe('ConsultaPage', () => {
     abrir('/consulta/cnpj/12.345.678%2F0001-90')
     await waitFor(() => expect(screen.getByText('ACME')).toBeInTheDocument())
     expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith('/publico/consulta/cnpj/12345678000190'))).toBe(true)
-    const link = within(screen.getByRole('article')).getByRole('link', { name: 'Baixar PDF' })
-    expect(link).toHaveAttribute('target', '_blank')
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    const art = within(screen.getByRole('article'))
+    const ver = art.getByRole('link', { name: 'Visualizar' })
+    expect(ver).toHaveAttribute('href', 'https://x/a.pdf')
+    expect(ver).toHaveAttribute('target', '_blank')
+    expect(ver).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(art.getByRole('link', { name: 'Baixar' })).toHaveAttribute('href', 'https://x/a.pdf?baixar=1')
   })
 
   it('busca por serie mostra um cartao por aparelho sem nome do dono', async () => {
@@ -249,5 +252,54 @@ describe('ConsultaPage - frota grande', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ver anteriores (2)' }))
     expect(screen.getByText(/Nº V-2/)).toBeInTheDocument()
     expect(screen.getByText(/Nº V-1/)).toBeInTheDocument()
+  })
+})
+
+describe('ConsultaPage - visualizar e baixar', () => {
+  function cert(url: string) {
+    return [{ tipo: 'calibracao', data: '2026-07-20', numero: 'V-1', url }]
+  }
+
+  it('olho abre a modal com o PDF no computador', async () => {
+    respostas['/serie/'] = () => resp({ aparelhos: [aparelho({ certificados: cert('https://x/c.pdf?t=abc') })] })
+    abrir('/consulta/serie/S1')
+    const ver = within(await screen.findByRole('article')).getByRole('link', { name: 'Visualizar' })
+    await userEvent.click(ver)
+    const modal = screen.getByRole('dialog')
+    expect(within(modal).getByTitle(/Certificado/)).toHaveAttribute('src', 'https://x/c.pdf?t=abc')
+    expect(within(modal).getByRole('link', { name: 'Baixar' })).toHaveAttribute('href', 'https://x/c.pdf?t=abc&baixar=1')
+    await userEvent.click(within(modal).getByRole('button', { name: /fechar/i }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('no celular o olho segue o link para uma aba nova, sem modal', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: !q.includes('min-width'), media: q, addEventListener() {}, removeEventListener() {} }))
+    respostas['/serie/'] = () => resp({ aparelhos: [aparelho({ certificados: cert('https://x/c.pdf?t=abc') })] })
+    abrir('/consulta/serie/S1')
+    const ver = within(await screen.findByRole('article')).getByRole('link', { name: 'Visualizar' })
+    await userEvent.click(ver)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    vi.unstubAllGlobals()
+  })
+
+  it('certificados gerais tambem tem visualizar e baixar', async () => {
+    abrir('/consulta')
+    await screen.findByText('Rastreabilidade RBC')
+    const rodape = screen.getByRole('contentinfo')
+    expect(within(rodape).getByRole('link', { name: 'Visualizar' })).toHaveAttribute('href', 'https://x/g.pdf')
+    expect(within(rodape).getByRole('link', { name: 'Baixar' })).toHaveAttribute('href', 'https://x/g.pdf?baixar=1')
+  })
+
+  it('cartao sem certificado mostra o aviso no mesmo lugar', async () => {
+    respostas['/serie/'] = () => resp({ aparelhos: [aparelho({ certificados: [] })] })
+    abrir('/consulta/serie/S1')
+    expect(await screen.findByText('Nenhum certificado disponível.')).toBeInTheDocument()
+  })
+
+  it('nome comprido do aparelho fica inteiro no title', async () => {
+    const nome = 'Módulo de Calibração do Bafômetro Automatizado PHOEBUS'
+    respostas['/serie/'] = () => resp({ aparelhos: [aparelho({ descricao: nome })] })
+    abrir('/consulta/serie/S1')
+    expect(await screen.findByRole('heading', { name: nome })).toHaveAttribute('title', nome)
   })
 })

@@ -38,7 +38,8 @@ export function Modal({ open, onClose, title, children, footer, size = 'md', clo
         if (closeOnBackdrop && e.target === e.currentTarget) onClose()
       }}
     >
-      <div className={`w-full ${SIZES[size]} max-h-[90vh] flex flex-col rounded-2xl bg-background-surface border border-border shadow-2xl`}>
+      <div role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}
+        className={`w-full ${SIZES[size]} max-h-[90vh] flex flex-col rounded-2xl bg-background-surface border border-border shadow-2xl`}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
           <h2 className="text-base font-bold text-slate-100">{title}</h2>
           <button

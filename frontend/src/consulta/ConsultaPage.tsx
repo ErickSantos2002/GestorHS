@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
+import { Modal } from '../components/ui/Modal'
+import { IconDownload, IconEye } from '../components/ui/icons'
 import { Spinner } from '../components/ui/Spinner'
 import {
   consultaApi, soDigitos, mascararCnpj,
   type Aparelho, type CertGeral, type CertItem, type ConsultaCnpj, type StatusCalibracao,
 } from './api'
 import {
-  filtrarFrota, ordenarPorStatus, paginar, paginasVisiveis, separarCertificados, POR_PAGINA, TAMANHOS_PAGINA,
+  comBaixar, filtrarFrota, ordenarPorStatus, paginar, paginasVisiveis, separarCertificados, POR_PAGINA, TAMANHOS_PAGINA,
 } from './frota'
 import logo from '../assets/logo-recortado.png'
 
@@ -32,27 +34,55 @@ function dataBr(iso: string | null): string {
   return `${d}/${m}/${a}`
 }
 
-function Certificado({ c }: { c: CertItem }) {
+type PdfAberto = { url: string; titulo: string }
+const VerPdf = createContext<(p: PdfAberto) => void>(() => {})
+
+/** Celular nao mostra PDF dentro da pagina (Android baixa, iPhone so a 1a pagina): la o
+ *  olho segue o link para uma aba nova. Sem matchMedia (testes), trata como computador. */
+function telaGrande(): boolean {
+  return typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 768px)').matches
+}
+
+const BOTAO_ICONE = 'inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors'
+
+function AcoesPdf({ url, titulo }: { url: string; titulo: string }) {
+  const ver = useContext(VerPdf)
+  function abrir(e: MouseEvent) {
+    if (!telaGrande()) return
+    e.preventDefault()
+    ver({ url, titulo })
+  }
   return (
-    <li className="flex items-center justify-between gap-3 py-2 border-t border-border first:border-t-0">
-      <div className="text-sm min-w-0">
-        <p className="font-medium text-slate-100">{TIPOS[c.tipo] ?? c.tipo}</p>
-        <p className="text-xs text-slate-500 truncate">
+    <div className="flex shrink-0 gap-2">
+      <a href={url} target="_blank" rel="noopener noreferrer" onClick={abrir}
+        aria-label="Visualizar" title="Visualizar"
+        className={`${BOTAO_ICONE} border border-slate-600 bg-background/40 text-slate-200 hover:bg-background hover:text-white`}>
+        <IconEye className="h-4 w-4" />
+      </a>
+      <a href={comBaixar(url)} download aria-label="Baixar" title="Baixar"
+        className={`${BOTAO_ICONE} bg-primary text-white hover:bg-primary-600`}>
+        <IconDownload className="h-4 w-4" />
+      </a>
+    </div>
+  )
+}
+
+function Certificado({ c, aparelho }: { c: CertItem; aparelho: string }) {
+  const tipo = TIPOS[c.tipo] ?? c.tipo
+  return (
+    <li className="flex min-h-[2.75rem] items-center justify-between gap-3 py-1.5">
+      <div className="min-w-0 text-sm">
+        <p className="font-medium text-slate-100">{tipo}</p>
+        <p className="truncate text-xs text-slate-500">
           {dataBr(c.data)}{c.numero ? ` · Nº ${c.numero}` : ''}
         </p>
       </div>
-      {!c.url && (
-        <p className="shrink-0 max-w-[12rem] text-right text-xs text-slate-500">
+      {c.url ? (
+        <AcoesPdf url={c.url} titulo={`${tipo} — ${aparelho} — ${dataBr(c.data)}`} />
+      ) : (
+        <p className="max-w-[11rem] shrink-0 text-right text-xs text-slate-500">
           Para receber este certificado, fale com o Suporte.
         </p>
-      )}
-      {c.url && (
-        <a
-          href={c.url} target="_blank" rel="noopener noreferrer"
-          className="shrink-0 px-3 py-2 text-sm font-semibold rounded-lg bg-primary text-white hover:bg-primary-600"
-        >
-          Baixar PDF
-        </a>
       )}
     </li>
   )
@@ -62,34 +92,43 @@ function CartaoAparelho({ a }: { a: Aparelho }) {
   const st = STATUS[a.status] ?? STATUS.sem_data
   const { recentes, anteriores } = separarCertificados(a.certificados)
   const [verAnteriores, setVerAnteriores] = useState(false)
+  const nome = a.descricao ?? 'Aparelho'
+  const rotulo = `${nome}${a.serie ? ` (série ${a.serie})` : ''}`
   return (
-    <article className="flex flex-col rounded-xl border border-border bg-background-elevated p-4">
+    <article className="flex h-full flex-col rounded-xl border border-border bg-background-elevated p-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="font-semibold text-slate-100">{a.descricao ?? 'Aparelho'}</h3>
-          <p className="text-xs text-slate-500">
-            Série {a.serie ?? '—'}{a.patrimonio ? ` · Patrimônio ${a.patrimonio}` : ''}
-          </p>
-        </div>
+        <h3 title={nome} className="line-clamp-2 min-h-[2.75rem] font-semibold leading-snug text-slate-100">{nome}</h3>
         <Badge tone={st.tom}>{st.rotulo}</Badge>
       </div>
+      <p className="mt-1 truncate text-xs text-slate-500">
+        Série {a.serie ?? '—'}{a.patrimonio ? ` · Patrimônio ${a.patrimonio}` : ''}
+      </p>
       <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
         <div><dt className="text-xs text-slate-500">Última calibração</dt><dd className="text-slate-100">{dataBr(a.ult_calibragem)}</dd></div>
         <div><dt className="text-xs text-slate-500">Próxima calibração</dt><dd className="text-slate-100">{dataBr(a.prox_calibragem)}</dd></div>
       </dl>
-      {recentes.length > 0 && (
-        <ul className="mt-3">{recentes.map((c, i) => <Certificado key={i} c={c} />)}</ul>
-      )}
-      {anteriores.length > 0 && (
-        verAnteriores ? (
-          <ul className="border-t border-border">{anteriores.map((c, i) => <Certificado key={i} c={c} />)}</ul>
-        ) : (
-          <button type="button" onClick={() => setVerAnteriores(true)}
-            className="mt-1 self-start text-xs font-semibold text-primary hover:underline">
-            Ver anteriores ({anteriores.length})
-          </button>
-        )
-      )}
+      <div className="mt-auto pt-3">
+        <div className="border-t border-border pt-1.5">
+          {recentes.length > 0 ? (
+            <ul className="divide-y divide-border">{recentes.map((c, i) => <Certificado key={i} c={c} aparelho={rotulo} />)}</ul>
+          ) : (
+            <p className="flex min-h-[2.75rem] items-center text-xs text-slate-500">Nenhum certificado disponível.</p>
+          )}
+          {verAnteriores && (
+            <ul className="divide-y divide-border border-t border-border">
+              {anteriores.map((c, i) => <Certificado key={i} c={c} aparelho={rotulo} />)}
+            </ul>
+          )}
+        </div>
+        <div className="h-5">
+          {anteriores.length > 0 && !verAnteriores && (
+            <button type="button" onClick={() => setVerAnteriores(true)}
+              className="text-xs font-semibold text-primary hover:underline">
+              Ver anteriores ({anteriores.length})
+            </button>
+          )}
+        </div>
+      </div>
     </article>
   )
 }
@@ -112,6 +151,7 @@ export function ConsultaPage() {
   const [filtroTermo, setFiltroTermo] = useState('')
   const [pagina, setPagina] = useState(1)
   const [tamanho, setTamanho] = useState<number>(POR_PAGINA)
+  const [pdfAberto, setPdfAberto] = useState<PdfAberto | null>(null)
   const topoLista = useRef<HTMLDivElement>(null)
 
   const visiveis = useMemo(
@@ -170,6 +210,7 @@ export function ConsultaPage() {
   const inicio = (pag.pagina - 1) * tamanho + 1
 
   return (
+    <VerPdf.Provider value={setPdfAberto}>
     <div className="min-h-screen bg-background text-slate-100">
       <header className="border-b border-border bg-[radial-gradient(120%_140%_at_50%_0%,rgba(16,185,129,0.22),transparent_60%)] px-4 pt-8 pb-6">
         <div className="mx-auto w-full max-w-md text-center">
@@ -312,19 +353,28 @@ export function ConsultaPage() {
                     <p className="text-slate-100">{g.nome}</p>
                     <p className="text-xs text-slate-500">{dataBr(g.data)}</p>
                   </div>
-                  {g.url && (
-                    <a href={g.url} target="_blank" rel="noopener noreferrer"
-                      className="shrink-0 px-3 py-2 text-sm font-semibold rounded-lg border border-border text-slate-300 hover:bg-background-elevated">
-                      Baixar PDF
-                    </a>
-                  )}
+                  {g.url && <AcoesPdf url={g.url} titulo={g.nome} />}
                 </li>
               ))}
             </ul>
           </footer>
         )}
       </main>
+
+      <Modal open={pdfAberto != null} onClose={() => setPdfAberto(null)} size="5xl" title={pdfAberto?.titulo ?? ''}
+        footer={pdfAberto && (
+          <a href={comBaixar(pdfAberto.url)} download aria-label="Baixar"
+            className="ml-auto inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-600">
+            <IconDownload className="h-4 w-4" /> Baixar
+          </a>
+        )}>
+        {pdfAberto && (
+          <iframe src={pdfAberto.url} title={`Certificado — ${pdfAberto.titulo}`}
+            className="h-[70vh] w-full rounded-lg border border-border bg-white" />
+        )}
+      </Modal>
     </div>
+    </VerPdf.Provider>
   )
 }
 

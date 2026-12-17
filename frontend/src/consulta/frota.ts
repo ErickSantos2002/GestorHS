@@ -59,3 +59,8 @@ export function paginasVisiveis(atual: number, total: number): (number | '…')[
   }
   return r
 }
+
+/** O mesmo link assinado, pedindo download em vez de abrir na tela. */
+export function comBaixar(url: string): string {
+  return url + (url.includes('?') ? '&' : '?') + 'baixar=1'
+}

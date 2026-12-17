@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filtrarFrota, ordenarPorStatus, paginar, paginasVisiveis, separarCertificados } from './frota'
+import { comBaixar, filtrarFrota, ordenarPorStatus, paginar, paginasVisiveis, separarCertificados } from './frota'
 import type { Aparelho, CertItem } from './api'
 
 function ap(id: number, over: Partial<Aparelho> = {}): Aparelho {
@@ -84,5 +84,12 @@ describe('paginasVisiveis', () => {
   })
   it('sem reticencia para um buraco de uma pagina so', () => {
     expect(paginasVisiveis(3, 25)).toEqual([1, 2, 3, 4, '…', 25])
+  })
+})
+
+describe('comBaixar', () => {
+  it('acrescenta baixar=1 com o separador certo', () => {
+    expect(comBaixar('https://x/a.pdf?t=1')).toBe('https://x/a.pdf?t=1&baixar=1')
+    expect(comBaixar('https://x/a.pdf')).toBe('https://x/a.pdf?baixar=1')
   })
 })
