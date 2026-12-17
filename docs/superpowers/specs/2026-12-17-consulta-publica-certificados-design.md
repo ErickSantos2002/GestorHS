@@ -94,7 +94,7 @@ novo para o mais antigo: `tipo` (`calibracao` | `manutencao` | `venda`), `data`,
 **De onde vêm os certificados de um aparelho**
 1. `os_certificados` (tipos `C` e `M`) das OS do aparelho
    (`ordens.equipamento_cliente`), **só de OS já fora do laboratório e não
-   cancelada**: `posicao(fase) > posicao(FASE_LABORATORIO)` e `fase != 9`. Certificado
+   cancelada**: fase em {6, 10, 7, 8} (lista explícita; ver Decisões menores). Certificado
    ainda no laboratório pode ser regerado; não deve sair publicamente. Usar
    `posicao()`, nunca ID cru (o Financeiro é 10). Link: `certificado_link.link_pdf`
    (já existe, mesmo usado nos cards do TaskHS).
@@ -206,8 +206,10 @@ card/contador `solicitacoes_pendentes` do dashboard (backend e frontend) e os te
 
 ## Decisões menores (minhas)
 
-- OS com `fase` nula ou fora de `ORDEM_FASES` (`posicao()` devolve 99) **passa** no
-  filtro "depois do laboratório": é OS antiga ou arquivada, já encerrada.
+- O filtro de fase é **lista explícita** (negar por padrão): só as fases 6, 10, 7 e 8
+  mostram certificado; `fase` nula ou desconhecida **não** mostra. Em 17/12/2026 não
+  havia nenhuma OS com fase nula ou fora de 4–10 em produção, então a regra não esconde
+  nada hoje — e uma fase nova não vaza certificado sem alguém decidir.
 - Cliente **inativo** é encontrado pela busca por CNPJ: os certificados dele continuam
   válidos para quem precisa mostrá-los.
 

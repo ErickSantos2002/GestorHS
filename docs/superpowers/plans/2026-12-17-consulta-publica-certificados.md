@@ -16,7 +16,7 @@
 - Busca por CNPJ: só 14 dígitos com DV válido; 11 dígitos → 422 com a mensagem `consulta por CPF não disponível, fale com o Suporte`; demais inválidos → 422 `CNPJ inválido`.
 - Busca por série: `trim` + igualdade sem diferenciar maiúsculas (nunca `LIKE %x%`); resposta **sem** nome, CNPJ, CPF nem patrimônio do dono.
 - Só aparelhos `equipamentos_cliente.ativo = true`. Cliente inativo é encontrado.
-- Certificado só de OS com `fase != 9` e `posicao(fase) > posicao(FASE_LABORATORIO)` (usar `os_workflow.posicao`; `posicao(None)`/fase desconhecida devolve 99 e **passa**). Nunca comparar fase por ID cru.
+- Certificado só de OS com fase em `{6, 10, 7, 8}` — lista explícita, negar por padrão: `None`, 4, 5, 9 e qualquer fase desconhecida **não** mostram (revisão de segurança, 17/12/2026). Usar as constantes de `os_workflow`, não números soltos.
 - Cliente sem `cgc` e com `cpf`: certificados listados com `url = null`.
 - `url` nula quando `CERT_PUBLIC_BASE_URL` vazio (padrão dos links existentes).
 - Limite: `CONSULTA_LIMITE = 30` consultas por `CONSULTA_JANELA_MIN = 10` minutos por IP, só nos endpoints `/cnpj` e `/serie`; 429 `muitas consultas, tente em alguns minutos`. IP = **último** endereço de `X-Forwarded-For`, senão `request.client.host`.
@@ -88,7 +88,7 @@
   - `os_visivel(fase: int | None) -> bool` — regra de fase das Global Constraints.
   - `ordenar(certs: list[CertItem]) -> list[CertItem]` — mais novo primeiro, `data` nula por último.
 
-- [ ] **Step 1: Testes** — CNPJ válido com e sem máscara; DV errado; `11111111111111`; 11 dígitos → mensagem de CPF; 13 dígitos; série `"  ab12 "` → `"AB12"`; `os_visivel`: 4/5 → False, 6/10/7/8 → True, 9 → False, None → True; `ordenar` com datas nulas.
+- [ ] **Step 1: Testes** — CNPJ válido com e sem máscara; DV errado; `11111111111111`; 11 dígitos → mensagem de CPF; 13 dígitos; série `"  ab12 "` → `"AB12"`; `os_visivel`: 4/5 → False, 6/10/7/8 → True, 9 → False, None → False, 99 → False; `ordenar` com datas nulas.
 - [ ] **Step 2–4:** falha → implementar → passa.
 - [ ] **Step 5:** `git commit -m "feat(consulta): nucleo puro de validacao e ordenacao da consulta publica"`
 
