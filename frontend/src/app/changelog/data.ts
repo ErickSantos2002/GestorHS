@@ -23,6 +23,14 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.77.0',
+    data: '17/12/2026',
+    itens: [
+      { tipo: 'melhoria', texto: 'Certificados do sistema antigo na consulta pública saem no visual novo (cabeçalho com logo, seções numeradas e tabelas), com o mesmo texto e dados do original.' },
+      { tipo: 'melhoria', texto: 'Consulta pública: logo sem a caixa branca.' },
+    ],
+  },
+  {
     versao: '1.76.0',
     data: '17/12/2026',
     itens: [
