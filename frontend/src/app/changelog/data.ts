@@ -23,6 +23,14 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.78.0',
+    data: '17/12/2026',
+    itens: [
+      { tipo: 'melhoria', texto: 'Consulta pública: cada certificado tem dois botões — o olho abre o PDF numa janela na própria página (no celular, em outra aba) e o de baixar já salva o arquivo.' },
+      { tipo: 'melhoria', texto: 'Consulta pública: cartões dos aparelhos com o mesmo tamanho e os certificados sempre no mesmo lugar, mesmo com nome de aparelho comprido.' },
+    ],
+  },
+  {
     versao: '1.77.0',
     data: '17/12/2026',
     itens: [
