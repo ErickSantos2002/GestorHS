@@ -1,0 +1,65 @@
+"""Núcleo puro da consulta pública de certificados (sem I/O)."""
+
+from dataclasses import dataclass
+from datetime import date
+
+from app.core.os_workflow import FASE_LABORATORIO, posicao
+
+MSG_CPF = "consulta por CPF não disponível, fale com o Suporte"
+MSG_CNPJ = "CNPJ inválido"
+MSG_SERIE = "informe o número de série"
+FASE_CANCELADA = 9
+
+
+class DocumentoInvalido(ValueError):
+    def __init__(self, mensagem: str):
+        super().__init__(mensagem)
+        self.mensagem = mensagem
+
+
+def _dv(digitos: str, pesos: list[int]) -> int:
+    resto = sum(int(d) * p for d, p in zip(digitos, pesos)) % 11
+    return 0 if resto < 2 else 11 - resto
+
+
+def validar_cnpj(texto: str) -> str:
+    """Devolve os 14 dígitos do CNPJ ou levanta DocumentoInvalido."""
+    digitos = "".join(c for c in (texto or "") if c.isdigit())
+    if len(digitos) == 11:
+        raise DocumentoInvalido(MSG_CPF)
+    if len(digitos) != 14 or digitos == digitos[0] * 14:
+        raise DocumentoInvalido(MSG_CNPJ)
+    p1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+    p2 = [6] + p1
+    if _dv(digitos[:12], p1) != int(digitos[12]) or _dv(digitos[:13], p2) != int(digitos[13]):
+        raise DocumentoInvalido(MSG_CNPJ)
+    return digitos
+
+
+def normalizar_serie(texto: str) -> str:
+    serie = (texto or "").strip().upper()
+    if not serie:
+        raise DocumentoInvalido(MSG_SERIE)
+    return serie
+
+
+@dataclass
+class CertItem:
+    tipo: str  # 'calibracao' | 'manutencao' | 'venda'
+    data: date | None
+    numero: str | None
+    url: str | None
+
+
+def os_visivel(fase: int | None) -> bool:
+    """Certificado só aparece depois do laboratório; cancelada fica fora."""
+    if fase == FASE_CANCELADA:
+        return False
+    if fase is None:
+        return True
+    return posicao(fase) > posicao(FASE_LABORATORIO)
+
+
+def ordenar(certs: list[CertItem]) -> list[CertItem]:
+    com_data = sorted((c for c in certs if c.data is not None), key=lambda c: c.data, reverse=True)
+    return com_data + [c for c in certs if c.data is None]
