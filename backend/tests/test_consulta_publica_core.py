@@ -17,7 +17,7 @@ def test_cnpj_valido_com_e_sem_mascara():
     assert validar_cnpj("11222333000181") == "11222333000181"
 
 
-@pytest.mark.parametrize("texto", ["11222333000182", "11111111111111", "1122233300018", ""])
+@pytest.mark.parametrize("texto", ["11222333000182", "11111111111111", "1122233300018", "", "11.222.333/0001-8²", "１１２２２３３３０００１８１"])
 def test_cnpj_invalido(texto):
     with pytest.raises(DocumentoInvalido) as e:
         validar_cnpj(texto)
@@ -39,7 +39,7 @@ def test_normalizar_serie():
 
 @pytest.mark.parametrize(
     "fase,esperado",
-    [(4, False), (5, False), (6, True), (10, True), (7, True), (8, True), (9, False), (None, True)],
+    [(4, False), (5, False), (6, True), (10, True), (7, True), (8, True), (9, False), (None, False), (99, False)],
 )
 def test_os_visivel(fase, esperado):
     assert os_visivel(fase) is esperado

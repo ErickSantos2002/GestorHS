@@ -3,12 +3,17 @@
 from dataclasses import dataclass
 from datetime import date
 
-from app.core.os_workflow import FASE_LABORATORIO, posicao
+from app.core.os_workflow import (
+    FASE_FINALIZADA,
+    FASE_FINANCEIRO,
+    FASE_POSVENDAS,
+    FASE_PREPARANDO,
+)
 
 MSG_CPF = "consulta por CPF não disponível, fale com o Suporte"
 MSG_CNPJ = "CNPJ inválido"
 MSG_SERIE = "informe o número de série"
-FASE_CANCELADA = 9
+FASES_VISIVEIS = frozenset({FASE_POSVENDAS, FASE_FINANCEIRO, FASE_PREPARANDO, FASE_FINALIZADA})
 
 
 class DocumentoInvalido(ValueError):
@@ -24,7 +29,7 @@ def _dv(digitos: str, pesos: list[int]) -> int:
 
 def validar_cnpj(texto: str) -> str:
     """Devolve os 14 dígitos do CNPJ ou levanta DocumentoInvalido."""
-    digitos = "".join(c for c in (texto or "") if c.isdigit())
+    digitos = "".join(c for c in (texto or "") if c.isascii() and c.isdigit())
     if len(digitos) == 11:
         raise DocumentoInvalido(MSG_CPF)
     if len(digitos) != 14 or digitos == digitos[0] * 14:
@@ -52,12 +57,8 @@ class CertItem:
 
 
 def os_visivel(fase: int | None) -> bool:
-    """Certificado só aparece depois do laboratório; cancelada fica fora."""
-    if fase == FASE_CANCELADA:
-        return False
-    if fase is None:
-        return True
-    return posicao(fase) > posicao(FASE_LABORATORIO)
+    """Lista explícita (deny-by-default): só da pós-vendas em diante, sem cancelada."""
+    return fase in FASES_VISIVEIS
 
 
 def ordenar(certs: list[CertItem]) -> list[CertItem]:
