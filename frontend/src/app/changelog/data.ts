@@ -23,6 +23,13 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.76.0',
+    data: '17/12/2026',
+    itens: [
+      { tipo: 'melhoria', texto: 'Consulta pública com visual novo: logo e busca em destaque, resumo da frota em blocos que filtram, aparelhos em grade, páginas numeradas e escolha de 9, 18 ou 36 aparelhos por página.' },
+    ],
+  },
+  {
     versao: '1.75.0',
     data: '17/12/2026',
     itens: [
