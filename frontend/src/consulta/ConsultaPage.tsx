@@ -98,7 +98,7 @@ function CartaoAparelho({ a }: { a: Aparelho }) {
     <article className="flex h-full flex-col rounded-xl border border-border bg-background-elevated p-4">
       <div className="flex items-start justify-between gap-3">
         <h3 title={nome} className="line-clamp-2 min-h-[2.75rem] font-semibold leading-snug text-slate-100">{nome}</h3>
-        <Badge tone={st.tom}>{st.rotulo}</Badge>
+        <span className="shrink-0 whitespace-nowrap"><Badge tone={st.tom}>{st.rotulo}</Badge></span>
       </div>
       <p className="mt-1 truncate text-xs text-slate-500">
         Série {a.serie ?? '—'}{a.patrimonio ? ` · Patrimônio ${a.patrimonio}` : ''}
