@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
@@ -8,6 +8,7 @@ import {
   consultaApi, soDigitos, mascararCnpj,
   type Aparelho, type CertGeral, type CertItem, type ConsultaCnpj, type StatusCalibracao,
 } from './api'
+import { filtrarFrota, ordenarPorStatus, paginar, separarCertificados, POR_PAGINA } from './frota'
 
 type Modo = 'cnpj' | 'serie'
 
@@ -54,6 +55,8 @@ function Certificado({ c }: { c: CertItem }) {
 
 function CartaoAparelho({ a }: { a: Aparelho }) {
   const st = STATUS[a.status] ?? STATUS.sem_data
+  const { recentes, anteriores } = separarCertificados(a.certificados)
+  const [verAnteriores, setVerAnteriores] = useState(false)
   return (
     <article className="rounded-xl border border-border bg-background-elevated p-4">
       <div className="flex items-start justify-between gap-3">
@@ -69,8 +72,18 @@ function CartaoAparelho({ a }: { a: Aparelho }) {
         <div><dt className="text-xs text-slate-500">Última calibração</dt><dd className="text-slate-100">{dataBr(a.ult_calibragem)}</dd></div>
         <div><dt className="text-xs text-slate-500">Próxima calibração</dt><dd className="text-slate-100">{dataBr(a.prox_calibragem)}</dd></div>
       </dl>
-      {a.certificados.length > 0 && (
-        <ul className="mt-3">{a.certificados.map((c, i) => <Certificado key={i} c={c} />)}</ul>
+      {recentes.length > 0 && (
+        <ul className="mt-3">{recentes.map((c, i) => <Certificado key={i} c={c} />)}</ul>
+      )}
+      {anteriores.length > 0 && (
+        verAnteriores ? (
+          <ul className="border-t border-border">{anteriores.map((c, i) => <Certificado key={i} c={c} />)}</ul>
+        ) : (
+          <button type="button" onClick={() => setVerAnteriores(true)}
+            className="mt-1 text-xs font-semibold text-primary hover:underline">
+            Ver anteriores ({anteriores.length})
+          </button>
+        )
       )}
     </article>
   )
@@ -90,6 +103,22 @@ export function ConsultaPage() {
   const [cnpjRes, setCnpjRes] = useState<ConsultaCnpj | null>(null)
   const [aparelhos, setAparelhos] = useState<Aparelho[] | null>(null)
   const [gerais, setGerais] = useState<CertGeral[]>([])
+  const [filtroStatus, setFiltroStatus] = useState<StatusCalibracao | null>(null)
+  const [filtroTermo, setFiltroTermo] = useState('')
+  const [pagina, setPagina] = useState(1)
+  const topoLista = useRef<HTMLDivElement>(null)
+
+  const visiveis = useMemo(
+    () => filtrarFrota(ordenarPorStatus(aparelhos ?? []), { status: filtroStatus, termo: filtroTermo }),
+    [aparelhos, filtroStatus, filtroTermo],
+  )
+  const pag = paginar(visiveis, pagina)
+  const ehFrota = cnpjRes != null && (aparelhos?.length ?? 0) > 0
+
+  function mudarPagina(p: number) {
+    setPagina(p)
+    topoLista.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }
 
   useEffect(() => {
     let ativo = true
@@ -108,6 +137,7 @@ export function ConsultaPage() {
     setModo(modoUrl)
     setTexto(modoUrl === 'cnpj' ? mascararCnpj(valorUrl) : valorUrl)
     setCarregando(true); setErro(null); setCnpjRes(null); setAparelhos(null)
+    setFiltroStatus(null); setFiltroTermo(''); setPagina(1)
     const busca = modoUrl === 'cnpj'
       ? consultaApi.cnpj(valorUrl).then((r) => { if (!cancelado) { setCnpjRes(r); setAparelhos(r.aparelhos) } })
       : consultaApi.serie(valorUrl).then((r) => { if (!cancelado) setAparelhos(r.aparelhos) })
@@ -171,9 +201,19 @@ export function ConsultaPage() {
             {cnpjRes.nome && <h2 className="font-semibold">{cnpjRes.nome}</h2>}
             <p className="text-xs text-slate-500">CNPJ {mascararCnpj(cnpjRes.cnpj)}</p>
             <div className="flex flex-wrap gap-2 pt-1">
-              {(Object.keys(STATUS) as StatusCalibracao[]).map((k) => (
-                <Badge key={k} tone={STATUS[k].tom}>{STATUS[k].rotulo}: {cnpjRes.resumo[k] ?? 0}</Badge>
-              ))}
+              {(Object.keys(STATUS) as StatusCalibracao[]).map((k) => {
+                const ligado = filtroStatus === k
+                const qtd = cnpjRes.resumo[k] ?? 0
+                return (
+                  <button key={k} type="button" aria-pressed={ligado} disabled={qtd === 0 && !ligado}
+                    title={ligado ? 'Mostrar todos' : `Mostrar só ${STATUS[k].rotulo.toLowerCase()}`}
+                    onClick={() => { setFiltroStatus(ligado ? null : k); setPagina(1) }}
+                    className={`rounded-full transition disabled:opacity-40 disabled:cursor-default ${
+                      ligado ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : filtroStatus ? 'opacity-50' : ''}`}>
+                    <Badge tone={STATUS[k].tom}>{STATUS[k].rotulo}: {qtd}</Badge>
+                  </button>
+                )
+              })}
             </div>
           </section>
         )}
@@ -181,7 +221,33 @@ export function ConsultaPage() {
         {aparelhos && aparelhos.length === 0 && !erro && (
           <p className="text-sm text-slate-500">Nenhum aparelho encontrado.</p>
         )}
-        {aparelhos && aparelhos.map((a) => <CartaoAparelho key={a.id} a={a} />)}
+        <div ref={topoLista} className="scroll-mt-4" />
+        {ehFrota && aparelhos!.length > POR_PAGINA && (
+          <Input
+            id="consulta-filtro"
+            label="Filtrar por série ou patrimônio"
+            placeholder="Digite parte da série ou do patrimônio"
+            value={filtroTermo}
+            onChange={(e) => { setFiltroTermo(e.target.value); setPagina(1) }}
+          />
+        )}
+        {aparelhos && aparelhos.length > 0 && visiveis.length === 0 && (
+          <p className="text-sm text-slate-500">Nenhum aparelho com esse filtro.</p>
+        )}
+        {pag.itens.map((a) => <CartaoAparelho key={a.id} a={a} />)}
+        {pag.paginas > 1 && (
+          <nav aria-label="Paginação" className="flex items-center justify-between gap-3 pt-1">
+            <Button variant="secondary" type="button" disabled={pag.pagina === 1} onClick={() => mudarPagina(pag.pagina - 1)}>
+              Anterior
+            </Button>
+            <span className="text-sm text-slate-400">
+              {(pag.pagina - 1) * POR_PAGINA + 1}–{(pag.pagina - 1) * POR_PAGINA + pag.itens.length} de {pag.total}
+            </span>
+            <Button variant="secondary" type="button" disabled={pag.pagina === pag.paginas} onClick={() => mudarPagina(pag.pagina + 1)}>
+              Próxima
+            </Button>
+          </nav>
+        )}
 
         {gerais.length > 0 && (
           <footer className="space-y-2 border-t border-border pt-6">

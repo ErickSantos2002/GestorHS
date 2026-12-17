@@ -156,3 +156,79 @@ function VoltarLink() {
   const nav = useNavigate()
   return <button type="button" onClick={() => nav('/consulta')}>vazio</button>
 }
+
+describe('ConsultaPage - frota grande', () => {
+  function frota(n: number, over: (i: number) => Record<string, unknown> = () => ({})) {
+    return Array.from({ length: n }, (_, i) => aparelho({ id: i + 1, serie: `SER-${i + 1}`, ...over(i) }))
+  }
+  function respondeCnpj(aparelhos: unknown[], resumo = { em_dia: aparelhos.length, vencendo: 0, vencido: 0, sem_data: 0 }) {
+    respostas['/cnpj/'] = () => resp({ nome: 'ACME', cnpj: '12345678000181', resumo, aparelhos })
+  }
+  beforeEach(() => { window.scrollTo = vi.fn() as unknown as typeof window.scrollTo })
+
+  it('pagina de 10 em 10', async () => {
+    respondeCnpj(frota(12))
+    abrir('/consulta/cnpj/12345678000181')
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(10))
+    expect(screen.getByText('1–10 de 12')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Anterior' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Próxima' }))
+    expect(screen.getAllByRole('article')).toHaveLength(2)
+    expect(screen.getByText('11–12 de 12')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Próxima' })).toBeDisabled()
+  })
+
+  it('sem paginacao quando cabe numa pagina', async () => {
+    respondeCnpj(frota(3))
+    abrir('/consulta/cnpj/12345678000181')
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3))
+    expect(screen.queryByRole('button', { name: 'Próxima' })).toBeNull()
+  })
+
+  it('vencidos aparecem primeiro', async () => {
+    respondeCnpj(frota(3, (i) => (i === 2 ? { status: 'vencido' } : {})),
+      { em_dia: 2, vencendo: 0, vencido: 1, sem_data: 0 })
+    abrir('/consulta/cnpj/12345678000181')
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3))
+    expect(within(screen.getAllByRole('article')[0]).getByText(/SER-3/)).toBeInTheDocument()
+  })
+
+  it('clicar no status filtra, volta a pagina 1, e clicar de novo desfaz', async () => {
+    respondeCnpj(frota(15, (i) => (i < 2 ? { status: 'vencido' } : {})),
+      { em_dia: 13, vencendo: 0, vencido: 2, sem_data: 0 })
+    abrir('/consulta/cnpj/12345678000181')
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(10))
+    await userEvent.click(screen.getByRole('button', { name: 'Próxima' }))
+    const vencido = screen.getByRole('button', { name: /Vencido: 2/ })
+    await userEvent.click(vencido)
+    expect(vencido).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getAllByRole('article')).toHaveLength(2)
+    await userEvent.click(vencido)
+    expect(screen.getAllByRole('article')).toHaveLength(10)
+  })
+
+  it('filtra por serie ou patrimonio', async () => {
+    respondeCnpj(frota(12, (i) => (i === 7 ? { patrimonio: 'PAT-77' } : {})))
+    abrir('/consulta/cnpj/12345678000181')
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(10))
+    await userEvent.type(screen.getByLabelText('Filtrar por série ou patrimônio'), 'pat-77')
+    expect(screen.getAllByRole('article')).toHaveLength(1)
+    await userEvent.clear(screen.getByLabelText('Filtrar por série ou patrimônio'))
+    await userEvent.type(screen.getByLabelText('Filtrar por série ou patrimônio'), 'nada')
+    expect(screen.getByText('Nenhum aparelho com esse filtro.')).toBeInTheDocument()
+  })
+
+  it('certificados antigos ficam em Ver anteriores', async () => {
+    respostas['/serie/'] = () => resp({ aparelhos: [aparelho({ certificados: [
+      { tipo: 'calibracao', data: '2026-07-20', numero: 'V-3', url: 'https://x/3.pdf' },
+      { tipo: 'calibracao', data: '2025-07-20', numero: 'V-2', url: 'https://x/2.pdf' },
+      { tipo: 'calibracao', data: '2024-07-20', numero: 'V-1', url: 'https://x/1.pdf' },
+    ] })] })
+    abrir('/consulta/serie/S1')
+    await waitFor(() => expect(screen.getByText(/Nº V-3/)).toBeInTheDocument())
+    expect(screen.queryByText(/Nº V-2/)).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver anteriores (2)' }))
+    expect(screen.getByText(/Nº V-2/)).toBeInTheDocument()
+    expect(screen.getByText(/Nº V-1/)).toBeInTheDocument()
+  })
+})
