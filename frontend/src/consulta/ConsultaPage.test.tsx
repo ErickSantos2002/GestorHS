@@ -80,6 +80,7 @@ describe('ConsultaPage', () => {
     expect(screen.getByText(/Nº N9/)).toBeInTheDocument()
     const art = screen.getByRole('article')
     expect(art.querySelector('a')).toBeNull()
+    expect(within(art).getByText('Para receber este certificado, fale com o Suporte.')).toBeInTheDocument()
   })
 
   it('rodape lista os gerais antes de qualquer busca', async () => {

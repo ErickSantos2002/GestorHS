@@ -226,3 +226,28 @@ def test_cpf_guardado_em_cgc_url_nula(client, db_session, fases_seed):
         assert len(r["certificados"]) == 1 and r["certificados"][0]["url"] is None
     r = client.get("/publico/consulta/serie/PJ1").json()["aparelhos"][0]
     assert r["certificados"][0]["url"] is not None
+
+
+def test_manutencao_usa_data_do_servico(client, db_session, fases_seed):
+    from app.models import Manutencao
+    c = _cliente(db_session); a = _aparelho(db_session, c)
+    o = _os(db_session, c, a, 8, cert="M", data_calibracao=datetime(2026, 1, 1, tzinfo=timezone.utc))
+    db_session.add(Manutencao(os=o.id, data_manutencao=date(2026, 3, 5)))
+    o2 = _os(db_session, c, a, 8, cert="M", data_calibracao=datetime(2026, 2, 2, tzinfo=timezone.utc))
+    db_session.commit()
+    datas = sorted(x["data"] for x in client.get(f"/publico/consulta/cnpj/{CNPJ}").json()["aparelhos"][0]["certificados"])
+    assert datas == ["2026-02-02", "2026-03-05"]  # a sem registro cai na data da OS
+
+
+def test_status_usa_dia_de_sao_paulo(client, db_session, monkeypatch):
+    from app.api import consulta_publica
+    monkeypatch.setattr(consulta_publica, "_hoje", lambda: date(2026, 6, 1))
+    c = _cliente(db_session); _aparelho(db_session, c, prox=date(2026, 5, 31)); db_session.commit()
+    assert client.get(f"/publico/consulta/cnpj/{CNPJ}").json()["aparelhos"][0]["status"] == "vencido"
+    monkeypatch.setattr(consulta_publica, "_hoje", lambda: date(2026, 5, 1))
+    assert client.get(f"/publico/consulta/cnpj/{CNPJ}").json()["aparelhos"][0]["status"] != "vencido"
+
+
+def test_hoje_e_dia_de_sao_paulo():
+    from app.api import consulta_publica
+    assert consulta_publica._hoje() == datetime.now(consulta_publica.FUSO_SP).date()

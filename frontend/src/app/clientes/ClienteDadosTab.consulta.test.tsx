@@ -41,4 +41,11 @@ describe('ClienteDadosTab (link da consulta publica)', () => {
     await screen.findByText('empresas')
     expect(screen.queryByRole('button', { name: /link da consulta/i })).toBeNull()
   })
+
+  it('com CPF (11 digitos) no documento o botao nao aparece', async () => {
+    clienteCtx.cliente.cgc = '529.982.247-25'
+    render(<ClienteDadosTab />)
+    await screen.findByText('empresas')
+    expect(screen.queryByRole('button', { name: /link da consulta/i })).toBeNull()
+  })
 })

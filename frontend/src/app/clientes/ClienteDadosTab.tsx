@@ -57,7 +57,7 @@ export function ClienteDadosTab() {
 function LinkConsultaSection({ cgc }: { cgc: string | null }) {
   const [estado, setEstado] = useState<'' | 'copiado' | 'manual'>('')
   const digitos = (cgc ?? '').replace(/\D/g, '')
-  if (!digitos) return null
+  if (digitos.length !== 14) return null
   const url = `${window.location.origin}/consulta/cnpj/${digitos}`
 
   async function copiar() {

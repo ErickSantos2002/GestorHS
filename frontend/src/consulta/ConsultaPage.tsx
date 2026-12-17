@@ -35,6 +35,11 @@ function Certificado({ c }: { c: CertItem }) {
           {dataBr(c.data)}{c.numero ? ` · Nº ${c.numero}` : ''}
         </p>
       </div>
+      {!c.url && (
+        <p className="shrink-0 max-w-[12rem] text-right text-xs text-slate-500">
+          Para receber este certificado, fale com o Suporte.
+        </p>
+      )}
       {c.url && (
         <a
           href={c.url} target="_blank" rel="noopener noreferrer"

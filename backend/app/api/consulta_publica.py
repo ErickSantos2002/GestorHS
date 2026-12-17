@@ -30,6 +30,7 @@ from app.models import (
     CertificadoVenda,
     Cliente,
     EquipamentoCliente,
+    Manutencao,
     Ordem,
     OSCertificado,
 )
@@ -57,6 +58,11 @@ def _dia(valor) -> date | None:
             valor = valor.astimezone(FUSO_SP)
         return valor.date()
     return valor
+
+
+def _hoje() -> date:
+    """Dia em Sao Paulo (o container roda em UTC); funcao propria para os testes fixarem."""
+    return datetime.now(FUSO_SP).date()
 
 
 def _dono_com_cnpj(aparelho: EquipamentoCliente) -> bool:
@@ -91,6 +97,11 @@ def _certificados_por_aparelho(db: Session, aparelhos: list[EquipamentoCliente])
         .filter(Ordem.equipamento_cliente.in_(ids))
         .all()
     )
+    os_manut = [os_id for os_id, tipo, *_ in linhas if tipo == "M"]
+    data_manut = dict(
+        db.query(Manutencao.os, Manutencao.data_manutencao)
+        .filter(Manutencao.os.in_(os_manut), Manutencao.data_manutencao.isnot(None)).all()
+    ) if os_manut else {}
     os_com_c = set()
     for os_id, tipo, geracao, ec, fase, data_cal, calib_cert in linhas:
         if tipo == "C":
@@ -99,7 +110,7 @@ def _certificados_por_aparelho(db: Session, aparelhos: list[EquipamentoCliente])
             continue
         saida[ec].append(CertItem(
             tipo=_TIPO_NOME[tipo],
-            data=_dia(data_cal) or _dia(geracao),
+            data=(data_manut.get(os_id) if tipo == "M" else None) or _dia(data_cal) or _dia(geracao),
             numero=calib_cert if tipo == "C" else None,
             url=url(ec, certificado_link.link_pdf(os_id, tipo)),
         ))
@@ -136,7 +147,7 @@ def _certificados_por_aparelho(db: Session, aparelhos: list[EquipamentoCliente])
 
 def _montar(db: Session, aparelhos: list[EquipamentoCliente], com_patrimonio: bool) -> list[AparelhoOut]:
     certs = _certificados_por_aparelho(db, aparelhos)
-    hoje = date.today()
+    hoje = _hoje()
     return [
         AparelhoOut(
             id=a.id,
