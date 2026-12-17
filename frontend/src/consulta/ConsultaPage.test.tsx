@@ -83,6 +83,12 @@ describe('ConsultaPage', () => {
     expect(within(art).getByText('Para receber este certificado, fale com o Suporte.')).toBeInTheDocument()
   })
 
+  it('cabecalho com o logo e o titulo', async () => {
+    abrir('/consulta')
+    expect(screen.getByRole('img', { name: 'Health & Safety' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Certificados dos seus aparelhos' })).toBeInTheDocument()
+  })
+
   it('rodape lista os gerais antes de qualquer busca', async () => {
     abrir('/consulta')
     await waitFor(() => expect(screen.getByText('Rastreabilidade RBC')).toBeInTheDocument())
@@ -166,23 +172,34 @@ describe('ConsultaPage - frota grande', () => {
   }
   beforeEach(() => { window.scrollTo = vi.fn() as unknown as typeof window.scrollTo })
 
-  it('pagina de 10 em 10', async () => {
+  it('pagina de 9 em 9 com numeros de pagina', async () => {
     respondeCnpj(frota(12))
     abrir('/consulta/cnpj/12345678000181')
-    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(10))
-    expect(screen.getByText('1–10 de 12')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Anterior' })).toBeDisabled()
-    await userEvent.click(screen.getByRole('button', { name: 'Próxima' }))
-    expect(screen.getAllByRole('article')).toHaveLength(2)
-    expect(screen.getByText('11–12 de 12')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Próxima' })).toBeDisabled()
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(9))
+    expect(screen.getByText('1–9 de 12')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Página anterior' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Página 1' })).toHaveAttribute('aria-current', 'page')
+    await userEvent.click(screen.getByRole('button', { name: 'Página 2' }))
+    expect(screen.getAllByRole('article')).toHaveLength(3)
+    expect(screen.getByText('10–12 de 12')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Próxima página' })).toBeDisabled()
+  })
+
+  it('muda quantos aparelhos por pagina', async () => {
+    respondeCnpj(frota(20))
+    abrir('/consulta/cnpj/12345678000181')
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(9))
+    await userEvent.click(screen.getByRole('button', { name: 'Página 2' }))
+    await userEvent.selectOptions(screen.getByLabelText('Aparelhos por página'), '18')
+    expect(screen.getAllByRole('article')).toHaveLength(18)
+    expect(screen.getByText('1–18 de 20')).toBeInTheDocument()
   })
 
   it('sem paginacao quando cabe numa pagina', async () => {
     respondeCnpj(frota(3))
     abrir('/consulta/cnpj/12345678000181')
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3))
-    expect(screen.queryByRole('button', { name: 'Próxima' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Próxima página' })).toBeNull()
   })
 
   it('vencidos aparecem primeiro', async () => {
@@ -197,20 +214,22 @@ describe('ConsultaPage - frota grande', () => {
     respondeCnpj(frota(15, (i) => (i < 2 ? { status: 'vencido' } : {})),
       { em_dia: 13, vencendo: 0, vencido: 2, sem_data: 0 })
     abrir('/consulta/cnpj/12345678000181')
-    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(10))
-    await userEvent.click(screen.getByRole('button', { name: 'Próxima' }))
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(9))
+    await userEvent.click(screen.getByRole('button', { name: 'Próxima página' }))
     const vencido = screen.getByRole('button', { name: /Vencido: 2/ })
     await userEvent.click(vencido)
     expect(vencido).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getAllByRole('article')).toHaveLength(2)
-    await userEvent.click(vencido)
-    expect(screen.getAllByRole('article')).toHaveLength(10)
+    expect(screen.getByText(/Mostrando só/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'ver todos' }))
+    expect(vencido).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getAllByRole('article')).toHaveLength(9)
   })
 
   it('filtra por serie ou patrimonio', async () => {
     respondeCnpj(frota(12, (i) => (i === 7 ? { patrimonio: 'PAT-77' } : {})))
     abrir('/consulta/cnpj/12345678000181')
-    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(10))
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(9))
     await userEvent.type(screen.getByLabelText('Filtrar por série ou patrimônio'), 'pat-77')
     expect(screen.getAllByRole('article')).toHaveLength(1)
     await userEvent.clear(screen.getByLabelText('Filtrar por série ou patrimônio'))

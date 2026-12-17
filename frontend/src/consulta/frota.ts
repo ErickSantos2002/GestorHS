@@ -1,6 +1,8 @@
 import type { Aparelho, CertItem, StatusCalibracao } from './api'
 
-export const POR_PAGINA = 10
+export const POR_PAGINA = 9
+/** Multiplos de 3: a grade tem 3 colunas e a ultima linha nao fica quebrada. */
+export const TAMANHOS_PAGINA = [9, 18, 36] as const
 
 const ORDEM_STATUS: Record<StatusCalibracao, number> = { vencido: 0, vencendo: 1, em_dia: 2, sem_data: 3 }
 
@@ -39,4 +41,21 @@ export function separarCertificados(certs: CertItem[]): { recentes: CertItem[]; 
     else { vistos.add(c.tipo); recentes.push(c) }
   }
   return { recentes, anteriores }
+}
+
+/** Paginas a mostrar na navegacao: a primeira, a ultima e as vizinhas da atual,
+ *  com reticencias nos buracos (buraco de uma pagina so mostra a pagina). */
+export function paginasVisiveis(atual: number, total: number): (number | '…')[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+  const marcadas = [...new Set([1, atual - 1, atual, atual + 1, total])]
+    .filter((p) => p >= 1 && p <= total)
+    .sort((a, b) => a - b)
+  const r: (number | '…')[] = []
+  for (const p of marcadas) {
+    const ant = r[r.length - 1]
+    if (typeof ant === 'number' && p - ant === 2) r.push(ant + 1)
+    else if (typeof ant === 'number' && p - ant > 2) r.push('…')
+    r.push(p)
+  }
+  return r
 }

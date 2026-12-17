@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
@@ -8,15 +8,20 @@ import {
   consultaApi, soDigitos, mascararCnpj,
   type Aparelho, type CertGeral, type CertItem, type ConsultaCnpj, type StatusCalibracao,
 } from './api'
-import { filtrarFrota, ordenarPorStatus, paginar, separarCertificados, POR_PAGINA } from './frota'
+import {
+  filtrarFrota, ordenarPorStatus, paginar, paginasVisiveis, separarCertificados, POR_PAGINA, TAMANHOS_PAGINA,
+} from './frota'
+import logo from '../assets/logo.png'
 
 type Modo = 'cnpj' | 'serie'
 
-const STATUS: Record<StatusCalibracao, { rotulo: string; tom: 'primary' | 'warning' | 'danger' | 'neutral' }> = {
-  em_dia: { rotulo: 'Em dia', tom: 'primary' },
-  vencendo: { rotulo: 'Vencendo', tom: 'warning' },
-  vencido: { rotulo: 'Vencido', tom: 'danger' },
-  sem_data: { rotulo: 'Sem data', tom: 'neutral' },
+const STATUS: Record<StatusCalibracao, {
+  rotulo: string; plural: string; tom: 'primary' | 'warning' | 'danger' | 'neutral'; cor: string; anel: string
+}> = {
+  vencido: { rotulo: 'Vencido', plural: 'Vencidos', tom: 'danger', cor: 'text-red-400', anel: 'border-red-400 ring-1 ring-red-400' },
+  vencendo: { rotulo: 'Vencendo', plural: 'Vencendo', tom: 'warning', cor: 'text-amber-400', anel: 'border-amber-400 ring-1 ring-amber-400' },
+  em_dia: { rotulo: 'Em dia', plural: 'Em dia', tom: 'primary', cor: 'text-emerald-400', anel: 'border-emerald-400 ring-1 ring-emerald-400' },
+  sem_data: { rotulo: 'Sem data', plural: 'Sem data', tom: 'neutral', cor: 'text-slate-300', anel: 'border-slate-400 ring-1 ring-slate-400' },
 }
 
 const TIPOS: Record<string, string> = { calibracao: 'Calibração', manutencao: 'Manutenção', venda: 'Venda' }
@@ -58,7 +63,7 @@ function CartaoAparelho({ a }: { a: Aparelho }) {
   const { recentes, anteriores } = separarCertificados(a.certificados)
   const [verAnteriores, setVerAnteriores] = useState(false)
   return (
-    <article className="rounded-xl border border-border bg-background-elevated p-4">
+    <article className="flex flex-col rounded-xl border border-border bg-background-elevated p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-semibold text-slate-100">{a.descricao ?? 'Aparelho'}</h3>
@@ -80,7 +85,7 @@ function CartaoAparelho({ a }: { a: Aparelho }) {
           <ul className="border-t border-border">{anteriores.map((c, i) => <Certificado key={i} c={c} />)}</ul>
         ) : (
           <button type="button" onClick={() => setVerAnteriores(true)}
-            className="mt-1 text-xs font-semibold text-primary hover:underline">
+            className="mt-1 self-start text-xs font-semibold text-primary hover:underline">
             Ver anteriores ({anteriores.length})
           </button>
         )
@@ -106,13 +111,14 @@ export function ConsultaPage() {
   const [filtroStatus, setFiltroStatus] = useState<StatusCalibracao | null>(null)
   const [filtroTermo, setFiltroTermo] = useState('')
   const [pagina, setPagina] = useState(1)
+  const [tamanho, setTamanho] = useState<number>(POR_PAGINA)
   const topoLista = useRef<HTMLDivElement>(null)
 
   const visiveis = useMemo(
     () => filtrarFrota(ordenarPorStatus(aparelhos ?? []), { status: filtroStatus, termo: filtroTermo }),
     [aparelhos, filtroStatus, filtroTermo],
   )
-  const pag = paginar(visiveis, pagina)
+  const pag = paginar(visiveis, pagina, tamanho)
   const ehFrota = cnpjRes != null && (aparelhos?.length ?? 0) > 0
 
   function mudarPagina(p: number) {
@@ -137,7 +143,7 @@ export function ConsultaPage() {
     setModo(modoUrl)
     setTexto(modoUrl === 'cnpj' ? mascararCnpj(valorUrl) : valorUrl)
     setCarregando(true); setErro(null); setCnpjRes(null); setAparelhos(null)
-    setFiltroStatus(null); setFiltroTermo(''); setPagina(1)
+    setFiltroStatus(null); setFiltroTermo(''); setPagina(1); setTamanho(POR_PAGINA)
     const busca = modoUrl === 'cnpj'
       ? consultaApi.cnpj(valorUrl).then((r) => { if (!cancelado) { setCnpjRes(r); setAparelhos(r.aparelhos) } })
       : consultaApi.serie(valorUrl).then((r) => { if (!cancelado) setAparelhos(r.aparelhos) })
@@ -161,56 +167,69 @@ export function ConsultaPage() {
     setModo(m); setTexto('')
   }
 
+  const inicio = (pag.pagina - 1) * tamanho + 1
+
   return (
     <div className="min-h-screen bg-background text-slate-100">
-      <header className="border-b border-border px-4 py-4 text-center">
-        <h1 className="text-lg font-bold">Health &amp; Safety</h1>
-        <p className="text-sm text-slate-500">Consulta de certificados</p>
+      <header className="border-b border-border bg-[radial-gradient(120%_140%_at_50%_0%,rgba(16,185,129,0.22),transparent_60%)] px-4 pt-8 pb-6">
+        <div className="mx-auto w-full max-w-md text-center">
+          <img src={logo} alt="Health & Safety" className="mx-auto h-10 w-auto rounded-lg bg-white px-3 py-1.5" />
+          <h1 className="mt-4 text-2xl font-extrabold">Certificados dos seus aparelhos</h1>
+          <p className="text-sm text-slate-400">Calibração e manutenção — Health &amp; Safety</p>
+
+          <div className="mt-5 grid grid-cols-2 gap-2" role="tablist">
+            {(['cnpj', 'serie'] as const).map((m) => (
+              <button
+                key={m} type="button" role="tab" aria-selected={modo === m} onClick={() => trocarModo(m)}
+                className={`rounded-lg px-3 py-2.5 text-sm font-semibold border transition-colors ${
+                  modo === m ? 'bg-primary text-white border-primary' : 'border-border text-slate-300 hover:bg-background-elevated'}`}
+              >
+                {m === 'cnpj' ? 'CNPJ' : 'Série'}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={enviar} className="mt-3 space-y-3 text-left">
+            <Input
+              id="consulta-valor"
+              label={modo === 'cnpj' ? 'CNPJ' : 'Número de série'}
+              inputMode={modo === 'cnpj' ? 'numeric' : 'text'}
+              placeholder={modo === 'cnpj' ? '00.000.000/0000-00' : 'Ex.: 12345'}
+              value={texto}
+              onChange={(e) => setTexto(modo === 'cnpj' ? mascararCnpj(e.target.value) : e.target.value)}
+            />
+            <Button type="submit" className="w-full" disabled={carregando}>Consultar</Button>
+          </form>
+        </div>
       </header>
 
-      <main className="mx-auto w-full max-w-2xl space-y-4 px-4 py-6">
-        <div className="grid grid-cols-2 gap-2" role="tablist">
-          {(['cnpj', 'serie'] as const).map((m) => (
-            <button
-              key={m} type="button" role="tab" aria-selected={modo === m} onClick={() => trocarModo(m)}
-              className={`rounded-lg px-3 py-2.5 text-sm font-semibold border ${
-                modo === m ? 'bg-primary text-white border-primary' : 'border-border text-slate-300'}`}
-            >
-              {m === 'cnpj' ? 'CNPJ' : 'Série'}
-            </button>
-          ))}
-        </div>
-
-        <form onSubmit={enviar} className="space-y-3">
-          <Input
-            id="consulta-valor"
-            label={modo === 'cnpj' ? 'CNPJ' : 'Número de série'}
-            inputMode={modo === 'cnpj' ? 'numeric' : 'text'}
-            placeholder={modo === 'cnpj' ? '00.000.000/0000-00' : 'Ex.: 12345'}
-            value={texto}
-            onChange={(e) => setTexto(modo === 'cnpj' ? mascararCnpj(e.target.value) : e.target.value)}
-          />
-          <Button type="submit" className="w-full" disabled={carregando}>Consultar</Button>
-        </form>
-
+      <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-6">
         {carregando && <div className="flex justify-center py-6"><Spinner className="w-6 h-6" /></div>}
-        {erro && <p role="alert" className="rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-danger">{erro}</p>}
+        {erro && <p role="alert" className="mx-auto max-w-md rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-danger">{erro}</p>}
 
         {cnpjRes && (
-          <section className="space-y-1">
-            {cnpjRes.nome && <h2 className="font-semibold">{cnpjRes.nome}</h2>}
-            <p className="text-xs text-slate-500">CNPJ {mascararCnpj(cnpjRes.cnpj)}</p>
-            <div className="flex flex-wrap gap-2 pt-1">
+          <section className="space-y-3">
+            <div>
+              {cnpjRes.nome && <h2 className="text-lg font-bold">{cnpjRes.nome}</h2>}
+              <p className="text-xs text-slate-500">
+                CNPJ {mascararCnpj(cnpjRes.cnpj)} · {cnpjRes.aparelhos.length} {cnpjRes.aparelhos.length === 1 ? 'aparelho' : 'aparelhos'}
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {(Object.keys(STATUS) as StatusCalibracao[]).map((k) => {
                 const ligado = filtroStatus === k
                 const qtd = cnpjRes.resumo[k] ?? 0
                 return (
-                  <button key={k} type="button" aria-pressed={ligado} disabled={qtd === 0 && !ligado}
-                    title={ligado ? 'Mostrar todos' : `Mostrar só ${STATUS[k].rotulo.toLowerCase()}`}
+                  <button
+                    key={k} type="button" aria-pressed={ligado} aria-label={`${STATUS[k].rotulo}: ${qtd}`}
+                    disabled={qtd === 0 && !ligado}
+                    title={ligado ? 'Mostrar todos' : `Mostrar só ${STATUS[k].plural.toLowerCase()}`}
                     onClick={() => { setFiltroStatus(ligado ? null : k); setPagina(1) }}
-                    className={`rounded-full transition disabled:opacity-40 disabled:cursor-default ${
-                      ligado ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : filtroStatus ? 'opacity-50' : ''}`}>
-                    <Badge tone={STATUS[k].tom}>{STATUS[k].rotulo}: {qtd}</Badge>
+                    className={`rounded-xl border bg-background-elevated p-4 text-left transition hover:border-slate-500 disabled:cursor-default disabled:opacity-40 disabled:hover:border-border ${
+                      ligado ? STATUS[k].anel : 'border-border'}`}
+                  >
+                    <span className={`block text-2xl font-extrabold ${STATUS[k].cor}`}>{qtd}</span>
+                    <span className="text-sm text-slate-400">{STATUS[k].plural}</span>
                   </button>
                 )
               })}
@@ -218,43 +237,77 @@ export function ConsultaPage() {
           </section>
         )}
 
+        <div ref={topoLista} className="scroll-mt-4" />
+        {ehFrota && (filtroStatus || aparelhos!.length > POR_PAGINA) && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <p className="text-sm text-slate-400">
+              {filtroStatus ? (
+                <>Mostrando só <b className={STATUS[filtroStatus].cor}>{STATUS[filtroStatus].plural.toLowerCase()}</b> ·{' '}
+                  <button type="button" className="underline hover:text-slate-200" onClick={() => { setFiltroStatus(null); setPagina(1) }}>
+                    ver todos
+                  </button></>
+              ) : 'Vencidos aparecem primeiro.'}
+            </p>
+            {aparelhos!.length > POR_PAGINA && (
+              <div className="sm:w-72">
+                <Input
+                  id="consulta-filtro"
+                  label="Filtrar por série ou patrimônio"
+                  placeholder="Digite parte da série ou do patrimônio"
+                  value={filtroTermo}
+                  onChange={(e) => { setFiltroTermo(e.target.value); setPagina(1) }}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
         {aparelhos && aparelhos.length === 0 && !erro && (
           <p className="text-sm text-slate-500">Nenhum aparelho encontrado.</p>
-        )}
-        <div ref={topoLista} className="scroll-mt-4" />
-        {ehFrota && aparelhos!.length > POR_PAGINA && (
-          <Input
-            id="consulta-filtro"
-            label="Filtrar por série ou patrimônio"
-            placeholder="Digite parte da série ou do patrimônio"
-            value={filtroTermo}
-            onChange={(e) => { setFiltroTermo(e.target.value); setPagina(1) }}
-          />
         )}
         {aparelhos && aparelhos.length > 0 && visiveis.length === 0 && (
           <p className="text-sm text-slate-500">Nenhum aparelho com esse filtro.</p>
         )}
-        {pag.itens.map((a) => <CartaoAparelho key={a.id} a={a} />)}
-        {pag.paginas > 1 && (
-          <nav aria-label="Paginação" className="flex items-center justify-between gap-3 pt-1">
-            <Button variant="secondary" type="button" disabled={pag.pagina === 1} onClick={() => mudarPagina(pag.pagina - 1)}>
-              Anterior
-            </Button>
-            <span className="text-sm text-slate-400">
-              {(pag.pagina - 1) * POR_PAGINA + 1}–{(pag.pagina - 1) * POR_PAGINA + pag.itens.length} de {pag.total}
-            </span>
-            <Button variant="secondary" type="button" disabled={pag.pagina === pag.paginas} onClick={() => mudarPagina(pag.pagina + 1)}>
-              Próxima
-            </Button>
+        {pag.itens.length > 0 && (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {pag.itens.map((a) => <CartaoAparelho key={a.id} a={a} />)}
+          </div>
+        )}
+
+        {(pag.paginas > 1 || (ehFrota && visiveis.length > POR_PAGINA)) && (
+          <nav aria-label="Paginação" className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
+            <div className="flex items-center gap-2 text-sm text-slate-400">
+              <span>{inicio}–{inicio + pag.itens.length - 1} de {pag.total}</span>
+              <span aria-hidden>·</span>
+              <select
+                aria-label="Aparelhos por página" value={tamanho}
+                onChange={(e) => { setTamanho(Number(e.target.value)); setPagina(1) }}
+                className="rounded-md border border-border bg-background-elevated px-2 py-1 text-slate-200"
+              >
+                {TAMANHOS_PAGINA.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+              <span>por página</span>
+            </div>
+            {pag.paginas > 1 && (
+              <div className="flex items-center gap-1">
+                <BotaoPagina rotulo="Página anterior" disabled={pag.pagina === 1} onClick={() => mudarPagina(pag.pagina - 1)}>‹</BotaoPagina>
+                {paginasVisiveis(pag.pagina, pag.paginas).map((p, i) => p === '…'
+                  ? <span key={`r${i}`} className="px-1 text-slate-500">…</span>
+                  : (
+                    <BotaoPagina key={p} rotulo={`Página ${p}`} atual={p === pag.pagina} onClick={() => mudarPagina(p)}>{p}</BotaoPagina>
+                  ))}
+                <BotaoPagina rotulo="Próxima página" disabled={pag.pagina === pag.paginas} onClick={() => mudarPagina(pag.pagina + 1)}>›</BotaoPagina>
+              </div>
+            )}
           </nav>
         )}
 
         {gerais.length > 0 && (
           <footer className="space-y-2 border-t border-border pt-6">
             <h2 className="font-semibold">Certificados da Health &amp; Safety</h2>
-            <ul>
+            <ul className="grid gap-x-6 sm:grid-cols-2">
               {gerais.map((g) => (
-                <li key={g.id} className="flex items-center justify-between gap-3 py-2 border-t border-border first:border-t-0">
+                <li key={g.id} className="flex items-center justify-between gap-3 border-t border-border py-2">
                   <div className="min-w-0 text-sm">
                     <p className="text-slate-100">{g.nome}</p>
                     <p className="text-xs text-slate-500">{dataBr(g.data)}</p>
@@ -272,5 +325,19 @@ export function ConsultaPage() {
         )}
       </main>
     </div>
+  )
+}
+
+function BotaoPagina({ rotulo, atual = false, disabled = false, onClick, children }: {
+  rotulo: string; atual?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode
+}) {
+  return (
+    <button
+      type="button" aria-label={rotulo} aria-current={atual ? 'page' : undefined} disabled={disabled} onClick={onClick}
+      className={`min-w-9 rounded-lg border px-2.5 py-1.5 text-sm font-semibold transition-colors disabled:opacity-40 ${
+        atual ? 'border-primary bg-primary text-white' : 'border-border text-slate-300 hover:bg-background-elevated'}`}
+    >
+      {children}
+    </button>
   )
 }

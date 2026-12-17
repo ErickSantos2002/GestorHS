@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filtrarFrota, ordenarPorStatus, paginar, separarCertificados } from './frota'
+import { filtrarFrota, ordenarPorStatus, paginar, paginasVisiveis, separarCertificados } from './frota'
 import type { Aparelho, CertItem } from './api'
 
 function ap(id: number, over: Partial<Aparelho> = {}): Aparelho {
@@ -42,9 +42,12 @@ describe('filtrarFrota', () => {
 
 describe('paginar', () => {
   const itens = Array.from({ length: 23 }, (_, i) => i + 1)
-  it('fatia de 10 em 10', () => {
-    expect(paginar(itens, 1)).toEqual({ itens: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], total: 23, pagina: 1, paginas: 3 })
-    expect(paginar(itens, 3).itens).toEqual([21, 22, 23])
+  it('fatia de 9 em 9 por padrao', () => {
+    expect(paginar(itens, 1)).toEqual({ itens: [1, 2, 3, 4, 5, 6, 7, 8, 9], total: 23, pagina: 1, paginas: 3 })
+    expect(paginar(itens, 3).itens).toEqual([19, 20, 21, 22, 23])
+  })
+  it('aceita outro tamanho', () => {
+    expect(paginar(itens, 2, 18).itens).toEqual([19, 20, 21, 22, 23])
   })
   it('pagina alem do fim cai na ultima, e antes do inicio na primeira', () => {
     expect(paginar(itens, 9).pagina).toBe(3)
@@ -66,5 +69,20 @@ describe('separarCertificados', () => {
   })
   it('sem certificados', () => {
     expect(separarCertificados([])).toEqual({ recentes: [], anteriores: [] })
+  })
+})
+
+describe('paginasVisiveis', () => {
+  it('ate 7 paginas lista todas', () => {
+    expect(paginasVisiveis(1, 1)).toEqual([1])
+    expect(paginasVisiveis(4, 7)).toEqual([1, 2, 3, 4, 5, 6, 7])
+  })
+  it('no comeco, no meio e no fim', () => {
+    expect(paginasVisiveis(1, 25)).toEqual([1, 2, '…', 25])
+    expect(paginasVisiveis(12, 25)).toEqual([1, '…', 11, 12, 13, '…', 25])
+    expect(paginasVisiveis(25, 25)).toEqual([1, '…', 24, 25])
+  })
+  it('sem reticencia para um buraco de uma pagina so', () => {
+    expect(paginasVisiveis(3, 25)).toEqual([1, 2, 3, 4, '…', 25])
   })
 })
