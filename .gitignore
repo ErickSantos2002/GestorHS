@@ -32,3 +32,11 @@ Thumbs.db
 docs/*.xlsx
 docs/*.csv
 
+
+# Material local de consulta / dados de cliente (fica no disco, fora do git)
+backend/relatorios/
+docs/proposta_comercial*.pdf
+docs/certificado-manutencao/*.pdf
+docs/certificado-manutencao/*.docx
+docs/backup-modelo-*.html
+SETUP-CLAUDE.md

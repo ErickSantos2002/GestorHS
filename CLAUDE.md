@@ -93,7 +93,9 @@ Verificação completa antes de commitar frontend: `npm run lint && npx tsc -b -
 > e todos são idempotentes: `corrigir_cnpj_proposta_99`, `corrigir_prox_calibragem`,
 > `resgatar_os_sem_caixa`, `importar_servicos_manutencao`, `normalizar_servicos_manutencao`,
 > `corrigir_calibracao_de_os_manutencao`, `unificar_markx_mercury`,
-> `reverter_posvendas_phoebus_modulo`.
+> `reverter_posvendas_phoebus_modulo`, `encerrar_caixas_despachadas` (145 caixas / 325 OS
+> com card já em Despachado, fechadas em 26/11/2026 com o marcador
+> `FINALIZADA PELO TI - FORA DO FLUXO 26/11/26` em `cod_retorno`).
 > **Todos simulam por padrão** e só gravam com `--aplicar`.
 
 ## Arquitetura
