@@ -178,8 +178,16 @@ def test_refresh_de_usuario_desativado_401(client, usuario_admin, usuario_comum,
     assert r.status_code == 401
 
 
-def test_refresh_de_token_cliente_recusado(client):
+def test_refresh_de_token_cliente_recusado(client, cliente_portal):
+    # Usuario de portal REAL (precisa_redefinir_senha=False): so o ramo "cliente" removido o aceitaria.
     from app.core.security import criar_refresh_token
-    token = criar_refresh_token(sub="1", tipo="cliente", cliente=1)
+    token = criar_refresh_token(sub=str(cliente_portal.id), tipo="cliente", cliente=cliente_portal.cliente)
     r = client.post("/auth/refresh", json={"refresh_token": token})
+    assert r.status_code == 401
+
+
+def test_access_token_de_cliente_antigo_recusado_no_me(client, cliente_portal):
+    from app.core.security import criar_access_token
+    token = criar_access_token(sub=str(cliente_portal.id), tipo="cliente", cliente=cliente_portal.cliente)
+    r = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 401
