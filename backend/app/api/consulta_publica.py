@@ -1,7 +1,8 @@
 """Consulta publica de certificados (sem login): por CNPJ, por serie e certificados gerais."""
 from collections import defaultdict
 from dataclasses import asdict
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func
@@ -44,13 +45,18 @@ from app.schemas.consulta_publica import (
 
 router = APIRouter(prefix="/publico/consulta", tags=["consulta-publica"])
 
+FUSO_SP = ZoneInfo("America/Sao_Paulo")
 _TIPO_NOME = {"C": "calibracao", "M": "manutencao"}
 
 
 def _dia(valor) -> date | None:
     if valor is None:
         return None
-    return valor.date() if hasattr(valor, "date") else valor
+    if isinstance(valor, datetime):
+        if valor.tzinfo is not None:
+            valor = valor.astimezone(FUSO_SP)
+        return valor.date()
+    return valor
 
 
 def _certificados_por_aparelho(db: Session, aparelhos: list[EquipamentoCliente]) -> dict[int, list[CertItem]]:
@@ -98,7 +104,7 @@ def _certificados_por_aparelho(db: Session, aparelhos: list[EquipamentoCliente])
     for os_id, ec, fase, data_cal, calib_cert, pdf, legado in ordens:
         if not os_visivel(fase):
             continue
-        if pdf:
+        if pdf and os_id not in os_com_c:
             saida[ec].append(CertItem("calibracao", _dia(data_cal), calib_cert,
                                       url(ec, certificado_pdf_link.link(os_id))))
         if legado and os_id not in os_com_c:
@@ -141,7 +147,7 @@ def _validar(funcao, texto: str) -> str:
         raise HTTPException(status_code=422, detail=e.mensagem)
 
 
-@router.get("/cnpj/{cnpj}", response_model=ConsultaCnpjOut, dependencies=[Depends(exigir_limite)])
+@router.get("/cnpj/{cnpj:path}", response_model=ConsultaCnpjOut, dependencies=[Depends(exigir_limite)])
 def consultar_cnpj(cnpj: str, db: Session = Depends(get_db)):
     digitos = _validar(validar_cnpj, cnpj)
     clientes = db.query(Cliente).filter(Cliente.cgc == digitos).order_by(Cliente.id).all()
@@ -160,7 +166,7 @@ def consultar_cnpj(cnpj: str, db: Session = Depends(get_db)):
     return ConsultaCnpjOut(nome=clientes[0].nome, cnpj=digitos, resumo=resumo, aparelhos=itens)
 
 
-@router.get("/serie/{serie}", response_model=ConsultaSerieOut, dependencies=[Depends(exigir_limite)])
+@router.get("/serie/{serie:path}", response_model=ConsultaSerieOut, dependencies=[Depends(exigir_limite)])
 def consultar_serie(serie: str, db: Session = Depends(get_db)):
     norm = _validar(normalizar_serie, serie)
     aparelhos = (

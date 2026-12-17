@@ -61,7 +61,7 @@ def test_inexistente_404(client):
 
 def test_com_mascara_encontra(client, db_session):
     c = _cliente(db_session); _aparelho(db_session, c); db_session.commit()
-    r = client.get("/publico/consulta/cnpj/11.222.333.0001-81")
+    r = client.get("/publico/consulta/cnpj/11.222.333/0001-81")
     assert r.status_code == 200
     j = r.json()
     assert j["nome"] == "Acme" and j["cnpj"] == CNPJ
@@ -129,12 +129,16 @@ def test_pdf_venda_e_ordenacao(client, db_session, fases_seed):
 
 def test_dono_com_cpf_url_nula(client, db_session, fases_seed):
     c = _cliente(db_session, cgc=CNPJ, cpf="52998224725")  # tem os dois: segue com url
+    ac = _aparelho(db_session, c, serie="AMBOS")
+    _os(db_session, c, ac, 8)
     d = _cliente(db_session, cgc=None, cpf="52998224725", nome="PF")
     a = _aparelho(db_session, d, serie="PF1")
     _os(db_session, d, a, 8)
     db_session.commit()
     r = client.get("/publico/consulta/serie/PF1").json()["aparelhos"][0]
     assert len(r["certificados"]) == 1 and r["certificados"][0]["url"] is None
+    ambos = client.get("/publico/consulta/serie/AMBOS").json()["aparelhos"][0]
+    assert ambos["certificados"][0]["url"] is not None
 
 
 def test_sem_base_url_url_nula(client, db_session, fases_seed, monkeypatch):
@@ -182,3 +186,28 @@ def test_gerais(client, db_session):
     j = client.get("/publico/consulta/gerais").json()
     assert j[0]["nome"] == "Gás 2026" and j[0]["data"] == "2026-05-02"
     assert j[0]["url"].startswith("https://api.exemplo.com/publico/certificado-geral/")
+
+
+def test_serie_com_nul_422(client):
+    assert client.get("/publico/consulta/serie/%00").status_code == 422
+
+
+def test_serie_com_barra_chega_ao_handler(client, db_session):
+    c = _cliente(db_session); _aparelho(db_session, c, serie="A/1"); db_session.commit()
+    assert client.get("/publico/consulta/serie/A/1").status_code == 200
+
+
+def test_pdf_upload_some_quando_ha_os_certificados_c(client, db_session, fases_seed):
+    c = _cliente(db_session); a = _aparelho(db_session, c)
+    _os(db_session, c, a, 8, pdf_certificado="x.pdf")
+    db_session.commit()
+    cert = client.get(f"/publico/consulta/cnpj/{CNPJ}").json()["aparelhos"][0]["certificados"]
+    assert len(cert) == 1 and "/publico/certificado/" in cert[0]["url"]
+
+
+def test_data_no_fuso_de_sp():
+    from app.api.consulta_publica import _dia
+    assert _dia(datetime(2026, 3, 10, 1, 30, tzinfo=timezone.utc)) == date(2026, 3, 9)
+    assert _dia(datetime(2026, 3, 10, 1, 30)) == date(2026, 3, 10)  # ingenuo passa direto
+    assert _dia(date(2026, 3, 10)) == date(2026, 3, 10)
+    assert _dia(None) is None

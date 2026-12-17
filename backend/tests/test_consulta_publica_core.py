@@ -50,3 +50,13 @@ def test_ordenar_mais_novo_primeiro_nulos_por_ultimo():
     b = CertItem("venda", None, "B", None)
     c = CertItem("manutencao", date(2026, 5, 1), "C", None)
     assert [x.numero for x in ordenar([a, b, c])] == ["C", "A", "B"]
+
+
+@pytest.mark.parametrize("texto", ["AB\x00C", "AB\tC", "AB\nC", "A" * 51])
+def test_serie_invalida(texto):
+    with pytest.raises(DocumentoInvalido):
+        normalizar_serie(texto)
+
+
+def test_serie_limite_50():
+    assert normalizar_serie("a" * 50) == "A" * 50

@@ -1,6 +1,7 @@
 """Núcleo puro da consulta pública de certificados (sem I/O)."""
 
 from dataclasses import dataclass
+import unicodedata
 from datetime import date
 
 from app.core.os_workflow import (
@@ -13,6 +14,8 @@ from app.core.os_workflow import (
 MSG_CPF = "consulta por CPF não disponível, fale com o Suporte"
 MSG_CNPJ = "CNPJ inválido"
 MSG_SERIE = "informe o número de série"
+MSG_SERIE_INVALIDA = "número de série inválido"
+MAX_SERIE = 50
 FASES_VISIVEIS = frozenset({FASE_POSVENDAS, FASE_FINANCEIRO, FASE_PREPARANDO, FASE_FINALIZADA})
 
 
@@ -45,6 +48,8 @@ def normalizar_serie(texto: str) -> str:
     serie = (texto or "").strip().upper()
     if not serie:
         raise DocumentoInvalido(MSG_SERIE)
+    if len(serie) > MAX_SERIE or any(unicodedata.category(c) == "Cc" for c in serie):
+        raise DocumentoInvalido(MSG_SERIE_INVALIDA)
     return serie
 
 
