@@ -4,7 +4,6 @@ import {
   podeAbrirOS,
   podeSepararCaixa,
   podeRegistrarContato,
-  podeAtenderSolicitacao,
   podeGerenciarPropostas,
   podeVerPropostas,
   isConsulta,
@@ -63,15 +62,6 @@ describe('auth/roles — podeRegistrarContato', () => {
     expect(podeRegistrarContato(u('Comercial Pós-Vendas'))).toBe(true)
     expect(podeRegistrarContato(u('Laboratório'))).toBe(false)
     expect(podeRegistrarContato(null)).toBe(false)
-  })
-})
-
-describe('auth/roles — podeAtenderSolicitacao', () => {
-  it('podeAtenderSolicitacao: admin e Comercial sim, outros não', () => {
-    expect(podeAtenderSolicitacao(u('Administrador'))).toBe(true)
-    expect(podeAtenderSolicitacao(u('Comercial Pós-Vendas'))).toBe(true)
-    expect(podeAtenderSolicitacao(u('Laboratório'))).toBe(false)
-    expect(podeAtenderSolicitacao(null)).toBe(false)
   })
 })
 

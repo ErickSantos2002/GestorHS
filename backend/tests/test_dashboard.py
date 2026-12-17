@@ -7,7 +7,7 @@ def _headers(client, email, senha):
 
 
 def _setup(db_session):
-    from app.models import Cliente, Equipamento, EquipamentoCliente, Ordem, Solicitacao
+    from app.models import Cliente, Equipamento, EquipamentoCliente, Ordem
     hoje = date.today()
     cliA = Cliente(nome="Alfa Ltda")
     cliB = Cliente(nome="Beta SA")
@@ -39,11 +39,6 @@ def _setup(db_session):
         Ordem(cliente=cliB.id, fase=5),
         Ordem(cliente=cliB.id, fase=8),
     ])
-    # Solicitações: 1 pendente (aparelho vencido de A) + 1 atendida (aparelho vencido de B)
-    db_session.add_all([
-        Solicitacao(cliente=cliA.id, equipamento_cliente=ecA_vencido.id, status="pendente"),
-        Solicitacao(cliente=cliB.id, equipamento_cliente=ecB_vencido.id, status="atendida"),
-    ])
     db_session.commit()
     return {"A": cliA.id, "B": cliB.id, "C": cliC.id}
 
@@ -55,7 +50,7 @@ def test_contagens(client, usuario_comum, fases_seed, db_session):
     body = r.json()
     assert body["aparelhos_vencidos"] == 2       # A + B vencidos (ecB_hoje é vencendo, não vencido; inativo ignorado)
     assert body["aparelhos_vencendo"] == 2        # A (30 dias) + B (prox==hoje: fronteira vencendo)
-    assert body["solicitacoes_pendentes"] == 1
+    assert "solicitacoes_pendentes" not in body
     assert body["clientes_a_cobrar"] == 2         # A e B (C só em_dia)
 
 
