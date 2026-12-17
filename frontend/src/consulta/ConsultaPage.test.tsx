@@ -1,8 +1,9 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom'
 import ConsultaRoutes from './routes'
+import { mascararCnpj } from './api'
 
 function resp(body: unknown, status = 200) {
   return Promise.resolve(new Response(JSON.stringify(body), { status }))
@@ -87,3 +88,70 @@ describe('ConsultaPage', () => {
     expect(screen.getByText('Certificados da Health & Safety')).toBeInTheDocument()
   })
 })
+
+describe('mascararCnpj', () => {
+  it.each([
+    ['1', '1'], ['12', '12'], ['123', '12.3'], ['1234', '12.34'], ['12345', '12.345'],
+    ['123456', '12.345.6'], ['1234567', '12.345.67'], ['12345678', '12.345.678'],
+    ['123456789', '12.345.678/9'], ['1234567800', '12.345.678/00'], ['12345678000', '12.345.678/000'],
+    ['123456780001', '12.345.678/0001'], ['1234567800018', '12.345.678/0001-8'],
+    ['12345678000181', '12.345.678/0001-81'], ['123456780001819999', '12.345.678/0001-81'],
+  ])('%s -> %s', (entrada, saida) => {
+    expect(mascararCnpj(entrada)).toBe(saida)
+    expect(mascararCnpj(saida)).toBe(saida)
+  })
+})
+
+describe('ConsultaPage - fluxos', () => {
+  it('digitar o CNPJ digito a digito termina com a mascara cheia e busca', async () => {
+    respostas['/cnpj/'] = () => resp({
+      nome: 'ACME', cnpj: '12345678000181',
+      resumo: { em_dia: 1, vencendo: 0, vencido: 0, sem_data: 0 }, aparelhos: [aparelho()],
+    })
+    abrir('/consulta')
+    const campo = screen.getByLabelText('CNPJ')
+    await userEvent.type(campo, '12345678000181')
+    expect(campo).toHaveValue('12.345.678/0001-81')
+    await userEvent.click(screen.getByRole('button', { name: 'Consultar' }))
+    await waitFor(() => expect(screen.getByText('ACME')).toBeInTheDocument())
+    expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith('/cnpj/12345678000181'))).toBe(true)
+  })
+
+  it('CNPJ vazio mostra mensagem local sem chamar a API', async () => {
+    abrir('/consulta')
+    await userEvent.click(screen.getByRole('button', { name: 'Consultar' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Informe o CNPJ.')
+    expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/cnpj/'))).toBe(false)
+  })
+
+  it('reenviar a mesma consulta depois de 429 busca de novo', async () => {
+    let n = 0
+    respostas['/serie/'] = () => (++n === 1 ? resp({ detail: 'muitas consultas' }, 429) : resp({ aparelhos: [aparelho()] }))
+    abrir('/consulta/serie/S1')
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('muitas consultas'))
+    await userEvent.click(screen.getByRole('button', { name: 'Consultar' }))
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(1))
+    expect(n).toBe(2)
+  })
+
+  it('voltar para /consulta limpa carregando e resultados', async () => {
+    let solta: (r: Response) => void = () => {}
+    respostas['/serie/'] = () => new Promise<Response>((r) => { solta = r })
+    const { container } = render(
+      <MemoryRouter initialEntries={['/consulta/serie/S1']}>
+        <Routes><Route path="/consulta/*" element={<><ConsultaRoutes /><VoltarLink /></>} /></Routes>
+      </MemoryRouter>,
+    )
+    expect(container.querySelector('.animate-spin, svg')).toBeTruthy()
+    await userEvent.click(screen.getByText('vazio'))
+    expect(screen.getByRole('button', { name: 'Consultar' })).not.toBeDisabled()
+    solta(new Response(JSON.stringify({ aparelhos: [aparelho()] })))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+  })
+})
+
+function VoltarLink() {
+  const nav = useNavigate()
+  return <button type="button" onClick={() => nav('/consulta')}>vazio</button>
+}

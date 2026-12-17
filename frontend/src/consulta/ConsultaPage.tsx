@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
@@ -74,6 +74,7 @@ function CartaoAparelho({ a }: { a: Aparelho }) {
 export function ConsultaPage() {
   const params = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const modoUrl: Modo | null = params.cnpj ? 'cnpj' : params.serie ? 'serie' : null
   const valorUrl = params.cnpj ?? params.serie ?? ''
 
@@ -86,14 +87,21 @@ export function ConsultaPage() {
   const [gerais, setGerais] = useState<CertGeral[]>([])
 
   useEffect(() => {
-    consultaApi.gerais().then(setGerais).catch(() => setGerais([]))
+    let ativo = true
+    consultaApi.gerais().then((g) => { if (ativo) setGerais(g) }).catch(() => { if (ativo) setGerais([]) })
+    return () => { ativo = false }
   }, [])
 
   // A URL e a fonte da verdade: abrir o link direto ou enviar o formulario fazem a mesma busca.
   useEffect(() => {
-    if (!modoUrl) return
+    if (!modoUrl) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCarregando(false); setErro(null); setCnpjRes(null); setAparelhos(null)
+      return
+    }
     let cancelado = false
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setModo(modoUrl)
+    setTexto(modoUrl === 'cnpj' ? mascararCnpj(valorUrl) : valorUrl)
     setCarregando(true); setErro(null); setCnpjRes(null); setAparelhos(null)
     const busca = modoUrl === 'cnpj'
       ? consultaApi.cnpj(valorUrl).then((r) => { if (!cancelado) { setCnpjRes(r); setAparelhos(r.aparelhos) } })
@@ -102,12 +110,15 @@ export function ConsultaPage() {
       .catch((e: Error) => { if (!cancelado) setErro(e.message) })
       .finally(() => { if (!cancelado) setCarregando(false) })
     return () => { cancelado = true }
-  }, [modoUrl, valorUrl])
+  }, [modoUrl, valorUrl, location.key])
 
   function enviar(e: FormEvent) {
     e.preventDefault()
     const v = modo === 'cnpj' ? soDigitos(texto) : texto.trim()
-    if (!v) return
+    if (!v) {
+      setErro(modo === 'cnpj' ? 'Informe o CNPJ.' : 'Informe o número de série.')
+      return
+    }
     navigate(`/consulta/${modo}/${encodeURIComponent(v)}`)
   }
 

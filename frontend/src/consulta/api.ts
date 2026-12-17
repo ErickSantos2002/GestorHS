@@ -48,11 +48,12 @@ export const soDigitos = (v: string) => v.replace(/\D/g, '')
 
 export function mascararCnpj(v: string): string {
   const d = soDigitos(v).slice(0, 14)
-  if (d.length > 11) return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{0,4})(\d{0,2}).*/, (_, a, b, c, e, f) =>
-    `${a}.${b}.${c}/${e}${f ? '-' + f : ''}`)
-  if (d.length > 8) return d.replace(/^(\d{2})(\d{3})(\d{0,3}).*/, '$1.$2.$3')
-  if (d.length > 5) return d.replace(/^(\d{2})(\d{0,3}).*/, '$1.$2')
-  return d
+  let r = d.slice(0, 2)
+  if (d.length > 2) r += '.' + d.slice(2, 5)
+  if (d.length > 5) r += '.' + d.slice(5, 8)
+  if (d.length > 8) r += '/' + d.slice(8, 12)
+  if (d.length > 12) r += '-' + d.slice(12)
+  return r
 }
 
 export const consultaApi = {
