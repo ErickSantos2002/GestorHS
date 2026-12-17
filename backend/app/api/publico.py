@@ -3,9 +3,14 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
+from app.api.certificados import servir_certificado
 from app.core import (
     certificado_geral_link,
+    certificado_legado,
+    certificado_legado_link,
     certificado_link,
+    certificado_pdf_link,
+    certificado_venda_link,
     nota_fiscal,
     nota_fiscal_link,
     proposta_link,
@@ -13,7 +18,7 @@ from app.core import (
     storage,
 )
 from app.core.certificado_pdf import html_para_pdf
-from app.models import CertificadoGeral, NotaFiscal, OSCertificado, Ordem, Proposta
+from app.models import CertificadoGeral, CertificadoVenda, NotaFiscal, OSCertificado, Ordem, Proposta
 from app.models.database import get_db
 
 router = APIRouter(prefix="/publico", tags=["publico"])
@@ -168,3 +173,45 @@ def baixar_certificado_geral_publico(cert_id: int, t: str = "", db: Session = De
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+def _pdf_inline(html: str, nome: str) -> Response:
+    try:
+        pdf = html_para_pdf(html)
+    except Exception:
+        raise HTTPException(status_code=500, detail="falha ao gerar PDF")
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="{nome}"'},
+    )
+
+
+@router.get("/certificado-venda/{cv_id}")
+def baixar_certificado_venda_publico(cv_id: int, t: str = "", db: Session = Depends(get_db)):
+    if not certificado_venda_link.verificar(cv_id, t):
+        raise HTTPException(status_code=403, detail="link inválido")
+    cv = db.query(CertificadoVenda).filter(CertificadoVenda.id == cv_id).first()
+    if cv is None or not cv.html:
+        raise HTTPException(status_code=404, detail="certificado não encontrado")
+    return _pdf_inline(cv.html, f"certificado-venda-{cv_id}.pdf")
+
+
+@router.get("/certificado-pdf/{ordem_id}")
+def baixar_certificado_pdf_publico(ordem_id: int, t: str = "", db: Session = Depends(get_db)):
+    if not certificado_pdf_link.verificar(ordem_id, t):
+        raise HTTPException(status_code=403, detail="link inválido")
+    o = db.query(Ordem).filter(Ordem.id == ordem_id).first()
+    if o is None:
+        raise HTTPException(status_code=404, detail="certificado não encontrado")
+    return servir_certificado(o)
+
+
+@router.get("/certificado-legado/{ordem_id}")
+def baixar_certificado_legado_publico(ordem_id: int, t: str = "", db: Session = Depends(get_db)):
+    if not certificado_legado_link.verificar(ordem_id, t):
+        raise HTTPException(status_code=403, detail="link inválido")
+    o = db.query(Ordem).filter(Ordem.id == ordem_id).first()
+    if o is None or not o.certificado:
+        raise HTTPException(status_code=404, detail="certificado não encontrado")
+    return _pdf_inline(certificado_legado.preparar_html(o.certificado), f"certificado-legado-{ordem_id}.pdf")

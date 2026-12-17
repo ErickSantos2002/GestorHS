@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     # Base publica do backend para o link de download do certificado no card do TaskHS.
     # Vazio = card sai sem link. Sem barra final. Ex.: "https://api.gestorhs..." / "http://localhost:8001"
     CERT_PUBLIC_BASE_URL: str = ""
+    # Data URI (png em base64) da assinatura dos certificados legados; vazio = a <img> e removida.
+    ASSINATURA_LEGADO_DATA_URI: str = ""
     # Integracao GrowthHS (CRM). Vazio = desligada (mesmo gating do TaskHS).
     HSGROWTH_BASE_URL: str = ""   # raiz do backend, SEM /api/v1
     HSGROWTH_API_KEY: str = ""    # header X-API-Key
