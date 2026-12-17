@@ -93,3 +93,58 @@ def saida_empresa(empresa: Empresa) -> EmpresaOut:
     saida = EmpresaOut.model_validate(empresa)
     saida.matriz_nome = empresa.matriz_rel.nome if empresa.matriz_rel is not None else None
     return saida
+
+
+def transformar_em_cliente(db: Session, empresa: Empresa) -> Cliente:
+    """A filial passou a ter frota propria: vira Cliente com o mesmo documento.
+
+    Cria o Cliente com os dados da Empresa e apaga a Empresa (o documento so pode
+    estar num dos dois). Nas propostas:
+      - destinadas a Empresa: `empresa` vira NULL. Com matriz, `cliente` continua
+        a matriz (os aparelhos sao da frota dela); sem matriz, passa a ser o novo
+        cliente. A copia congelada do destinatario segura o PDF.
+      - faturadas pela Empresa: o faturamento passa para o novo cliente (mesmo CNPJ).
+    O contato do Tiny e' o mesmo documento, entao o cliente herda `tiny_id`.
+    Nunca faz commit.
+    """
+    from datetime import date
+
+    from app.models import Proposta
+
+    checar_documento_livre(db, empresa.cgc, empresa.cpf, empresa_id=empresa.id)
+    numero, complemento = _numero_do_cliente(empresa.numero, empresa.complemento)
+    cliente = Cliente(
+        nome=empresa.nome, cgc=empresa.cgc, cpf=empresa.cpf,
+        cep=empresa.cep, endereco=empresa.endereco, numero=numero,
+        complemento=complemento, bairro=empresa.bairro,
+        municipio=empresa.municipio, estado=empresa.estado, email=empresa.email,
+        telefones=empresa.telefone, insc_est=empresa.insc_est, ativo=empresa.ativo,
+        datcad=date.today(),
+        tiny_id=empresa.tiny_id, tiny_status=empresa.tiny_status if empresa.tiny_id else None,
+    )
+    db.add(cliente)
+    db.flush()
+
+    for p in db.query(Proposta).filter(Proposta.empresa == empresa.id):
+        p.empresa = None
+        if p.cliente is None:
+            p.cliente = cliente.id
+    for p in db.query(Proposta).filter(Proposta.faturar_empresa == empresa.id):
+        p.faturar_empresa = None
+        p.faturar_cliente = cliente.id
+
+    db.delete(empresa)
+    db.flush()
+    return cliente
+
+
+def _numero_do_cliente(numero: Optional[str], complemento: Optional[str]):
+    """`clientes.numero` e' inteiro e `empresas.numero` e' texto: o que nao for
+    so digito ("S/N", "12-A") vai para o inicio do complemento, sem se perder."""
+    n = (numero or "").strip()
+    if not n:
+        return None, complemento
+    if n.isascii() and n.isdigit():
+        return int(n), complemento
+    junto = f"Nº {n}" + (f" - {complemento}" if complemento else "")
+    return None, junto[:60]

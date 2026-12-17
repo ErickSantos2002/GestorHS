@@ -144,6 +144,18 @@ def reativar(empresa_id: int, db: Session = Depends(get_db), usuario: Usuario = 
     return _gravar(db, empresa)
 
 
+@router.post("/{empresa_id}/transformar-em-cliente")
+def transformar_em_cliente(empresa_id: int, db: Session = Depends(get_db),
+                           usuario: Usuario = Depends(require_funcao("Administrador"))):
+    """A filial passou a ter aparelho proprio: vira Cliente com o mesmo documento.
+    Sem chamada ao Tiny: o contato e' o mesmo e o cliente herda o `tiny_id`."""
+    definir_contexto(db, usuario, "Tela de Empresas (transformada em cliente)")
+    empresa = _empresa_ou_404(db, empresa_id)
+    cliente = _executar(db, es.transformar_em_cliente, empresa)
+    db.commit()
+    return {"cliente_id": cliente.id}
+
+
 @router.post("/{empresa_id}/tiny", response_model=EmpresaOut)
 def reenviar_tiny(empresa_id: int, background_tasks: BackgroundTasks,
                   db: Session = Depends(get_db), _: Usuario = Depends(_escrever)):
