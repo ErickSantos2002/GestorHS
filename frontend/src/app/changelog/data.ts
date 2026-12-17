@@ -23,6 +23,13 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.74.0',
+    data: '17/12/2026',
+    itens: [
+      { tipo: 'novidade', texto: 'Empresas: botão "Transformar em cliente" (Administrador) para a filial que passou a ter aparelhos próprios — cria o cliente com o mesmo documento e dados, e as propostas continuam de pé.' },
+    ],
+  },
+  {
     versao: '1.73.0',
     data: '17/12/2026',
     itens: [
