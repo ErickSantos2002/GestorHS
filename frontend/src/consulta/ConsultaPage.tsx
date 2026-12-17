@@ -11,7 +11,7 @@ import {
   type Aparelho, type CertGeral, type CertItem, type ConsultaCnpj, type StatusCalibracao,
 } from './api'
 import {
-  comBaixar, filtrarFrota, ordenarPorStatus, paginar, paginasVisiveis, separarCertificados, POR_PAGINA, TAMANHOS_PAGINA,
+  comBaixar, filtrarFrota, nomeAparelho, ordenarPorStatus, paginar, paginasVisiveis, separarCertificados, POR_PAGINA, TAMANHOS_PAGINA,
 } from './frota'
 import logo from '../assets/logo-recortado.png'
 
@@ -92,7 +92,7 @@ function CartaoAparelho({ a }: { a: Aparelho }) {
   const st = STATUS[a.status] ?? STATUS.sem_data
   const { recentes, anteriores } = separarCertificados(a.certificados)
   const [verAnteriores, setVerAnteriores] = useState(false)
-  const nome = a.descricao ?? 'Aparelho'
+  const nome = nomeAparelho(a.descricao)
   const rotulo = `${nome}${a.serie ? ` (série ${a.serie})` : ''}`
   return (
     <article className="flex h-full flex-col rounded-xl border border-border bg-background-elevated p-4">

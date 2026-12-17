@@ -64,3 +64,14 @@ export function paginasVisiveis(atual: number, total: number): (number | '…')[
 export function comBaixar(url: string): string {
   return url + (url.includes('?') ? '&' : '?') + 'baixar=1'
 }
+
+/** Nome de catalogo comprido demais para o cartao -> o nome que o cliente reconhece.
+ *  So muda a exibicao da consulta; o cadastro (e o certificado) continuam com o nome inteiro. */
+const NOMES_CURTOS: Record<string, string> = {
+  'módulo de calibração do bafômetro automatizado phoebus': 'Módulo de Calibração Phoebus',
+}
+
+export function nomeAparelho(descricao: string | null | undefined): string {
+  if (!descricao) return 'Aparelho'
+  return NOMES_CURTOS[descricao.trim().replace(/\s+/g, ' ').toLowerCase()] ?? descricao
+}

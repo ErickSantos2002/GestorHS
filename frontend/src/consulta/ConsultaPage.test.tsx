@@ -297,9 +297,17 @@ describe('ConsultaPage - visualizar e baixar', () => {
   })
 
   it('nome comprido do aparelho fica inteiro no title', async () => {
-    const nome = 'Módulo de Calibração do Bafômetro Automatizado PHOEBUS'
+    const nome = 'Etilômetro Passivo de Bancada com Impressora Térmica Integrada'
     respostas['/serie/'] = () => resp({ aparelhos: [aparelho({ descricao: nome })] })
     abrir('/consulta/serie/S1')
     expect(await screen.findByRole('heading', { name: nome })).toHaveAttribute('title', nome)
+  })
+})
+
+describe('ConsultaPage - nome do modulo do Phoebus', () => {
+  it('mostra o nome curto no cartao', async () => {
+    respostas['/serie/'] = () => resp({ aparelhos: [aparelho({ descricao: 'Módulo de Calibração do Bafômetro Automatizado PHOEBUS' })] })
+    abrir('/consulta/serie/S1')
+    expect(await screen.findByRole('heading', { name: 'Módulo de Calibração Phoebus' })).toBeInTheDocument()
   })
 })

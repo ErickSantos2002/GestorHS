@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { comBaixar, filtrarFrota, ordenarPorStatus, paginar, paginasVisiveis, separarCertificados } from './frota'
+import { comBaixar, nomeAparelho, filtrarFrota, ordenarPorStatus, paginar, paginasVisiveis, separarCertificados } from './frota'
 import type { Aparelho, CertItem } from './api'
 
 function ap(id: number, over: Partial<Aparelho> = {}): Aparelho {
@@ -91,5 +91,16 @@ describe('comBaixar', () => {
   it('acrescenta baixar=1 com o separador certo', () => {
     expect(comBaixar('https://x/a.pdf?t=1')).toBe('https://x/a.pdf?t=1&baixar=1')
     expect(comBaixar('https://x/a.pdf')).toBe('https://x/a.pdf?baixar=1')
+  })
+})
+
+describe('nomeAparelho', () => {
+  it('encurta o modulo do Phoebus, sem depender de caixa ou espacos', () => {
+    expect(nomeAparelho('Módulo de Calibração do Bafômetro Automatizado PHOEBUS')).toBe('Módulo de Calibração Phoebus')
+    expect(nomeAparelho(' módulo de calibração do  bafômetro automatizado phoebus ')).toBe('Módulo de Calibração Phoebus')
+  })
+  it('mantem os demais e cai em Aparelho sem nome', () => {
+    expect(nomeAparelho('IBlow 10')).toBe('IBlow 10')
+    expect(nomeAparelho(null)).toBe('Aparelho')
   })
 })
