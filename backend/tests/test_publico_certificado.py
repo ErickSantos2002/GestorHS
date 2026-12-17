@@ -67,7 +67,7 @@ def test_download_traz_cache_control(client, db_session, fases_seed, monkeypatch
     monkeypatch.setattr(publico, "html_para_pdf", lambda html: b"%PDF-fake")
     oid = _os_com_cert(db_session, fases_seed)
     r = client.get(f"/publico/certificado/{oid}/calibracao?t={cl.assinar(oid, 'C')}")
-    assert r.headers["cache-control"] == "public, max-age=3600"
+    assert r.headers["cache-control"] == "private, max-age=3600"
 
 
 def test_503_quando_nao_ha_vaga_de_render(client, db_session, fases_seed, monkeypatch):
@@ -112,3 +112,14 @@ def test_61o_download_do_mesmo_ip_leva_429(client, db_session, fases_seed, monke
     assert r.status_code == 429
     assert r.json()["detail"] == "muitos downloads, tente em alguns minutos"
     assert client.get("/publico/certificado-geral/1?t=x").status_code == 429
+
+
+def test_certificado_pdf_redirect_sem_cache_control(client, db_session, fases_seed):
+    from app.core import certificado_pdf_link
+    from app.models import Ordem
+    oid = _os_com_cert(db_session, fases_seed)
+    db_session.query(Ordem).filter(Ordem.id == oid).update({"pdf_certificado": "https://x.exemplo/a.pdf"})
+    db_session.commit()
+    r = client.get(f"/publico/certificado-pdf/{oid}?t={certificado_pdf_link.assinar(oid)}", follow_redirects=False)
+    assert r.status_code in (302, 307)
+    assert "cache-control" not in r.headers

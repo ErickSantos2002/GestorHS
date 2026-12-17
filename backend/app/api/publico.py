@@ -3,7 +3,7 @@ import threading
 from contextlib import contextmanager
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.api.certificados import servir_certificado
@@ -31,7 +31,7 @@ router = APIRouter(prefix="/publico", tags=["publico"])
 # esgotamento de memoria. Poucos renders simultaneos; o excedente leva 503.
 _RENDERS = threading.BoundedSemaphore(3)
 _ESPERA_RENDER_S = 2.0
-_CACHE_PDF = {"Cache-Control": "public, max-age=3600"}
+_CACHE_PDF = {"Cache-Control": "private, max-age=3600"}
 
 
 @contextmanager
@@ -231,7 +231,8 @@ def baixar_certificado_pdf_publico(ordem_id: int, t: str = "", db: Session = Dep
     if o is None:
         raise HTTPException(status_code=404, detail="certificado não encontrado")
     resp = servir_certificado(o)
-    resp.headers.update(_CACHE_PDF)
+    if not isinstance(resp, RedirectResponse):  # so corpo de PDF leva cache
+        resp.headers.update(_CACHE_PDF)
     return resp
 
 
