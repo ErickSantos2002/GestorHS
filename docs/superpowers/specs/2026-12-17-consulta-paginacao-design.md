@@ -25,3 +25,14 @@ voltar). Ficou a paginação no cliente.
 
 **Deixado ao construtor:** a lógica pura (ordenar, filtrar, paginar, separar o mais recente
 por tipo) vai num módulo próprio testado isolado.
+
+## Visual (aprovado em 17/12/2026, montado pelo Erick no companion)
+
+Escolhas por parte: cabeçalho **faixa com logo centralizado e título** ("Certificados dos
+seus aparelhos" / "Calibração e manutenção — Health & Safety") com a busca **em abas
+CNPJ/Série** dentro dela; resumo em **4 blocos grandes** clicáveis (2×2 no celular) e a
+linha "Mostrando só X · ver todos" quando filtrado; aparelhos em **grade de cartões**
+(1 / 2 / 3 colunas); certificados **último + "Ver anteriores (N)"**; navegação por
+**números de página** com reticências e seletor **9 / 18 / 36 por página** (múltiplos de 3,
+ajuste meu, para a última linha da grade não ficar quebrada — substitui o 10 fixo);
+paleta **escuro + verde** do GestorHS. Página larga (~1100px) em vez da coluna estreita.
