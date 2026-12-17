@@ -11,7 +11,7 @@ import {
 import {
   filtrarFrota, ordenarPorStatus, paginar, paginasVisiveis, separarCertificados, POR_PAGINA, TAMANHOS_PAGINA,
 } from './frota'
-import logo from '../assets/logo.png'
+import logo from '../assets/logo-recortado.png'
 
 type Modo = 'cnpj' | 'serie'
 
@@ -173,7 +173,7 @@ export function ConsultaPage() {
     <div className="min-h-screen bg-background text-slate-100">
       <header className="border-b border-border bg-[radial-gradient(120%_140%_at_50%_0%,rgba(16,185,129,0.22),transparent_60%)] px-4 pt-8 pb-6">
         <div className="mx-auto w-full max-w-md text-center">
-          <img src={logo} alt="Health & Safety" className="mx-auto h-10 w-auto rounded-lg bg-white px-3 py-1.5" />
+          <img src={logo} alt="Health & Safety" className="mx-auto h-12 w-auto" />
           <h1 className="mt-4 text-2xl font-extrabold">Certificados dos seus aparelhos</h1>
           <p className="text-sm text-slate-400">Calibração e manutenção — Health &amp; Safety</p>
 
