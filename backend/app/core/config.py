@@ -77,6 +77,9 @@ class Settings(BaseSettings):
     EQUIPAMENTO_PHOEBUS_ID: int = 36
     EQUIPAMENTO_EBS_ID: int = 37
     CLIENTE_ESTOQUE_HS_ID: int = 2
+    # Consulta publica de certificados: consultas por IP numa janela (minutos).
+    CONSULTA_LIMITE: int = 30
+    CONSULTA_JANELA_MIN: int = 10
 
     @field_validator("FRONTEND_URL")
     @classmethod
