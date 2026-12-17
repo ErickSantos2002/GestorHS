@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     # Base publica do backend para o link de download do certificado no card do TaskHS.
     # Vazio = card sai sem link. Sem barra final. Ex.: "https://api.gestorhs..." / "http://localhost:8001"
     CERT_PUBLIC_BASE_URL: str = ""
+    # Data URI (png em base64) da assinatura dos certificados legados; vazio = a <img> e removida.
+    ASSINATURA_LEGADO_DATA_URI: str = ""
     # Integracao GrowthHS (CRM). Vazio = desligada (mesmo gating do TaskHS).
     HSGROWTH_BASE_URL: str = ""   # raiz do backend, SEM /api/v1
     HSGROWTH_API_KEY: str = ""    # header X-API-Key
@@ -75,6 +77,12 @@ class Settings(BaseSettings):
     EQUIPAMENTO_PHOEBUS_ID: int = 36
     EQUIPAMENTO_EBS_ID: int = 37
     CLIENTE_ESTOQUE_HS_ID: int = 2
+    # Consulta publica de certificados: consultas por IP numa janela (minutos).
+    CONSULTA_LIMITE: int = 30
+    CONSULTA_JANELA_MIN: int = 10
+    # Downloads publicos de certificado: por IP numa janela (minutos).
+    DOWNLOAD_LIMITE: int = 60
+    DOWNLOAD_JANELA_MIN: int = 10
 
     @field_validator("FRONTEND_URL")
     @classmethod

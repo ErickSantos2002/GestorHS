@@ -23,6 +23,15 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.73.0',
+    data: '17/12/2026',
+    itens: [
+      { tipo: 'novidade', texto: 'Consulta pública de certificados: o cliente acessa /consulta, sem login, e encontra os certificados e relatórios pelo CNPJ ou pelo número de série do aparelho.' },
+      { tipo: 'novidade', texto: 'Na tela do cliente, o botão "Link da consulta" copia o endereço da consulta pública para enviar ao cliente.' },
+      { tipo: 'melhoria', texto: 'O portal do cliente e a tela de Solicitações foram removidos, junto com a gestão de usuários do portal.' },
+    ],
+  },
+  {
     versao: '1.72.0',
     data: '09/12/2026',
     itens: [

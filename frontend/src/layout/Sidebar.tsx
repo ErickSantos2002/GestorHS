@@ -27,7 +27,6 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Certificados', icon: <IconCertificado />, to: '/app/certificados' },
   { label: 'Caixas', icon: <IconCaixas />, to: '/app/caixas' },
   { label: 'Cobrança', icon: <IconCobranca />, to: '/app/cobranca' },
-  { label: 'Solicitações', icon: <IconSolicitacoes />, to: '/app/solicitacoes' },
   { label: 'Propostas', icon: <IconNote />, to: '/app/propostas', visivel: podeVerPropostas },
   { label: 'Serviços', icon: <IconWrench />, to: '/app/catalogo/servicos', visivel: podeGerenciarPropostas },
   { label: 'Produtos', icon: <IconTag />, to: '/app/catalogo/produtos', visivel: podeVerProdutos },

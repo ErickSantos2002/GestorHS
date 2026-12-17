@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { StatCard } from '../../components/ui/StatCard'
 import { Spinner } from '../../components/ui/Spinner'
-import { IconFrota, IconSolicitacoes, IconCobranca } from '../../components/ui/icons'
+import { IconFrota, IconCobranca } from '../../components/ui/icons'
 import { ApiError } from '../../lib/api'
 import { useAuth } from '../../auth/AuthContext'
 import { dashboardApi, type DashboardResumo } from '../dashboard/api'
@@ -43,7 +43,7 @@ export function DashboardPage() {
         <div className="flex justify-center py-12"><Spinner className="w-8 h-8" /></div>
       ) : dados ? (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <button onClick={() => navigate('/app/equipamentos')} className="text-left">
               <StatCard
                 label="Aparelhos vencidos"
@@ -58,14 +58,6 @@ export function DashboardPage() {
                 value={dados.aparelhos_vencendo}
                 icon={<IconFrota className="w-8 h-8 text-warning" />}
                 color="bg-warning/15"
-              />
-            </button>
-            <button onClick={() => navigate('/app/solicitacoes')} className="text-left">
-              <StatCard
-                label="Solicitações pendentes"
-                value={dados.solicitacoes_pendentes}
-                icon={<IconSolicitacoes className="w-8 h-8 text-primary" />}
-                color="bg-primary/15"
               />
             </button>
             <button onClick={() => navigate('/app/cobranca')} className="text-left">

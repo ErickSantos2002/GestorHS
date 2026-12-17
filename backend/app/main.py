@@ -5,7 +5,7 @@ import sys
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, funcoes, usuarios, setores, marcas, grupos, categorias, equipamentos, clientes, funcionarios, equipamentos_cliente, fases, ordens, tipos_calibragem, alertas, portal, solicitacoes, usuarios_cliente, dashboard, fotos, certificados, caixas, certificados_modelo, certificados_os, publico, notas_fiscais, certificados_avulsos, certificados_gerais, certificados_venda, logs_integracao, servicos, produtos, propostas, integracao_growthhs, integracao_taskhs, integracoes_externas, certificados_config, certificados_emitidos, manutencao_servicos, manutencoes, empresas, agente_capacidades
+from app.api import auth, funcoes, usuarios, setores, marcas, grupos, categorias, equipamentos, clientes, funcionarios, equipamentos_cliente, fases, ordens, tipos_calibragem, alertas, dashboard, fotos, certificados, caixas, certificados_modelo, certificados_os, publico, notas_fiscais, certificados_avulsos, certificados_gerais, certificados_venda, logs_integracao, servicos, produtos, propostas, integracao_growthhs, integracao_taskhs, integracoes_externas, certificados_config, certificados_emitidos, manutencao_servicos, manutencoes, empresas, agente_capacidades, consulta_publica
 from app.core.config import settings
 from app.tarefas import tiny_pendentes, vencendo
 
@@ -78,9 +78,6 @@ app.include_router(fases.router)
 app.include_router(ordens.router)
 app.include_router(tipos_calibragem.router)
 app.include_router(alertas.router)
-app.include_router(portal.router)
-app.include_router(solicitacoes.router)
-app.include_router(usuarios_cliente.router)
 app.include_router(dashboard.router)
 app.include_router(fotos.router)
 app.include_router(certificados.router)
@@ -104,6 +101,7 @@ app.include_router(manutencao_servicos.router)
 app.include_router(manutencoes.router)
 app.include_router(empresas.router)
 app.include_router(agente_capacidades.router)
+app.include_router(consulta_publica.router)
 
 
 @app.get("/health", tags=["infra"])

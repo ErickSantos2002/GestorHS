@@ -4,12 +4,11 @@ from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
-from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from jose import JWTError
 
 from app.models.database import get_db
-from app.models import Usuario, UsuarioCliente, Cliente
+from app.models import Usuario
 from app.core import emails, sso_tickets
 from app.core.config import settings
 from app.core.security import (
@@ -20,7 +19,7 @@ from app.core.security import (
     decodificar_token,
 )
 from app.integrations import microsoft_client
-from app.schemas.auth import LoginRequest, PortalLoginRequest, Token, RefreshRequest, UsuarioOut, TrocarSenhaIn, LoginOut, DefinirSenhaIn, DefinirSenhaPortalIn, SsoExchangeIn
+from app.schemas.auth import LoginRequest, Token, RefreshRequest, UsuarioOut, TrocarSenhaIn, LoginOut, DefinirSenhaIn, SsoExchangeIn
 from app.api.deps import get_current_usuario
 
 logger = logging.getLogger(__name__)
@@ -54,26 +53,6 @@ def login(dados: LoginRequest, db: Session = Depends(get_db)):
     )
 
 
-@router.post("/login-portal", response_model=LoginOut)
-def login_portal(dados: PortalLoginRequest, db: Session = Depends(get_db)):
-    doc = "".join(c for c in dados.documento if c.isdigit())
-    empresa = db.query(Cliente).filter(or_(Cliente.cgc == doc, Cliente.cpf == doc)).first() if doc else None
-    if empresa is None:
-        _verificar_credenciais(None, dados.senha)
-    cli = (
-        db.query(UsuarioCliente)
-        .filter(UsuarioCliente.cliente == empresa.id, UsuarioCliente.login == dados.login)
-        .first()
-    )
-    _verificar_credenciais(cli, dados.senha)
-    if cli.precisa_redefinir_senha:
-        return LoginOut(precisa_redefinir=True)
-    return LoginOut(
-        access_token=criar_access_token(sub=str(cli.id), tipo="cliente", cliente=cli.cliente),
-        refresh_token=criar_refresh_token(sub=str(cli.id), tipo="cliente", cliente=cli.cliente),
-    )
-
-
 @router.get("/me", response_model=UsuarioOut)
 def me(usuario: Usuario = Depends(get_current_usuario)):
     return usuario
@@ -97,12 +76,8 @@ def refresh(dados: RefreshRequest, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh inválido")
 
     # Revalida contra o banco: nega se o usuário sumiu ou precisa redefinir a senha.
-    cliente_claim = None
     if tipo == "usuario":
         registro = db.query(Usuario).filter(Usuario.id == sub_id).first()
-    elif tipo == "cliente":
-        registro = db.query(UsuarioCliente).filter(UsuarioCliente.id == sub_id).first()
-        cliente_claim = registro.cliente if registro is not None else None
     else:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh inválido")
 
@@ -115,8 +90,8 @@ def refresh(dados: RefreshRequest, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh inválido")
 
     return Token(
-        access_token=criar_access_token(sub=sub, tipo=tipo, cliente=cliente_claim, via=via),
-        refresh_token=criar_refresh_token(sub=sub, tipo=tipo, cliente=cliente_claim, via=via),
+        access_token=criar_access_token(sub=sub, tipo=tipo, via=via),
+        refresh_token=criar_refresh_token(sub=sub, tipo=tipo, via=via),
     )
 
 
@@ -146,29 +121,6 @@ def definir_senha(dados: DefinirSenhaIn, db: Session = Depends(get_db)):
     return Token(
         access_token=criar_access_token(sub=str(usuario.id), tipo="usuario"),
         refresh_token=criar_refresh_token(sub=str(usuario.id), tipo="usuario"),
-    )
-
-
-@router.post("/definir-senha-portal", response_model=Token)
-def definir_senha_portal(dados: DefinirSenhaPortalIn, db: Session = Depends(get_db)):
-    doc = "".join(c for c in dados.documento if c.isdigit())
-    empresa = db.query(Cliente).filter(or_(Cliente.cgc == doc, Cliente.cpf == doc)).first() if doc else None
-    if empresa is None:
-        _verificar_credenciais(None, dados.senha_atual)
-    cli = (
-        db.query(UsuarioCliente)
-        .filter(UsuarioCliente.cliente == empresa.id, UsuarioCliente.login == dados.login)
-        .first()
-    )
-    _verificar_credenciais(cli, dados.senha_atual)
-    if not cli.precisa_redefinir_senha:
-        raise HTTPException(status_code=400, detail="conta não requer redefinição")
-    cli.senha = hash_senha(dados.nova_senha)
-    cli.precisa_redefinir_senha = False
-    db.commit()
-    return Token(
-        access_token=criar_access_token(sub=str(cli.id), tipo="cliente", cliente=cli.cliente),
-        refresh_token=criar_refresh_token(sub=str(cli.id), tipo="cliente", cliente=cli.cliente),
     )
 
 

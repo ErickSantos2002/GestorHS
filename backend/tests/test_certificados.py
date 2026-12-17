@@ -92,27 +92,3 @@ def test_upload_413(client, usuario_lab, upload_tmp, db_session):
     grande = b"x" * (10 * 1024 * 1024 + 1)
     r = client.post(f"/ordens/{os_id}/certificado", files={"file": ("g.pdf", grande, "application/pdf")}, headers=_headers(client, "lab@hs.com", "senha123"))
     assert r.status_code == 413
-
-
-def _portal_headers(client, db_session, cliente_id):
-    from app.models import UsuarioCliente, Cliente
-    from app.core.security import hash_senha
-    empresa = db_session.query(Cliente).get(cliente_id)
-    empresa.cgc = "11222333000144"
-    uc = UsuarioCliente(cliente=cliente_id, nome="P", login="p1", senha=hash_senha("portal123"), precisa_redefinir_senha=False)
-    db_session.add(uc); db_session.commit()
-    tok = client.post("/auth/login-portal", json={"documento": "11222333000144", "login": "p1", "senha": "portal123"}).json()
-    return {"Authorization": f"Bearer {tok['access_token']}"}
-
-
-def test_portal_baixa_so_do_proprio_cliente(client, usuario_lab, upload_tmp, db_session):
-    from app.models import Cliente
-    dono = Cliente(nome="Dono"); outro = Cliente(nome="Outro"); db_session.add_all([dono, outro]); db_session.commit()
-    os_id = _os_do_cliente(db_session, dono.id)
-    client.post(f"/ordens/{os_id}/certificado", files=_pdf(), headers=_headers(client, "lab@hs.com", "senha123"))
-    h = _portal_headers(client, db_session, dono.id)
-    assert client.get(f"/portal/certificados/{os_id}", headers=h).status_code == 200
-    os_outro = _os_do_cliente(db_session, outro.id)
-    # dá um certificado à OS do outro cliente: agora o 404 só pode vir do filtro de tenant
-    client.post(f"/ordens/{os_outro}/certificado", files=_pdf(), headers=_headers(client, "lab@hs.com", "senha123"))
-    assert client.get(f"/portal/certificados/{os_outro}", headers=h).status_code == 404

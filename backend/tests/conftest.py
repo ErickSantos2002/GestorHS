@@ -27,6 +27,15 @@ def _writer_nao_toca_prod(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _limite_download_zerado():
+    """O limitador de downloads publicos e estado de modulo: zera entre testes."""
+    from app.core.limite_ip import limite_download
+    limite_download.reiniciar()
+    yield
+    limite_download.reiniciar()
+
+
+@pytest.fixture(autouse=True)
 def _tiny_desligado(monkeypatch):
     """O TINY_TOKEN do .env e' o REAL de producao e o Tiny nao tem sandbox: teste
     nenhum pode espelhar de verdade. Quem precisa da integracao ligada re-seta o

@@ -1,11 +1,19 @@
 """Endpoints públicos (sem autenticação). Hoje: download de certificado, nota fiscal e proposta por token."""
+import threading
+from contextlib import contextmanager
+
 from fastapi import APIRouter, Depends, HTTPException, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
+from app.api.certificados import servir_certificado
 from app.core import (
     certificado_geral_link,
+    certificado_legado,
+    certificado_legado_link,
     certificado_link,
+    certificado_pdf_link,
+    certificado_venda_link,
     nota_fiscal,
     nota_fiscal_link,
     proposta_link,
@@ -13,10 +21,38 @@ from app.core import (
     storage,
 )
 from app.core.certificado_pdf import html_para_pdf
-from app.models import CertificadoGeral, NotaFiscal, OSCertificado, Ordem, Proposta
+from app.core.limite_ip import exigir_limite_download
+from app.models import CertificadoGeral, CertificadoVenda, NotaFiscal, OSCertificado, Ordem, Proposta
 from app.models.database import get_db
 
 router = APIRouter(prefix="/publico", tags=["publico"])
+
+# Cada render HTML->PDF sobe um Chromium: sem teto, a rota publica vira vetor de
+# esgotamento de memoria. Poucos renders simultaneos; o excedente leva 503.
+_RENDERS = threading.BoundedSemaphore(3)
+_ESPERA_RENDER_S = 2.0
+_CACHE_PDF = {"Cache-Control": "private, max-age=3600"}
+
+
+@contextmanager
+def _vaga_de_render():
+    if not _RENDERS.acquire(timeout=_ESPERA_RENDER_S):
+        raise HTTPException(
+            status_code=503,
+            detail="muitos pedidos de certificado ao mesmo tempo, tente novamente em instantes",
+        )
+    try:
+        yield
+    finally:
+        _RENDERS.release()
+
+
+def _renderizar(html: str) -> bytes:
+    with _vaga_de_render():
+        try:
+            return html_para_pdf(html)
+        except Exception:
+            raise HTTPException(status_code=500, detail="falha ao gerar PDF")
 
 SUBDIR_CERT_GERAL = "certificados-gerais"
 
@@ -24,7 +60,7 @@ SUBDIR_CERT_GERAL = "certificados-gerais"
 _TIPO_POR_NOME = {v: k for k, v in certificado_link.NOME_PUBLICO.items()}  # calibracao->C, manutencao->M
 
 
-@router.get("/certificado/{ordem_id}/{tipo}")
+@router.get("/certificado/{ordem_id}/{tipo}", dependencies=[Depends(exigir_limite_download)])
 def baixar_certificado_publico(ordem_id: int, tipo: str, t: str = "", db: Session = Depends(get_db)):
     tipo_codigo = _TIPO_POR_NOME.get(tipo)
     if tipo_codigo is None:
@@ -36,14 +72,11 @@ def baixar_certificado_publico(ordem_id: int, tipo: str, t: str = "", db: Sessio
     ).first()
     if osc is None or not osc.html:
         raise HTTPException(status_code=404, detail="certificado não encontrado")
-    try:
-        pdf = html_para_pdf(osc.html)
-    except Exception:
-        raise HTTPException(status_code=500, detail="falha ao gerar PDF")
+    pdf = _renderizar(osc.html)
     return Response(
         content=pdf,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'inline; filename="certificado-{ordem_id}-{tipo}.pdf"'},
+        headers={"Content-Disposition": f'inline; filename="certificado-{ordem_id}-{tipo}.pdf"', **_CACHE_PDF},
     )
 
 
@@ -147,7 +180,7 @@ def baixar_proposta_publica(proposta_id: int, t: str = "", db: Session = Depends
     )
 
 
-@router.get("/certificado-geral/{cert_id}")
+@router.get("/certificado-geral/{cert_id}", dependencies=[Depends(exigir_limite_download)])
 def baixar_certificado_geral_publico(cert_id: int, t: str = "", db: Session = Depends(get_db)):
     if not certificado_geral_link.verificar(cert_id, t):
         raise HTTPException(status_code=403, detail="link inválido")
@@ -165,6 +198,49 @@ def baixar_certificado_geral_publico(cert_id: int, t: str = "", db: Session = De
         media_type="application/pdf",
         headers={
             "Content-Disposition": f'inline; filename="certificado-geral-{cert_id}.pdf"',
+            **_CACHE_PDF,
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+def _pdf_inline(html: str, nome: str) -> Response:
+    pdf = _renderizar(html)
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="{nome}"', **_CACHE_PDF},
+    )
+
+
+@router.get("/certificado-venda/{cv_id}", dependencies=[Depends(exigir_limite_download)])
+def baixar_certificado_venda_publico(cv_id: int, t: str = "", db: Session = Depends(get_db)):
+    if not certificado_venda_link.verificar(cv_id, t):
+        raise HTTPException(status_code=403, detail="link inválido")
+    cv = db.query(CertificadoVenda).filter(CertificadoVenda.id == cv_id).first()
+    if cv is None or not cv.html:
+        raise HTTPException(status_code=404, detail="certificado não encontrado")
+    return _pdf_inline(cv.html, f"certificado-venda-{cv_id}.pdf")
+
+
+@router.get("/certificado-pdf/{ordem_id}", dependencies=[Depends(exigir_limite_download)])
+def baixar_certificado_pdf_publico(ordem_id: int, t: str = "", db: Session = Depends(get_db)):
+    if not certificado_pdf_link.verificar(ordem_id, t):
+        raise HTTPException(status_code=403, detail="link inválido")
+    o = db.query(Ordem).filter(Ordem.id == ordem_id).first()
+    if o is None:
+        raise HTTPException(status_code=404, detail="certificado não encontrado")
+    resp = servir_certificado(o)
+    if not isinstance(resp, RedirectResponse):  # so corpo de PDF leva cache
+        resp.headers.update(_CACHE_PDF)
+    return resp
+
+
+@router.get("/certificado-legado/{ordem_id}", dependencies=[Depends(exigir_limite_download)])
+def baixar_certificado_legado_publico(ordem_id: int, t: str = "", db: Session = Depends(get_db)):
+    if not certificado_legado_link.verificar(ordem_id, t):
+        raise HTTPException(status_code=403, detail="link inválido")
+    o = db.query(Ordem).filter(Ordem.id == ordem_id).first()
+    if o is None or not o.certificado:
+        raise HTTPException(status_code=404, detail="certificado não encontrado")
+    return _pdf_inline(certificado_legado.preparar_html(o.certificado), f"certificado-legado-{ordem_id}.pdf")

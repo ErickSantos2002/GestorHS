@@ -17,7 +17,7 @@ describe('app/dashboard/api', () => {
   it('resumo faz GET /dashboard', async () => {
     const f = vi.fn().mockResolvedValue(
       jsonResponse({
-        aparelhos_vencidos: 3, aparelhos_vencendo: 2, solicitacoes_pendentes: 1,
+        aparelhos_vencidos: 3, aparelhos_vencendo: 2,
         clientes_a_cobrar: 2, os_por_fase: [],
       }),
     )

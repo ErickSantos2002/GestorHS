@@ -26,9 +26,10 @@ def _criar_token(
     sub: str, tipo: str, token_use: str, expira_em: timedelta, cliente: int | None = None, via: str | None = None
 ) -> str:
     agora = datetime.now(timezone.utc)
+    # `cliente` so sobrevive para os testes forjarem token legado do portal (agora recusado).
     payload = {
         "sub": sub,
-        "tipo": tipo,            # "usuario" (equipe) ou "cliente" (portal)
+        "tipo": tipo,            # "usuario" (equipe)
         "token_use": token_use,  # "access" ou "refresh"
         "iat": agora,
         "exp": agora + expira_em,

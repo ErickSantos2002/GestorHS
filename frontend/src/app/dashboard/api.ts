@@ -10,7 +10,6 @@ export interface OsPorFaseItem {
 export interface DashboardResumo {
   aparelhos_vencidos: number
   aparelhos_vencendo: number
-  solicitacoes_pendentes: number
   clientes_a_cobrar: number
   os_por_fase: OsPorFaseItem[]
 }

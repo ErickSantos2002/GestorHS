@@ -5,7 +5,7 @@ from sqlalchemy import func, distinct
 from sqlalchemy.orm import Session
 
 from app.models.database import get_db
-from app.models import Usuario, EquipamentoCliente, Solicitacao, Ordem, Fase
+from app.models import Usuario, EquipamentoCliente, Ordem, Fase
 from app.api.deps import get_current_usuario
 from app.schemas.dashboard import DashboardOut, OsPorFaseItem
 from app.core import os_workflow as wf
@@ -30,10 +30,6 @@ def resumo(
         EquipamentoCliente.prox_calibragem >= hoje,
         EquipamentoCliente.prox_calibragem <= limite,
     ).count()
-
-    solicitacoes_pendentes = (
-        db.query(Solicitacao).filter(Solicitacao.status == "pendente").count()
-    )
 
     clientes_a_cobrar = (
         db.query(func.count(distinct(EquipamentoCliente.cliente)))
@@ -65,7 +61,6 @@ def resumo(
     return DashboardOut(
         aparelhos_vencidos=aparelhos_vencidos,
         aparelhos_vencendo=aparelhos_vencendo,
-        solicitacoes_pendentes=solicitacoes_pendentes,
         clientes_a_cobrar=int(clientes_a_cobrar),
         os_por_fase=os_por_fase,
     )

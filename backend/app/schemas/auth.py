@@ -27,12 +27,6 @@ class UsuarioOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class PortalLoginRequest(BaseModel):
-    documento: str
-    login: str
-    senha: str
-
-
 class TrocarSenhaIn(BaseModel):
     senha_atual: str
     nova_senha: str = Field(min_length=8)
@@ -47,13 +41,6 @@ class LoginOut(BaseModel):
 
 class DefinirSenhaIn(BaseModel):
     email: str
-    senha_atual: str
-    nova_senha: str = Field(min_length=8)
-
-
-class DefinirSenhaPortalIn(BaseModel):
-    documento: str
-    login: str
     senha_atual: str
     nova_senha: str = Field(min_length=8)
 
