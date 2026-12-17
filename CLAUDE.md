@@ -4,10 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## O que é
 
-GestorHS é o sistema de gestão de calibração de equipamentos (bafômetros) e ordens de serviço da **Health Safety**, substituindo o sistema legado. São **duas aplicações web sobre uma única API**:
+GestorHS é o sistema de gestão de calibração de equipamentos (bafômetros) e ordens de serviço da **Health Safety**, substituindo o sistema legado. São **uma aplicação interna e uma consulta pública sobre uma única API**:
 
 - **Interno** (`/app`) — equipe da Health Safety; login por e-mail + senha **ou "Entrar com Microsoft"** (SSO Entra ID, `MS_*` no `.env`; vazio = desligado e o botão some). Só entra quem já tem `Usuario` cadastrado — não há provisionamento automático.
-- **Portal** (`/portal`) — clientes; login por documento (CNPJ/CPF) + login + senha; vê só os dados do próprio tenant.
+- **Consulta pública** (`/consulta`) — sem login; o cliente acha os certificados por CNPJ ou número de série. O portal do cliente (login, usuários, Solicitações) foi removido em dez/2026.
 
 O idioma do domínio é **português** — nomes de modelos, rotas, variáveis e mensagens são em PT-BR. Mantenha esse padrão ao escrever código novo.
 
@@ -142,14 +142,14 @@ Ao concluir o laboratório, os dados de calibração são **espelhados** no regi
 
 ⚠️ **O espelhamento é só para OS que TÊM calibração** (`"C" in tipos_para(ordem)` — tipos `C`, `A` e o legado sem tipo). Numa OS só de manutenção (`M`) ele renovava `ult_calibragem`/`prox_calibragem` com a data da manutenção: a próxima calibração era empurrada e a garantia que mudava era a de **calibração**, não a de manutenção — 6 aparelhos afetados até 03/09/2026 (OS 11166 / caixa 997). A **garantia de manutenção** é derivada em `_ultima_manutencao` ([ordens.py](backend/app/api/ordens.py)) e vale desde `desfecho_lab == concluido`, simétrica à de calibração; a data base é `manutencoes.data_manutencao` (a data real do serviço), com a da OS como fallback.
 
-### Autorização (dois mundos de token)
-[backend/app/api/deps.py](backend/app/api/deps.py) define a autorização. O JWT carrega `tipo` (`usuario` interno vs `cliente` portal) e `token_use` (`access`/`refresh`):
-- `get_current_usuario` / `get_current_cliente` — separam os dois públicos; o token do cliente também valida o campo `cliente` (isolamento de tenant **pelo token, nunca por parâmetro de URL**).
+### Autorização
+[backend/app/api/deps.py](backend/app/api/deps.py) define a autorização. O JWT carrega `tipo` (só `usuario`; token de `cliente` é recusado desde a remoção do portal) e `token_use` (`access`/`refresh`):
+- `get_current_usuario` — autentica a equipe interna. Não há mais `get_current_cliente`; o acesso de fora é só a consulta pública, sem token.
 - `require_funcao("Administrador", "Expedição", ...)` — gateia escrita por função interna. Os nomes das funções são strings em PT-BR (ex.: `"Comercial Pós-Vendas"`).
 
 **Token de agente do HS.OS (Guardi), nov/2026.** Bearer com `iss == "hsos"` desvia em `get_current_usuario` para [core/agente.py](backend/app/core/agente.py): **EdDSA via PyJWT** (o `python-jose` do login não verifica EdDSA), `aud == "gestorhs"`, `exp` a no máximo 600 s, usuário pelo **e-mail exato** do `sub` e ativo — entra como a pessoa, com a função dela; `act.sub` (o bot) vai para `request.state.agente`. Chave em `HSOS_AGENTE_CHAVE_PUBLICA` (vazia = todo token de agente leva 401). ⚠️ **É allowlist**: `GET` das rotas de `ROTAS_AGENTE` (com `/auth/me`) e, desde a fase 2a (12/11/2026), as três escritas de `ESCRITAS_AGENTE` — `POST /ordens`, `POST /caixas/{caixa_id}/avancar`, `POST /equipamentos-cliente` —, onde vale o `require_funcao`/`exige_funcao_da_fase` da rota com a função do dono (e a trava da Consulta). Qualquer outra, inclusive GET, dá 403. A fase 2b (12/11/2026) somou `POST /ordens/{ordem_id}/gerar-certificado` (e o GET de `certificado-campos`): ⚠️ **pelo agente, gerar NÃO toca em `cert_overrides`** — ignora os campos de override do corpo e preserva o gravado (pela tela, corpo sem override zera). Também só na **fase 5** (fora dela, 409; regerar OS antiga é pela tela) e grava só os `calib_*` que vieram no corpo (`model_fields_set`) — a tela continua gravando o conjunto inteiro. `desfecho-lab` segue fechado ao agente. A fase 2c (12/11/2026) somou `POST /propostas` e `PUT /propostas/{proposta_id}` (e os GETs `/propostas/padrao`, `/servicos`, `/produtos`), valendo o `_escrever`: ⚠️ pelo agente o `destinatario` só **vincula** — `DestinatarioVinculoIn` (`{tipo, id}`, `extra="forbid"`) via `ps.vinculo_do_cadastro`, como o duplicar; bloco com dados ou `nova_empresa` → 403, e a tela recebe 422 se mandar só `{tipo, id}`. No `PUT`, `destinatario` → 403 e proposta faturada → 409; `alterado_por` leva `via <bot>`. Nada agenda o Tiny a partir do agente. Pelo agente, `sem_nota_fiscal = true` é 403 mesmo para Administrador, e `registrar_log` acrescenta `via <bot>` (lido de `usuario.via_agente`, atributo transitório que o caminho de login normal zera). Rota nova só chega ao Guardi entrando **nos dois** catálogos (aqui e no HS.OS). **`GET /agente/capacidades`** (13/11/2026, só token de agente — login normal 404) devolve `{papel, rotas}` com os pares do allowlist que o login do dono usa, para a tela "Capacidade" do HS.OS. As funções de cada escrita estão declaradas em `FUNCOES_DAS_ESCRITAS` (de onde sai `ESCRITAS_AGENTE`); `/caixas/{id}/avancar` é `POR_FASE` (entra se a função responde por alguma fase com saída). ⚠️ Mudou um `require_funcao` dessas rotas? Atualize a tabela — `test_agente_capacidades.py` percorre o allowlist função a função contra a rota de verdade e cai se divergir. `get_current_cliente` recusa o token de agente. A varredura em `test_funcao_consulta.py` cobre os dois. As leituras de certificado (da OS e do aparelho) e de proposta trazem `link_pdf` — o mesmo link público dos cards do TaskHS, para todo usuário — e, só para o agente, `GET /ordens/{id}/certificados` sai **sem o `html`** (`eh_agente(request)`).
 
-No frontend, o espelho dessas regras está em [frontend/src/auth/roles.ts](frontend/src/auth/roles.ts) (`podeAbrirOS`, `podeAtenderSolicitacao`, etc.) — ao adicionar uma regra de função, atualize **os dois lados**.
+No frontend, o espelho dessas regras está em [frontend/src/auth/roles.ts](frontend/src/auth/roles.ts) (`podeAbrirOS`, etc.) — ao adicionar uma regra de função, atualize **os dois lados**.
 
 ### Certificados (área mais ativa do código)
 A geração de certificado é o subsistema mais elaborado:
@@ -276,6 +276,15 @@ Toda criação, alteração e exclusão de `Cliente`/`Empresa` vira uma linha em
 - **Liberar** um savepoint também dispara `before_commit`; o gancho sai sem gravar quando `session.in_nested_transaction()` e só o commit de fora grava. Efeito colateral do item acima: um Cliente **criado** dentro de savepoint depois desfeito ainda gera `criado` (hoje não há `begin_nested` no código, então não acontece).
 - `origem` e `usuario_nome` são `String(255)` e o gancho trunca em 255 (`LIMITE_TEXTO`): a origem do `unificado` leva o nome do absorvido e estourava no Postgres.
 
+### Consulta pública de certificados
+Página `/consulta`, `/consulta/cnpj/:cnpj` e `/consulta/serie/:serie` ([src/consulta/](frontend/src/consulta/)), sem login, sobre `GET /publico/consulta/cnpj/{cnpj:path}`, `/serie/{serie:path}` e `/gerais` ([consulta_publica.py](backend/app/api/consulta_publica.py); regra pura em [core/consulta_publica.py](backend/app/core/consulta_publica.py)). A tela do cliente tem o botão "Link da consulta", que copia o link. Datas saem em `America/Sao_Paulo`. Sem migração: as tabelas `usuarios_cliente` e `solicitacoes` (e os models) ficaram, sem uso.
+
+- ⚠️ **Só aparece certificado de OS nas fases {6, 10, 7, 8}** — allowlist explícita, nega por padrão (`None`, 4, 5 e 9 ficam de fora). Nunca escreva como `fase >= x`: o ID 10 quebra a comparação.
+- **Fontes:** `os_certificados` (C/M); o PDF enviado (`ordens.pdf_certificado`) e o HTML legado (`ordens.certificado`) **só quando a OS não tem `os_certificados` tipo C**; e `certificados_venda`. Links assinados novos: `cv:{id}`, `certpdf:{ordem_id}`, `certleg:{ordem_id}` (rotas `/publico/certificado-venda`, `/certificado-pdf`, `/certificado-legado`).
+- ⚠️ **Dono com CPF e sem CNPJ: lista os certificados sem `url`** (sem download). A busca por série não devolve nome, documento nem patrimônio do dono.
+- ⚠️ **Limite por IP** ([core/limite_ip.py](backend/app/core/limite_ip.py)): 30 buscas por 10 min (`CONSULTA_LIMITE`/`CONSULTA_JANELA_MIN`), em memória e por processo; `/gerais` não conta. O `X-Forwarded-For` só vale quando o par direto é privado/loopback (o Traefik na rede do Docker) e, nesse caso, usa-se a **última** entrada — a primeira é forjável. IPv6 agrupa por /64; LRU de 10 mil IPs.
+- ⚠️ **O HTML legado apontava a assinatura para o site antigo (404).** [certificado_legado.py](backend/app/core/certificado_legado.py) troca a URL por `ASSINATURA_LEGADO_DATA_URI` ou remove o `<img>` se vazia. **Pendente:** o arquivo original da assinatura vir do Erick/Qualidade.
+
 ### Cliente de API do frontend
 [frontend/src/lib/api.ts](frontend/src/lib/api.ts) centraliza todo o acesso HTTP:
 - **Refresh single-flight**: renova o token automaticamente no 401, com uma única promise compartilhada (`refreshOnce`) para evitar múltiplos refreshes concorrentes.
@@ -283,7 +292,7 @@ Toda criação, alteração e exclusão de `Cliente`/`Empresa` vira uma linha em
 
 ### Convenções de estrutura
 - **Backend**: um arquivo por modelo em `models/`, schemas Pydantic em `schemas/`, routers em `api/` (registrados manualmente em [main.py](backend/app/main.py) — ao criar um router novo, adicione o `include_router`). Lógica de negócio pura vai em `core/` (sem I/O, testável isolada).
-- **Frontend**: módulos por domínio em `src/app/<modulo>/` (acesso, cadastros, clientes, frota, ordens, alertas, solicitacoes, dashboard, certificados, caixas); portal separado em `src/portal/`; design system em `src/components/ui/`. Rotas em [src/app/routes.tsx](frontend/src/app/routes.tsx) e [src/App.tsx](frontend/src/App.tsx) (árvores `/app` e `/portal` lazy-loaded).
+- **Frontend**: módulos por domínio em `src/app/<modulo>/` (acesso, cadastros, clientes, frota, ordens, alertas, dashboard, certificados, caixas); página pública separada em `src/consulta/`; design system em `src/components/ui/`. Rotas em [src/app/routes.tsx](frontend/src/app/routes.tsx) e [src/App.tsx](frontend/src/App.tsx) (árvores `/app` e `/consulta` lazy-loaded).
 - **Testes**: backend usa SQLite in-memory (`conftest.py`), espelhando o nome do alvo (`test_<modulo>.py`). Frontend usa Vitest + Testing Library, com `*.test.ts(x)` ao lado do arquivo.
 
 ### Changelog visível ao usuário
