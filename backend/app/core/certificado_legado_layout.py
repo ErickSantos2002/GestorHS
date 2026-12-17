@@ -14,7 +14,7 @@ import base64
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from html import escape
+from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Optional, Union, cast
@@ -188,9 +188,15 @@ def extrair(html: str) -> Optional[DadosLegado]:
 
 
 # --------------------------------------------------------------------------- montagem
+# Mesmo visual do certificado atual (modelos EPS-LAB do CKEditor: cabecalho em tabela, titulo
+# azul, secoes "N - TITULO" com regua, duas paginas), mas SO com o que o antigo dizia: o texto
+# fixo do modelo atual (tecnico, metodo, padrao, "APROVADO", garantia, selos ISO, revisao) NAO
+# entra, porque afirmaria algo que o certificado antigo nao afirmou. Campo sem dado fica vazio.
 
 _LOGO = Path(__file__).resolve().parent.parent / "assets" / "hs_logo_recortado.png"
 _logo_cache: Optional[str] = None
+_QUEBRA = '<div style="page-break-after: always;"></div>'
+_S14 = '<span style="font-size:14px">'
 
 
 def _logo_src() -> str:
@@ -203,96 +209,105 @@ def _logo_src() -> str:
     return _logo_cache
 
 
-_CSS = """
-@page { size: A4; }
-* { box-sizing: border-box; }
-body { margin: 0; color: #1d2939; font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-       font-size: 11.5px; line-height: 1.5; }
-.hd { display: grid; grid-template-columns: 150px 1fr 150px; border: 1px solid #cfd6df; border-radius: 6px; }
-.hd > div { padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.hd .meio { border-left: 1px solid #cfd6df; border-right: 1px solid #cfd6df; }
-.hd img { max-height: 46px; max-width: 128px; }
-.tt { font-size: 17px; font-weight: 700; color: #1565a8; letter-spacing: .03em; }
-.sub { color: #667085; font-size: 10.5px; }
-.sec { margin-top: 16px; break-inside: avoid; }
-.sec h2 { margin: 0 0 7px; font-size: 12px; color: #1565a8; text-transform: uppercase; letter-spacing: .05em;
-          border-bottom: 2px solid #2089cb; padding-bottom: 3px; }
-.sec p { margin: 0 0 6px; }
-.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 20px; }
-.k { color: #667085; }
-table { width: 100%; border-collapse: collapse; margin: 2px 0 6px; }
-th { background: #eef5fb; font-weight: 600; text-align: center; padding: 6px; border: 1px solid #cfd6df; }
-td { text-align: center; padding: 6px; border: 1px solid #cfd6df; }
-.aprovado { display: inline-block; background: #e3f4ea; color: #067647; font-weight: 700; padding: 2px 12px; border-radius: 999px; }
-.rodape { margin-top: 22px; display: flex; justify-content: space-between; align-items: flex-end;
-          border-top: 1px solid #e4e9f0; padding-top: 10px; color: #667085; font-size: 10.5px; break-inside: avoid; }
-.ass { text-align: center; color: #1d2939; min-width: 220px; }
-.ass img { max-height: 70px; display: block; margin: 0 auto -6px; }
-.ass .linha { border-top: 1px solid #98a2b3; margin: 28px auto 3px; }
-.ass img + .linha { margin-top: 0; }
-"""
+def cabecalho_do_modelo(texto: Optional[str]) -> tuple[str, str]:
+    """(codigo EPS-LAB, titulo) do modelo atual do aparelho; ("", "") se nao houver."""
+    if not texto:
+        return "", ""
+    plano = _limpa(unescape(re.sub(r"<[^>]+>", " ", texto)))
+    codigo = re.search(r"EPS-LAB-\d+", plano)
+    titulo = re.search(r"T[ií]tulo\s*:\s*(.+?)\s*(?:P[áa]gina\s*:|$)", plano)
+    return (codigo.group(0) if codigo else ""), (titulo.group(1) if titulo else "")
 
 
-def _txt(v: str) -> str:
-    return escape(v) if v else "—"
+def _v(valor: str) -> str:
+    return escape(valor) if valor else ""
+
+
+def _cabecalho(codigo: str, titulo: str, pagina: int) -> str:
+    logo = _logo_src()
+    img = f'<img alt="Health &amp; Safety" height="54" src="{logo}" />' if logo else ""
+    return (
+        '<table border="1" cellpadding="0" cellspacing="0" style="width:100%"><tbody>'
+        f'<tr><td rowspan="2" style="width:25%; text-align:center">{img}</td>'
+        f'<td style="text-align:center"><strong>{_v(codigo)}</strong></td>'
+        '<td style="text-align:center; width:25%"><strong>&nbsp;</strong></td></tr>'
+        f'<tr><td style="text-align:center"><strong>Título : {_v(titulo)}</strong></td>'
+        f'<td style="text-align:center; width:25%"><strong>Página : {pagina} de 2</strong></td></tr>'
+        "</tbody></table>&nbsp;"
+    )
+
+
+def _secao(n: int, titulo: str, corpo: str) -> str:
+    return f'<br /><span style="font-size:18px"><strong>{n} - {titulo}</strong></span><hr />{corpo}'
 
 
 def _bloco_html(bloco: Bloco) -> str:
     tipo, conteudo = bloco
     if tipo == "p":
-        return "<p>" + "<br>".join(escape(x) for x in conteudo) + "</p>"  # type: ignore[union-attr]
+        return _S14 + "<br />".join(escape(x) for x in conteudo) + "</span><br />"  # type: ignore[union-attr]
     linhas: list[list[str]] = conteudo  # type: ignore[assignment]
     cab, *corpo = linhas
-
-    def celula(v: str, tag: str) -> str:
-        if tag == "td" and v.strip().lower() == "aprovado":
-            return f'<td><span class="aprovado">{escape(v)}</span></td>'
-        return f"<{tag}>{_txt(v)}</{tag}>"
-
-    html = "<table><tr>" + "".join(celula(c, "th") for c in cab) + "</tr>"
+    td = '<td style="text-align:center">'
+    html = ('<table align="center" border="1" cellpadding="1" cellspacing="0" style="width:90%"><tbody><tr>'
+            + "".join(f"{td}<strong>{_v(c)}</strong></td>" for c in cab) + "</tr>")
     for r in corpo:
         r = r + [""] * (len(cab) - len(r))
-        html += "<tr>" + "".join(celula(c, "td") for c in r) + "</tr>"
-    return html + "</table>"
+        html += "<tr>" + "".join(f"{td}{_v(c)}</td>" for c in r) + "</tr>"
+    return html + "</tbody></table><br />"
 
 
-def montar(d: DadosLegado, assinatura_src: str = "") -> str:
-    logo = _logo_src()
-    emitido = f'<div class="sub">Emitido em {escape(d.data_emissao)}</div>' if d.data_emissao else ""
-    secoes = [
-        ("Dados do solicitante",
-         f'<div class="grade"><div><span class="k">Cliente:</span> {_txt(d.cliente)}</div>'
-         + (f'<div><span class="k">CPF:</span> {escape(d.cpf)}</div>' if d.cpf and not d.cnpj
-            else f'<div><span class="k">CNPJ:</span> {_txt(d.cnpj)}</div>')
-         + '</div>'),
-        ("Instrumento calibrado",
-         '<div class="grade">'
-         f'<div><span class="k">Equipamento:</span> {_txt(d.equipamento)}</div>'
-         f'<div><span class="k">Nº de série:</span> {_txt(d.serie)}</div>'
-         f'<div><span class="k">Modelo:</span> {_txt(d.modelo)}</div>'
-         f'<div><span class="k">Marca:</span> {_txt(d.marca)}</div>'
-         f'<div><span class="k">Data da verificação:</span> {_txt(d.data_verificacao)}</div>'
-         f'<div><span class="k">Data da venda:</span> {_txt(d.data_venda)}</div></div>'),
-    ] + [(s.titulo, "".join(_bloco_html(b) for b in s.blocos) or "<p>—</p>") for s in d.secoes]
+def _conteudo(d: DadosLegado, titulo: str) -> str:
+    for s in d.secoes:
+        if s.titulo == titulo:
+            return "".join(_bloco_html(b) for b in s.blocos)
+    return ""
 
-    corpo = "".join(
-        f'<section class="sec"><h2>{i} · {escape(t)}</h2>{c}</section>'
-        for i, (t, c) in enumerate(secoes, start=1)
+
+def montar(d: DadosLegado, assinatura_src: str = "", *, codigo: str = "", titulo: str = "",
+           ordem: Optional[int] = None) -> str:
+    titulo = titulo or ("Certificado de Calibração " + d.modelo).strip()
+    doc_dono = (f"CPF: {_v(d.cpf)}" if d.cpf and not d.cnpj else f"CNPJ: {_v(d.cnpj)}")
+    td = "<td>"
+    instrumento = (
+        '<table style="border-collapse:collapse; width:100%"><tbody>'
+        f"<tr>{td}Equipamento: {_v(d.equipamento)}</td>{td}Marca: {_v(d.marca)}</td>{td}Situação: </td></tr>"
+        f"<tr>{td}N° Série: {_v(d.serie)}</td>{td}Modelo: {_v(d.modelo)}</td>{td}&nbsp;</td></tr>"
+        f"<tr>{td}Data de calibração: {_v(d.data_verificacao)}</td>{td}Data de venda: {_v(d.data_venda)}</td></tr>"
+        f'<tr><td colspan="2">Ordem Serviço: {ordem if ordem else ""}</td></tr>'
+        "</tbody></table>"
     )
-    assinatura = f'<img src="{escape(assinatura_src)}" alt="Assinatura">' if assinatura_src else ""
-    nomes = "<br>".join(escape(x) for x in d.signatario) or "Responsável técnico"
-    emissao = f"Data da emissão do certificado: {escape(d.data_emissao)}<br>" if d.data_emissao else ""
-
-    return (
-        '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">'
-        f"<title>Certificado de Calibração — {escape(d.serie)}</title><style>{_CSS}</style></head><body>"
-        '<header class="hd">'
-        f'<div>{f"<img src={chr(34)}{logo}{chr(34)} alt={chr(34)}Health &amp; Safety{chr(34)}>" if logo else "<b>Health &amp; Safety</b>"}</div>'
-        f'<div class="meio"><div class="tt">CERTIFICADO DE CALIBRAÇÃO</div>{emitido}</div>'
-        f'<div><div class="sub">Nº de série</div><b>{escape(d.serie)}</b></div>'
-        "</header>"
-        f"{corpo}"
-        f'<footer class="rodape"><div>{emissao}Health &amp; Safety</div>'
-        f'<div class="ass">{assinatura}<div class="linha"></div>{nomes}</div></footer>'
-        "</body></html>"
+    ambientais = _conteudo(d, "Condições ambientais") or (
+        '<table align="center" border="1" cellpadding="1" cellspacing="0" style="width:90%"><tbody><tr>'
+        '<td style="text-align:center"><strong>Temperatura ºC</strong></td>'
+        '<td style="text-align:center"><strong>Pressão Barométrica hPa</strong></td>'
+        '<td style="text-align:center"><strong>Margem de temperatura padrão ºC</strong></td></tr>'
+        '<tr><td style="text-align:center">&nbsp;</td><td style="text-align:center">&nbsp;</td>'
+        '<td style="text-align:center">&nbsp;</td></tr></tbody></table>'
     )
+    assinatura = f'<img alt="Assinatura" height="70" src="{escape(assinatura_src)}" /><br />' if assinatura_src else ""
+    signatario = "<br />".join(escape(x) for x in d.signatario) or "Responsável Técnico"
+    emissao = f"Data da emissão do certificado: {_v(d.data_emissao)}"
+
+    pagina1 = (
+        _cabecalho(codigo, titulo, 1)
+        + '<div style="text-align: center;"><span style="color:#00b0f0"><span style="font-size:18px">'
+          "<strong>CERTIFICAÇÃO DE CALIBRAÇÃO</strong></span><br /><span style=\"font-size:18px\">"
+          "<strong>Certificado de Autorização de Oficina Nº </strong></span></span></div>"
+        + _secao(1, "DADOS DO SOLICITANTE",
+                 f"{_S14}Cliente: {_v(d.cliente)}</span><br />{_S14}{doc_dono}<br />Endereço: </span><br />")
+        + _secao(2, "INSTRUMENTO CALIBRADO", instrumento)
+        + _secao(3, "IDENTIFICAÇÃO DA CALIBRAÇÃO",
+                 f"{_S14}Data de recebimento: <br />Local de calibração: <br />Endereço: </span><br />")
+        + _secao(4, "CONDIÇÕES AMBIENTAIS", ambientais)
+        + _secao(5, "RESUMO DO MÉTODO DE CALIBRAÇÃO", _conteudo(d, "Procedimento de calibração"))
+        + _secao(6, "COMENTÁRIOS", _conteudo(d, "Notas"))
+    )
+    pagina2 = (
+        _cabecalho(codigo, titulo, 2)
+        + _secao(7, "EQUIPAMENTOS AUXILIARES", "")
+        + _secao(8, "PADRÕES UTILIZADOS NA CALIBRAÇÃO", _conteudo(d, "Padrão utilizado"))
+        + _secao(9, "RESULTADOS OBTIDOS", _conteudo(d, "Resultados obtidos"))
+        + f'<br /><div style="text-align:center">{_S14}{emissao}</span><br /><br />'
+          f'{assinatura}<span style="font-size:12px">{signatario}</span></div>'
+    )
+    return pagina1 + _QUEBRA + pagina2

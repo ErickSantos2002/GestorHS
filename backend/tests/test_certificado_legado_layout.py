@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from app.core import certificado_legado as cl
-from app.core.certificado_legado_layout import extrair, montar
+from app.core.certificado_legado_layout import cabecalho_do_modelo, extrair, montar
 
 FIX = Path(__file__).parent / "fixtures" / "legado"
 STATUS = (FIX / "status.html").read_text()
@@ -57,17 +57,18 @@ def test_montar_preserva_o_texto_e_escapa():
     html = montar(d)
     assert "A &amp; B &lt;script&gt;" in html
     assert "<script>" not in html
-    assert "CERTIFICADO DE CALIBRAÇÃO" in html
+    assert "CERTIFICAÇÃO DE CALIBRAÇÃO" in html
     assert "AIR LIQUIDE - ALPHAGAZ CERTIFICADO 31.881" in html
     assert "Este certificado tem validade de 01 (um) ano." in html
     assert "Aprovado" in html
-    assert "EPS-LAB" not in html
+    assert "EPS-LAB" not in html          # sem modelo do aparelho, o codigo fica vazio
+    assert "Revisão" not in html          # revisao e selos ISO sao do documento atual, nao do antigo
     assert "healthsafety.com.br/sistema/images" not in html
 
 
 def test_celula_vazia_vira_travessao():
     html = montar(extrair(TABELA))
-    assert "<td>—</td>" in html
+    assert "<td style=\"text-align:center\"></td>" in html
     assert "Fulano de Tal" in html
 
 
@@ -77,7 +78,7 @@ def test_assinatura_entra_quando_configurada(monkeypatch):
     monkeypatch.setattr(cl.settings, "ASSINATURA_LEGADO_DATA_URI", "")
     sem = cl.renderizar(STATUS)
     assert "base64,AAA" not in sem
-    assert "Responsável técnico" in sem
+    assert "Responsável Técnico" in sem
 
 
 def test_renderizar_cai_no_formato_antigo_quando_nao_le():
@@ -94,5 +95,36 @@ def test_dono_com_cpf_e_data_torta_sao_preservados():
     assert (d.cnpj, d.cpf) == ("", "123.456.789-09")
     assert d.data_verificacao == "01/01/1"
     saida = montar(d)
-    assert "CPF:</span> 123.456.789-09" in saida
+    assert "CPF: 123.456.789-09" in saida and "CNPJ:" not in saida
     assert "01/01/1" in saida
+
+
+def test_segue_as_secoes_do_certificado_atual_com_o_texto_antigo():
+    html = montar(extrair(STATUS), codigo="EPS-LAB-002", titulo="Certificado de Calibração Iblow 10", ordem=9438)
+    assert "<strong>EPS-LAB-002</strong>" in html
+    assert "Título : Certificado de Calibração Iblow 10" in html
+    titulos = ["1 - DADOS DO SOLICITANTE", "2 - INSTRUMENTO CALIBRADO", "3 - IDENTIFICAÇÃO DA CALIBRAÇÃO",
+               "4 - CONDIÇÕES AMBIENTAIS", "5 - RESUMO DO MÉTODO DE CALIBRAÇÃO", "6 - COMENTÁRIOS",
+               "7 - EQUIPAMENTOS AUXILIARES", "8 - PADRÕES UTILIZADOS NA CALIBRAÇÃO", "9 - RESULTADOS OBTIDOS"]
+    pos = [html.index(t) for t in titulos]
+    assert pos == sorted(pos)
+    # o texto antigo vai para a secao equivalente
+    assert html.index("A calibração foi realizada") > html.index("5 - RESUMO")
+    assert html.index("O certificado de calibração corresponde") > html.index("6 - COMENTÁRIOS")
+    assert html.index("AIR LIQUIDE") > html.index("8 - PADRÕES")
+    assert "Ordem Serviço: 9438" in html
+    assert "Data de calibração: 28/05/2026" in html
+    # nada do texto fixo do modelo atual que o antigo nao dizia
+    for fixo in ("Walbert", "FLX-ASS-001", "APROVADO", "Etanol em Nitrogênio", "Termos de Garantia"):
+        assert fixo not in html
+    # duas paginas, como o modelo atual
+    assert html.count('page-break-after: always') == 1
+    assert "Página : 1 de 2" in html and "Página : 2 de 2" in html
+
+
+def test_cabecalho_do_modelo():
+    texto = ('<td><strong>EPS-LAB-001</strong></td><td><strong>T&iacute;tulo : Certificado de '
+             'Calibra&ccedil;&atilde;o Phoebus</strong></td>')
+    assert cabecalho_do_modelo(texto) == ("EPS-LAB-001", "Certificado de Calibração Phoebus")
+    assert cabecalho_do_modelo(None) == ("", "")
+    assert cabecalho_do_modelo("<p>sem nada</p>") == ("", "")

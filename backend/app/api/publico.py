@@ -20,9 +20,11 @@ from app.core import (
     proposta_pdf,
     storage,
 )
-from app.core.certificado_pdf import html_para_pdf, renderizar_pdf
+from app.core.certificado_pdf import html_para_pdf
+from app.core.certificado_legado_layout import cabecalho_do_modelo
 from app.core.limite_ip import exigir_limite_download
-from app.models import CertificadoGeral, CertificadoVenda, NotaFiscal, OSCertificado, Ordem, Proposta
+from app.models import (CertificadoGeral, CertificadoModelo, CertificadoVenda, EquipamentoCliente, NotaFiscal,
+                        OSCertificado, Ordem, Proposta)
 from app.models.database import get_db
 
 router = APIRouter(prefix="/publico", tags=["publico"])
@@ -47,12 +49,10 @@ def _vaga_de_render():
         _RENDERS.release()
 
 
-def _renderizar(html: str, documento: bool = False) -> bytes:
-    """`documento=True`: HTML completo com layout proprio (o legado remontado), sem o
-    embrulho/escala do certificado do editor."""
+def _renderizar(html: str) -> bytes:
     with _vaga_de_render():
         try:
-            return renderizar_pdf(html, margin_mm=12) if documento else html_para_pdf(html)
+            return html_para_pdf(html)
         except Exception:
             raise HTTPException(status_code=500, detail="falha ao gerar PDF")
 
@@ -214,8 +214,8 @@ def baixar_certificado_geral_publico(cert_id: int, t: str = "", baixar: bool = F
     )
 
 
-def _pdf_inline(html: str, nome: str, documento: bool = False, baixar: bool = False) -> Response:
-    pdf = _renderizar(html, documento)
+def _pdf_inline(html: str, nome: str, baixar: bool = False) -> Response:
+    pdf = _renderizar(html)
     return Response(
         content=pdf,
         media_type="application/pdf",
@@ -258,6 +258,19 @@ def baixar_certificado_legado_publico(ordem_id: int, t: str = "", baixar: bool =
     o = db.query(Ordem).filter(Ordem.id == ordem_id).first()
     if o is None or not o.certificado:
         raise HTTPException(status_code=404, detail="certificado não encontrado")
-    html = certificado_legado.renderizar(o.certificado)
-    return _pdf_inline(html, f"certificado-legado-{ordem_id}.pdf",
-                       documento=html.startswith("<!DOCTYPE"), baixar=baixar)
+    codigo, titulo = cabecalho_do_modelo(_texto_do_modelo(db, o))
+    html = certificado_legado.renderizar(o.certificado, codigo=codigo, titulo=titulo, ordem=o.id)
+    return _pdf_inline(html, f"certificado-legado-{ordem_id}.pdf", baixar=baixar)
+
+
+def _texto_do_modelo(db: Session, o: Ordem) -> str | None:
+    """Texto do modelo de certificado de calibracao atual do aparelho da OS (para o
+    cabecalho EPS-LAB do legado). Sem aparelho ou sem modelo: None."""
+    if not o.equipamento_cliente:
+        return None
+    ec = db.get(EquipamentoCliente, o.equipamento_cliente)
+    if ec is None or not ec.equipamento:
+        return None
+    m = (db.query(CertificadoModelo)
+         .filter(CertificadoModelo.equipamento == ec.equipamento, CertificadoModelo.tipo == "C").first())
+    return m.texto if m else None

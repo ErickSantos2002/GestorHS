@@ -24,11 +24,12 @@ def preparar_html(html: str) -> str:
     return _IMG.sub(_troca, html)
 
 
-def renderizar(html: str) -> str:
-    """O certificado legado no visual novo; se nao der para ler, o formato antigo."""
+def renderizar(html: str, *, codigo: str = "", titulo: str = "", ordem: int | None = None) -> str:
+    """O certificado legado no visual do atual; se nao der para ler, o formato antigo.
+    `codigo`/`titulo` vem do modelo atual do aparelho (`cabecalho_do_modelo`)."""
     from app.core.certificado_legado_layout import extrair, montar
 
     dados = extrair(html)
     if dados is None:
         return preparar_html(html)
-    return montar(dados, settings.ASSINATURA_LEGADO_DATA_URI or "")
+    return montar(dados, settings.ASSINATURA_LEGADO_DATA_URI or "", codigo=codigo, titulo=titulo, ordem=ordem)
