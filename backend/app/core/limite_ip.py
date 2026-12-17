@@ -117,3 +117,11 @@ limite_consulta = LimiteIP(settings.CONSULTA_LIMITE, settings.CONSULTA_JANELA_MI
 def exigir_limite(request: Request) -> None:
     if not limite_consulta.permitir(chave_do_ip(ip_do_request(request))):
         raise HTTPException(status_code=429, detail="muitas consultas, tente em alguns minutos")
+
+
+limite_download = LimiteIP(settings.DOWNLOAD_LIMITE, settings.DOWNLOAD_JANELA_MIN * 60)
+
+
+def exigir_limite_download(request: Request) -> None:
+    if not limite_download.permitir(chave_do_ip(ip_do_request(request))):
+        raise HTTPException(status_code=429, detail="muitos downloads, tente em alguns minutos")

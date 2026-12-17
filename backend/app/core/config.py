@@ -80,6 +80,9 @@ class Settings(BaseSettings):
     # Consulta publica de certificados: consultas por IP numa janela (minutos).
     CONSULTA_LIMITE: int = 30
     CONSULTA_JANELA_MIN: int = 10
+    # Downloads publicos de certificado: por IP numa janela (minutos).
+    DOWNLOAD_LIMITE: int = 60
+    DOWNLOAD_JANELA_MIN: int = 10
 
     @field_validator("FRONTEND_URL")
     @classmethod
