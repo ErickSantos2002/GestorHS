@@ -23,6 +23,14 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.79.0',
+    data: '17/12/2026',
+    itens: [
+      { tipo: 'melhoria', texto: 'Certificados do sistema antigo na consulta pública saem no mesmo visual do certificado atual (cabeçalho EPS-LAB e seções numeradas), só com os dados que o certificado antigo tinha.' },
+      { tipo: 'melhoria', texto: 'Consulta pública: módulo do Phoebus com nome curto e selo de status sem quebrar linha.' },
+    ],
+  },
+  {
     versao: '1.78.0',
     data: '17/12/2026',
     itens: [
