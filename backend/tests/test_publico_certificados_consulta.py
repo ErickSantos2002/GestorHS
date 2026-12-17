@@ -139,3 +139,41 @@ def test_preparar_preserva_outras_imagens(monkeypatch):
 def test_preparar_sem_a_url_volta_identico(monkeypatch):
     monkeypatch.setattr(settings, "ASSINATURA_LEGADO_DATA_URI", "data:x")
     assert certificado_legado.preparar_html("<p>nada</p>") == "<p>nada</p>"
+
+
+# --- ?baixar=1: download em vez de abrir no navegador ---
+def test_venda_baixar_vira_attachment(client, db_session, os_base):
+    i = _venda(db_session, os_base)
+    r = client.get(f"/publico/certificado-venda/{i}?t={certificado_venda_link.assinar(i)}&baixar=1")
+    assert r.headers["content-disposition"].startswith("attachment;")
+    assert 'filename="certificado-venda-' in r.headers["content-disposition"]
+
+
+def test_legado_baixar_vira_attachment(client, db_session, fases_seed, os_no_lab):
+    i = _ordem(db_session, fases_seed, os_no_lab, certificado="<p>leg</p>")
+    r = client.get(f"/publico/certificado-legado/{i}?t={certificado_legado_link.assinar(i)}&baixar=1")
+    assert r.headers["content-disposition"].startswith("attachment;")
+
+
+def test_pdf_enviado_baixar_vira_attachment(client, db_session, fases_seed, os_no_lab, monkeypatch):
+    from fastapi.responses import Response
+    monkeypatch.setattr("app.api.publico.servir_certificado",
+                        lambda o: Response(b"%PDF-y", media_type="application/pdf"))
+    i = _ordem(db_session, fases_seed, os_no_lab, pdf_certificado="x.pdf")
+    r = client.get(f"/publico/certificado-pdf/{i}?t={certificado_pdf_link.assinar(i)}&baixar=1")
+    assert r.headers["content-disposition"] == f'attachment; filename="certificado-{i}.pdf"'
+
+
+def test_pdf_enviado_redirect_nao_ganha_attachment(client, db_session, fases_seed, os_no_lab, monkeypatch):
+    from fastapi.responses import RedirectResponse
+    monkeypatch.setattr("app.api.publico.servir_certificado", lambda o: RedirectResponse("http://x/a.pdf"))
+    i = _ordem(db_session, fases_seed, os_no_lab, pdf_certificado="http://x/a.pdf")
+    r = client.get(f"/publico/certificado-pdf/{i}?t={certificado_pdf_link.assinar(i)}&baixar=1",
+                   follow_redirects=False)
+    assert r.status_code in (302, 307) and "content-disposition" not in r.headers
+
+
+def test_sem_baixar_continua_inline(client, db_session, os_base):
+    i = _venda(db_session, os_base)
+    r = client.get(f"/publico/certificado-venda/{i}?t={certificado_venda_link.assinar(i)}")
+    assert r.headers["content-disposition"].startswith("inline;")

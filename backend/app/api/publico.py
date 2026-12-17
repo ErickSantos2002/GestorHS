@@ -58,12 +58,19 @@ def _renderizar(html: str, documento: bool = False) -> bytes:
 
 SUBDIR_CERT_GERAL = "certificados-gerais"
 
+def _disposicao(nome: str, baixar: bool) -> str:
+    """`?baixar=1` manda o PDF como download (o site da consulta e' outro dominio, entao
+    o atributo `download` do link seria ignorado pelo navegador); sem ele, abre na tela."""
+    return f'{"attachment" if baixar else "inline"}; filename="{nome}"'
+
+
 # nome público -> código do tipo no OSCertificado
 _TIPO_POR_NOME = {v: k for k, v in certificado_link.NOME_PUBLICO.items()}  # calibracao->C, manutencao->M
 
 
 @router.get("/certificado/{ordem_id}/{tipo}", dependencies=[Depends(exigir_limite_download)])
-def baixar_certificado_publico(ordem_id: int, tipo: str, t: str = "", db: Session = Depends(get_db)):
+def baixar_certificado_publico(ordem_id: int, tipo: str, t: str = "", baixar: bool = False,
+                               db: Session = Depends(get_db)):
     tipo_codigo = _TIPO_POR_NOME.get(tipo)
     if tipo_codigo is None:
         raise HTTPException(status_code=404, detail="tipo inválido")
@@ -78,7 +85,7 @@ def baixar_certificado_publico(ordem_id: int, tipo: str, t: str = "", db: Sessio
     return Response(
         content=pdf,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'inline; filename="certificado-{ordem_id}-{tipo}.pdf"', **_CACHE_PDF},
+        headers={"Content-Disposition": _disposicao(f"certificado-{ordem_id}-{tipo}.pdf", baixar), **_CACHE_PDF},
     )
 
 
@@ -183,7 +190,8 @@ def baixar_proposta_publica(proposta_id: int, t: str = "", db: Session = Depends
 
 
 @router.get("/certificado-geral/{cert_id}", dependencies=[Depends(exigir_limite_download)])
-def baixar_certificado_geral_publico(cert_id: int, t: str = "", db: Session = Depends(get_db)):
+def baixar_certificado_geral_publico(cert_id: int, t: str = "", baixar: bool = False,
+                                     db: Session = Depends(get_db)):
     if not certificado_geral_link.verificar(cert_id, t):
         raise HTTPException(status_code=403, detail="link inválido")
     c = db.query(CertificadoGeral).filter(CertificadoGeral.id == cert_id).first()
@@ -199,34 +207,36 @@ def baixar_certificado_geral_publico(cert_id: int, t: str = "", db: Session = De
         caminho,
         media_type="application/pdf",
         headers={
-            "Content-Disposition": f'inline; filename="certificado-geral-{cert_id}.pdf"',
+            "Content-Disposition": _disposicao(f"certificado-geral-{cert_id}.pdf", baixar),
             **_CACHE_PDF,
             "X-Content-Type-Options": "nosniff",
         },
     )
 
 
-def _pdf_inline(html: str, nome: str, documento: bool = False) -> Response:
+def _pdf_inline(html: str, nome: str, documento: bool = False, baixar: bool = False) -> Response:
     pdf = _renderizar(html, documento)
     return Response(
         content=pdf,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'inline; filename="{nome}"', **_CACHE_PDF},
+        headers={"Content-Disposition": _disposicao(nome, baixar), **_CACHE_PDF},
     )
 
 
 @router.get("/certificado-venda/{cv_id}", dependencies=[Depends(exigir_limite_download)])
-def baixar_certificado_venda_publico(cv_id: int, t: str = "", db: Session = Depends(get_db)):
+def baixar_certificado_venda_publico(cv_id: int, t: str = "", baixar: bool = False,
+                                     db: Session = Depends(get_db)):
     if not certificado_venda_link.verificar(cv_id, t):
         raise HTTPException(status_code=403, detail="link inválido")
     cv = db.query(CertificadoVenda).filter(CertificadoVenda.id == cv_id).first()
     if cv is None or not cv.html:
         raise HTTPException(status_code=404, detail="certificado não encontrado")
-    return _pdf_inline(cv.html, f"certificado-venda-{cv_id}.pdf")
+    return _pdf_inline(cv.html, f"certificado-venda-{cv_id}.pdf", baixar=baixar)
 
 
 @router.get("/certificado-pdf/{ordem_id}", dependencies=[Depends(exigir_limite_download)])
-def baixar_certificado_pdf_publico(ordem_id: int, t: str = "", db: Session = Depends(get_db)):
+def baixar_certificado_pdf_publico(ordem_id: int, t: str = "", baixar: bool = False,
+                                   db: Session = Depends(get_db)):
     if not certificado_pdf_link.verificar(ordem_id, t):
         raise HTTPException(status_code=403, detail="link inválido")
     o = db.query(Ordem).filter(Ordem.id == ordem_id).first()
@@ -235,15 +245,19 @@ def baixar_certificado_pdf_publico(ordem_id: int, t: str = "", db: Session = Dep
     resp = servir_certificado(o)
     if not isinstance(resp, RedirectResponse):  # so corpo de PDF leva cache
         resp.headers.update(_CACHE_PDF)
+        if baixar:
+            resp.headers["Content-Disposition"] = _disposicao(f"certificado-{ordem_id}.pdf", True)
     return resp
 
 
 @router.get("/certificado-legado/{ordem_id}", dependencies=[Depends(exigir_limite_download)])
-def baixar_certificado_legado_publico(ordem_id: int, t: str = "", db: Session = Depends(get_db)):
+def baixar_certificado_legado_publico(ordem_id: int, t: str = "", baixar: bool = False,
+                                      db: Session = Depends(get_db)):
     if not certificado_legado_link.verificar(ordem_id, t):
         raise HTTPException(status_code=403, detail="link inválido")
     o = db.query(Ordem).filter(Ordem.id == ordem_id).first()
     if o is None or not o.certificado:
         raise HTTPException(status_code=404, detail="certificado não encontrado")
     html = certificado_legado.renderizar(o.certificado)
-    return _pdf_inline(html, f"certificado-legado-{ordem_id}.pdf", documento=html.startswith("<!DOCTYPE"))
+    return _pdf_inline(html, f"certificado-legado-{ordem_id}.pdf",
+                       documento=html.startswith("<!DOCTYPE"), baixar=baixar)

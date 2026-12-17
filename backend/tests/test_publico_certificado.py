@@ -123,3 +123,11 @@ def test_certificado_pdf_redirect_sem_cache_control(client, db_session, fases_se
     r = client.get(f"/publico/certificado-pdf/{oid}?t={certificado_pdf_link.assinar(oid)}", follow_redirects=False)
     assert r.status_code in (302, 307)
     assert "cache-control" not in r.headers
+
+
+def test_baixar_vira_attachment(client, db_session, fases_seed, monkeypatch):
+    from app.api import publico
+    monkeypatch.setattr(publico, "html_para_pdf", lambda html: b"%PDF-fake")
+    oid = _os_com_cert(db_session, fases_seed)
+    r = client.get(f"/publico/certificado/{oid}/calibracao?t={cl.assinar(oid, 'C')}&baixar=1")
+    assert r.headers["content-disposition"] == f'attachment; filename="certificado-{oid}-calibracao.pdf"'
