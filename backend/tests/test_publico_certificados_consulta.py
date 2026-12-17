@@ -95,6 +95,18 @@ def test_legado_prepara_html_antes_do_pdf(client, db_session, fases_seed, os_no_
     assert visto["h"] == "<p>a</p><p>b</p>"
 
 
+def test_legado_legivel_sai_remontado_no_visual_novo(client, db_session, fases_seed, os_no_lab, monkeypatch):
+    from pathlib import Path
+    visto = {}
+    monkeypatch.setattr("app.api.publico.html_para_pdf", lambda h: b"%PDF-antigo")
+    monkeypatch.setattr("app.api.publico.renderizar_pdf", lambda h, **kw: visto.update(h=h, kw=kw) or b"%PDF-novo")
+    html = (Path(__file__).parent / "fixtures" / "legado" / "status.html").read_text()
+    i = _ordem(db_session, fases_seed, os_no_lab, certificado=html)
+    r = client.get(f"/publico/certificado-legado/{i}?t={certificado_legado_link.assinar(i)}")
+    assert r.status_code == 200 and r.content == b"%PDF-novo"
+    assert "CERTIFICADO DE CALIBRAÇÃO" in visto["h"] and "SERIE0001" in visto["h"]
+
+
 # --- preparar_html ---
 def test_preparar_substitui_src(monkeypatch):
     monkeypatch.setattr(settings, "ASSINATURA_LEGADO_DATA_URI", "data:image/png;base64,AAA")

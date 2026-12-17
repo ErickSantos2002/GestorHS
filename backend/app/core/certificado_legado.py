@@ -22,3 +22,13 @@ def preparar_html(html: str) -> str:
         return _SRC.sub(lambda s: f"{s.group(1)}{s.group(2)}{data_uri}{s.group(2)}", m.group(0))
 
     return _IMG.sub(_troca, html)
+
+
+def renderizar(html: str) -> str:
+    """O certificado legado no visual novo; se nao der para ler, o formato antigo."""
+    from app.core.certificado_legado_layout import extrair, montar
+
+    dados = extrair(html)
+    if dados is None:
+        return preparar_html(html)
+    return montar(dados, settings.ASSINATURA_LEGADO_DATA_URI or "")

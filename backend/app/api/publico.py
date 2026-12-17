@@ -20,7 +20,7 @@ from app.core import (
     proposta_pdf,
     storage,
 )
-from app.core.certificado_pdf import html_para_pdf
+from app.core.certificado_pdf import html_para_pdf, renderizar_pdf
 from app.core.limite_ip import exigir_limite_download
 from app.models import CertificadoGeral, CertificadoVenda, NotaFiscal, OSCertificado, Ordem, Proposta
 from app.models.database import get_db
@@ -47,10 +47,12 @@ def _vaga_de_render():
         _RENDERS.release()
 
 
-def _renderizar(html: str) -> bytes:
+def _renderizar(html: str, documento: bool = False) -> bytes:
+    """`documento=True`: HTML completo com layout proprio (o legado remontado), sem o
+    embrulho/escala do certificado do editor."""
     with _vaga_de_render():
         try:
-            return html_para_pdf(html)
+            return renderizar_pdf(html, margin_mm=12) if documento else html_para_pdf(html)
         except Exception:
             raise HTTPException(status_code=500, detail="falha ao gerar PDF")
 
@@ -204,8 +206,8 @@ def baixar_certificado_geral_publico(cert_id: int, t: str = "", db: Session = De
     )
 
 
-def _pdf_inline(html: str, nome: str) -> Response:
-    pdf = _renderizar(html)
+def _pdf_inline(html: str, nome: str, documento: bool = False) -> Response:
+    pdf = _renderizar(html, documento)
     return Response(
         content=pdf,
         media_type="application/pdf",
@@ -243,4 +245,5 @@ def baixar_certificado_legado_publico(ordem_id: int, t: str = "", db: Session = 
     o = db.query(Ordem).filter(Ordem.id == ordem_id).first()
     if o is None or not o.certificado:
         raise HTTPException(status_code=404, detail="certificado não encontrado")
-    return _pdf_inline(certificado_legado.preparar_html(o.certificado), f"certificado-legado-{ordem_id}.pdf")
+    html = certificado_legado.renderizar(o.certificado)
+    return _pdf_inline(html, f"certificado-legado-{ordem_id}.pdf", documento=html.startswith("<!DOCTYPE"))
