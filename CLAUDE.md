@@ -14,7 +14,7 @@ O idioma do domínio é **português** — nomes de modelos, rotas, variáveis e
 ## Stack e estrutura
 
 - `backend/` — Python 3.12 · FastAPI · SQLAlchemy 2 · Pydantic v2 · Alembic · Playwright (PDF). Um arquivo por modelo em `models/`, schemas em `schemas/`, routers em `api/` (registrados à mão em [main.py](backend/app/main.py) — router novo precisa do `include_router`), lógica pura em `core/` (sem I/O), integrações HTTP em `integrations/`, jobs de fundo em `tarefas/`, scripts em `scripts/`.
-- `frontend/` — React 19 · TS · Vite 8 · Tailwind v4 · Vitest. Módulos por domínio em `src/app/<modulo>/`, consulta pública em `src/consulta/`, design system em `src/components/ui/` (ver [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)). Rotas em [routes.tsx](frontend/src/app/routes.tsx) e [App.tsx](frontend/src/App.tsx) (`/app` e `/consulta` lazy-loaded).
+- `frontend/` — React 19 · TS · Vite 8 · Tailwind v4 · Vitest. Módulos por domínio em `src/app/<modulo>/`, consulta pública em `src/consulta/`, componentes comuns em `src/components/ui/`. Visual: design system da H&S, com tokens copiados em `src/design-system/` (**não editar**, ver [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)); cor fora do padrão reprova em `cores-do-padrao.test.ts`. Rotas em [routes.tsx](frontend/src/app/routes.tsx) e [App.tsx](frontend/src/App.tsx) (`/app` e `/consulta` lazy-loaded).
 - `docs/` — [DATABASE.md](docs/DATABASE.md), [ROADMAP.md](docs/ROADMAP.md), `operacao-*.md` (procedimentos de produção), contratos de integração, `superpowers/specs` e `plans`.
 
 ## Comandos
@@ -35,6 +35,7 @@ Frontend (`frontend/`):
 npm run dev                         # :5173
 npm test                            # vitest run
 npx vitest run src/lib/api.test.ts  # um arquivo
+# Node 25+: rode com NODE_OPTIONS=--no-experimental-webstorage, senao ~80 testes de localStorage falham
 npm run lint && npx tsc -b --noEmit && npm run build   # verificação completa antes de commitar frontend
 ```
 

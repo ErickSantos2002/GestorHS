@@ -16,7 +16,7 @@ Roadmap para acompanhar a construção do GestorHS v1. Estrutura pensada para o 
 *Destrava todo o resto. Nada visível ao usuário ainda.*
 
 ### Épico 0.1 — Base do frontend (G)
-- [ ] Configurar Tailwind v4 (bloco `@theme`, tokens emerald, DM Sans) a partir do `DESIGN_SYSTEM.md`
+- [ ] Configurar Tailwind v4 com o design system da H&S (ver `DESIGN_SYSTEM.md`)
 - [ ] Aplicar overrides de base no `index.css` (inversão de texto no light, scrollbar, glow)
 - [ ] Criar o helper `cn()` (clsx + tailwind-merge)
 - [ ] Implementar dark mode (toggle + script anti-FOUC + `localStorage`)
@@ -59,7 +59,7 @@ Roadmap para acompanhar a construção do GestorHS v1. Estrutura pensada para o 
 *Primeiro app utilizável: login + dados-mestre. Depende da Fase 0.*
 
 ### Épico 1.1 — Login e sessão (M)
-- [ ] Tela de login da equipe (referência: seção 11 do `DESIGN_SYSTEM.md`)
+- [ ] Tela de login da equipe
 - [ ] Armazenar token e tratar refresh/expiração
 - [ ] Logout e proteção de rotas
 
