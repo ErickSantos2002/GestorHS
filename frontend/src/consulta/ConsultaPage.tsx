@@ -212,7 +212,7 @@ export function ConsultaPage() {
   return (
     <VerPdf.Provider value={setPdfAberto}>
     <div className="min-h-screen bg-surface-base text-conteudo-heading">
-      <header className="border-b border-borda bg-[radial-gradient(120%_140%_at_50%_0%,rgba(16,185,129,0.22),transparent_60%)] px-4 pt-8 pb-6">
+      <header className="border-b border-borda bg-surface px-4 pt-8 pb-6">
         <div className="mx-auto w-full max-w-md text-center">
           <img src={logo} alt="Health & Safety" className="mx-auto h-12 w-auto" />
           <h1 className="mt-4 text-2xl font-extrabold">Certificados dos seus aparelhos</h1>

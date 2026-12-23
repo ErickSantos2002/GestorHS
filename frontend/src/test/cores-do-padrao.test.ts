@@ -25,6 +25,7 @@ const PROIBIDO = [
   // Com espaco e a prop `dark: boolean`, que pode.
   /\bdark:[a-z]/,
   /#[0-9a-fA-F]{6}\b/,
+  /\b(?:rgb|hsl)a?\(/,
 ]
 
 const EXCECOES: { arquivo: string; trecho: RegExp; motivo: string }[] = [
