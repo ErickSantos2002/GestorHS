@@ -23,6 +23,13 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.80.1',
+    data: '23/12/2026',
+    itens: [
+      { tipo: 'correcao', texto: 'Datas da OS (chegada, calibração e próxima calibração) apareciam um dia antes do que estava gravado.' },
+    ],
+  },
+  {
     versao: '1.80.0',
     data: '23/12/2026',
     itens: [
