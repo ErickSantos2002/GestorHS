@@ -150,7 +150,7 @@ export function EditarOSModal({ os, onClose, onSalvo }: {
                       className={
                         'rounded-full px-3 py-1.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-action ' +
                         (ativo
-                          ? 'bg-action-tint text-action border border-action-tint-border'
+                          ? 'bg-action-tint text-action border border-action'
                           : 'border border-borda text-conteudo-muted hover:bg-surface-elevated hover:text-conteudo')
                       }
                     >

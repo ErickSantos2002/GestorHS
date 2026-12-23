@@ -223,7 +223,7 @@ export function EquipamentoClienteDetailPage({ embutido = false }: { embutido?: 
     <>
       {embutido && (
         <p className="text-sm text-conteudo-muted">
-          <Link to={voltarBase} className="hover:underline">Equipamentos</Link>
+          <Link to={voltarBase} className="text-conteudo-link hover:underline">Equipamentos</Link>
           {' › '}{editando ? (obj?.equipamento_descricao || 'Aparelho') : 'Novo aparelho'}
         </p>
       )}

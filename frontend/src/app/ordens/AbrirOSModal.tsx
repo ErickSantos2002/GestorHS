@@ -264,7 +264,7 @@ export function AbrirOSModal({ equipamentoClienteId, osAtual, onClose, caixa, on
                       className={
                         'rounded-full px-3 py-1.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-action ' +
                         (ativo
-                          ? 'bg-action-tint text-action border border-action-tint-border'
+                          ? 'bg-action-tint text-action border border-action'
                           : 'border border-borda text-conteudo-muted hover:bg-surface-elevated hover:text-conteudo')
                       }
                     >
@@ -310,7 +310,7 @@ export function AbrirOSModal({ equipamentoClienteId, osAtual, onClose, caixa, on
                 <button
                   type="button"
                   onClick={() => navigate(`/app/ordens/${osAtivaId}`)}
-                  className="ml-6 text-xs font-semibold text-conteudo-link hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded"
+                  className="ml-6 text-xs font-semibold text-on-tint-danger underline focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded"
                 >
                   Ver OS atual
                 </button>

@@ -125,7 +125,7 @@ function Quadro({ clienteId, onAbrir }: { clienteId?: number; onAbrir: (id: numb
                       )}
                       {cx.modulo && (
                         <span
-                          className="text-xs px-2 py-0.5 rounded-full bg-tint-neutral text-on-tint-neutral shrink-0"
+                          className="text-xs px-2 py-0.5 rounded-full bg-tint-neutral text-on-tint-neutral border border-borda-strong shrink-0"
                           title="O que esta caixa carrega. Caixa com Phoebus/EBS ou módulo não vira card no CRM; só a caixa 100% módulo fica fora do TaskHS e pula o Pós-Vendas."
                         >
                           {ROTULO_MODULO[cx.modulo]}

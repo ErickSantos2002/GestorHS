@@ -49,6 +49,27 @@ describe('cores do design system', () => {
     expect(Object.entries(arquivos).flatMap(([a, t]) => foraDoPadrao(a, t))).toEqual([])
   })
 
+  // O base.css oficial pinta todo <a> de azul e o hover herda: sem cor propria, o link pisca de cor.
+  it('todo link com classe fixa declara a propria cor', () => {
+    const semCor = Object.entries(arquivos).flatMap(([a, t]) =>
+      [...t.matchAll(/<(?:Link|NavLink|a)\b[^>]*?\sclassName="([^"]*)"/g)]
+        .filter((m) => !/(?:^|\s)text-(?:conteudo|action|on-)/.test(m[1]))
+        .map((m) => `${a}: ${m[1]}`))
+    expect(semCor).toEqual([])
+  })
+
+  it('opcao marcada usa a borda forte: a clara some no tema claro', () => {
+    const fracas = Object.entries(arquivos).flatMap(([a, t]) =>
+      t.split('\n').filter((l) => /\? '[^']*border-action-tint-border/.test(l)).map((l) => `${a}: ${l.trim()}`))
+    expect(fracas).toEqual([])
+  })
+
+  it('link dentro do aviso de erro usa a cor do aviso', () => {
+    const modal = Object.entries(arquivos).find(([a]) => a.endsWith('/AbrirOSModal.tsx'))![1]
+    const botao = modal.slice(0, modal.indexOf('Ver OS atual')).split('className=').pop()
+    expect(botao).toContain('text-on-tint-danger')
+  })
+
   it('a trava acusa a cor antiga e aceita a nova', () => {
     expect(foraDoPadrao('x/A.tsx', "'hover:text-slate-100'")).toHaveLength(1)
     expect(foraDoPadrao('x/A.tsx', "'bg-primary/10'")).toHaveLength(1)

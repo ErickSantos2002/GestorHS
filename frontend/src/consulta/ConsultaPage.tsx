@@ -23,7 +23,7 @@ const STATUS: Record<StatusCalibracao, {
   vencido: { rotulo: 'Vencido', plural: 'Vencidos', tom: 'danger', cor: 'text-on-tint-danger', anel: 'border-danger ring-1 ring-danger' },
   vencendo: { rotulo: 'Vencendo', plural: 'Vencendo', tom: 'warning', cor: 'text-on-tint-warning', anel: 'border-warning ring-1 ring-warning' },
   em_dia: { rotulo: 'Em dia', plural: 'Em dia', tom: 'success', cor: 'text-on-tint-success', anel: 'border-success ring-1 ring-success' },
-  sem_data: { rotulo: 'Sem data', plural: 'Sem data', tom: 'neutral', cor: 'text-conteudo', anel: 'border-borda-strong ring-1 ring-borda-strong' },
+  sem_data: { rotulo: 'Sem data', plural: 'Sem data', tom: 'neutral', cor: 'text-conteudo', anel: 'border-conteudo-muted ring-1 ring-conteudo-muted' },
 }
 
 const TIPOS: Record<string, string> = { calibracao: 'Calibração', manutencao: 'Manutenção', venda: 'Venda' }

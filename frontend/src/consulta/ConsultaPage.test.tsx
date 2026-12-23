@@ -222,6 +222,7 @@ describe('ConsultaPage - frota grande', () => {
     const vencido = screen.getByRole('button', { name: /Vencido: 2/ })
     await userEvent.click(vencido)
     expect(vencido).toHaveAttribute('aria-pressed', 'true')
+    expect(vencido).toHaveClass('ring-danger')
     expect(screen.getAllByRole('article')).toHaveLength(2)
     expect(screen.getByText(/Mostrando só/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'ver todos' }))

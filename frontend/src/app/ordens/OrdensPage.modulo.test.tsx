@@ -36,7 +36,9 @@ describe('badge de Phoebus/Modulo no quadro', () => {
   it('mostra "Phoebus" quando a caixa so tem o aparelho', async () => {
     quadro.mockResolvedValue(caixaNoFinanceiro('phoebus'))
     tela()
-    expect(await screen.findByText('Phoebus/EBS')).toBeInTheDocument()
+    const selo = await screen.findByText('Phoebus/EBS')
+    // O fundo do selo e igual ao do cartao: sem borda ele vira texto solto.
+    expect(selo).toHaveClass('border', 'border-borda-strong')
   })
 
   it('mostra "Modulo" quando a caixa so tem o modulo', async () => {

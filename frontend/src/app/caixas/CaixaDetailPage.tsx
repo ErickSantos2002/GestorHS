@@ -608,7 +608,7 @@ export function CaixaDetailPage() {
             )}
             {ordensCanceladas.length > 0 && (
               <details className="text-sm text-conteudo-muted">
-                <summary className="cursor-pointer select-none hover:text-conteudo-muted">
+                <summary className="cursor-pointer select-none hover:text-conteudo">
                   {ordensCanceladas.length === 1
                     ? '1 OS cancelada'
                     : `${ordensCanceladas.length} OS canceladas`}
@@ -616,7 +616,7 @@ export function CaixaDetailPage() {
                 <ul className="mt-2 space-y-1 pl-4">
                   {ordensCanceladas.map((o) => (
                     <li key={o.id} className="flex gap-2 line-through">
-                      <Link to={`/app/ordens/${o.id}`} className="hover:text-conteudo">#{o.id}</Link>
+                      <Link to={`/app/ordens/${o.id}`} className="text-conteudo-muted hover:text-conteudo">#{o.id}</Link>
                       <span>
                         {o.equipamento_descricao ?? '—'}
                         {o.equipamento_serie && ` · ${o.equipamento_serie}`}

@@ -358,7 +358,7 @@ export function OrdemDetailPage() {
                 <>
                   <span className="text-conteudo-muted">·</span>
                   {os.equipamento_cliente
-                    ? <Link to={`/app/equipamentos/${os.equipamento_cliente}`} className="hover:text-conteudo-link hover:underline">{os.equipamento_descricao}</Link>
+                    ? <Link to={`/app/equipamentos/${os.equipamento_cliente}`} className="text-conteudo hover:text-conteudo-link hover:underline">{os.equipamento_descricao}</Link>
                     : <span>{os.equipamento_descricao}</span>}
                 </>
               )}

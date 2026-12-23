@@ -80,3 +80,12 @@
 .quill .ql-snow.ql-toolbar button.ql-active .ql-stroke { stroke: var(--action); }
 .quill .ql-snow.ql-toolbar button:hover .ql-fill,
 .quill .ql-snow.ql-toolbar button.ql-active .ql-fill { fill: var(--action); }
+/* O snow pinta o menu de titulo de #06c, ilegivel no escuro. */
+.quill .ql-snow.ql-toolbar .ql-picker-label:hover,
+.quill .ql-snow.ql-toolbar .ql-picker-label.ql-active,
+.quill .ql-snow.ql-toolbar .ql-picker-item:hover,
+.quill .ql-snow.ql-toolbar .ql-picker-item.ql-selected { color: var(--action); }
+.quill .ql-snow.ql-toolbar button:focus .ql-stroke,
+.quill .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke,
+.quill .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke { stroke: var(--action); }
+.quill .ql-snow.ql-toolbar button:focus .ql-fill { fill: var(--action); }
