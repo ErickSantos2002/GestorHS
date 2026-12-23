@@ -3,3 +3,6 @@
 
 # Scripts de shell precisam de fim de linha LF (rodam em containers Linux).
 *.sh text eol=lf
+
+# Copia fiel do design system da H&S, conferida por SHA-256: LF em toda maquina.
+frontend/src/design-system/** text eol=lf
