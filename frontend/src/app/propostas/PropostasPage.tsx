@@ -215,7 +215,7 @@ export function PropostasPage() {
                 <TD>
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-slate-200">#{p.numero}</span>
-                    {p.faturada && <Badge tone="primary">Faturada</Badge>}
+                    {p.faturada && <Badge tone="success">Faturada</Badge>}
                     {p.is_deleted && <Badge tone="danger">Desabilitada</Badge>}
                   </div>
                 </TD>

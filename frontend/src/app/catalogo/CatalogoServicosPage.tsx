@@ -94,7 +94,7 @@ export function CatalogoServicosPage() {
               <TD>{s.nome}</TD>
               <TD>{s.sku ?? '—'}</TD>
               <TD>{s.preco.toFixed(2)}</TD>
-              <TD><Badge tone={s.ativo ? 'primary' : 'neutral'}>{s.ativo ? 'Ativo' : 'Inativo'}</Badge></TD>
+              <TD><Badge tone={s.ativo ? 'success' : 'neutral'}>{s.ativo ? 'Ativo' : 'Inativo'}</Badge></TD>
               <TD>
                 <IconButtonGroup>
                   <IconButton label="Editar" tone="editar" onClick={() => abrirEdicao(s)}>

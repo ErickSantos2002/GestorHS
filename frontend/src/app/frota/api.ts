@@ -4,8 +4,8 @@ import { baixarPdfComEscolhaDePasta } from '../../lib/download'
 
 export type StatusCalibracao = 'em_dia' | 'vencendo' | 'vencido' | 'sem_data'
 
-export const STATUS_CALIBRACAO: Record<StatusCalibracao, { label: string; tone: 'primary' | 'warning' | 'danger' | 'neutral' }> = {
-  em_dia: { label: 'Em dia', tone: 'primary' },
+export const STATUS_CALIBRACAO: Record<StatusCalibracao, { label: string; tone: 'success' | 'warning' | 'danger' | 'neutral' }> = {
+  em_dia: { label: 'Em dia', tone: 'success' },
   vencendo: { label: 'Vencendo', tone: 'warning' },
   vencido: { label: 'Vencido', tone: 'danger' },
   sem_data: { label: 'Sem data', tone: 'neutral' },

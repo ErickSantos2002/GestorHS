@@ -121,7 +121,7 @@ export function ServicosManutencaoTab() {
               <TD><span className="text-slate-500">{s.codigo || '—'}</span></TD>
               <TD>{s.descricao}</TD>
               <TD><span className="text-slate-400">{s.resumo_padrao || '—'}</span></TD>
-              <TD>{s.ativo ? <Badge tone="primary">Ativo</Badge> : <Badge tone="neutral">Inativo</Badge>}</TD>
+              <TD>{s.ativo ? <Badge tone="success">Ativo</Badge> : <Badge tone="neutral">Inativo</Badge>}</TD>
               <TD>
                 <IconButtonGroup>
                   {podeEditar && (

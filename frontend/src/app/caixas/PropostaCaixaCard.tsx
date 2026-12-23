@@ -136,7 +136,7 @@ export function PropostaCaixaCard({ caixaId, numeroProposta, fase = null, onTroc
         <p className="text-sm font-semibold text-slate-100">Proposta #{proposta.numero}</p>
         {proposta.is_deleted
           ? <Badge tone="danger">Desabilitada</Badge>
-          : proposta.faturada && <Badge tone="primary">Faturada</Badge>}
+          : proposta.faturada && <Badge tone="success">Faturada</Badge>}
       </div>
 
       <dl className="space-y-1 text-sm text-slate-300">

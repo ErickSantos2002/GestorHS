@@ -18,12 +18,12 @@ import logo from '../assets/logo-recortado.png'
 type Modo = 'cnpj' | 'serie'
 
 const STATUS: Record<StatusCalibracao, {
-  rotulo: string; plural: string; tom: 'primary' | 'warning' | 'danger' | 'neutral'; cor: string; anel: string
+  rotulo: string; plural: string; tom: 'success' | 'warning' | 'danger' | 'neutral'; cor: string; anel: string
 }> = {
-  vencido: { rotulo: 'Vencido', plural: 'Vencidos', tom: 'danger', cor: 'text-red-400', anel: 'border-red-400 ring-1 ring-red-400' },
-  vencendo: { rotulo: 'Vencendo', plural: 'Vencendo', tom: 'warning', cor: 'text-amber-400', anel: 'border-amber-400 ring-1 ring-amber-400' },
-  em_dia: { rotulo: 'Em dia', plural: 'Em dia', tom: 'primary', cor: 'text-emerald-400', anel: 'border-emerald-400 ring-1 ring-emerald-400' },
-  sem_data: { rotulo: 'Sem data', plural: 'Sem data', tom: 'neutral', cor: 'text-slate-300', anel: 'border-slate-400 ring-1 ring-slate-400' },
+  vencido: { rotulo: 'Vencido', plural: 'Vencidos', tom: 'danger', cor: 'text-on-tint-danger', anel: 'border-danger ring-1 ring-danger' },
+  vencendo: { rotulo: 'Vencendo', plural: 'Vencendo', tom: 'warning', cor: 'text-on-tint-warning', anel: 'border-warning ring-1 ring-warning' },
+  em_dia: { rotulo: 'Em dia', plural: 'Em dia', tom: 'success', cor: 'text-on-tint-success', anel: 'border-success ring-1 ring-success' },
+  sem_data: { rotulo: 'Sem data', plural: 'Sem data', tom: 'neutral', cor: 'text-conteudo', anel: 'border-borda-strong ring-1 ring-borda-strong' },
 }
 
 const TIPOS: Record<string, string> = { calibracao: 'Calibração', manutencao: 'Manutenção', venda: 'Venda' }

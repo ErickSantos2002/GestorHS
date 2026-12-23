@@ -342,7 +342,7 @@ export function OrdemDetailPage() {
                   <span className="inline-flex items-center gap-1.5 flex-wrap">
                     <span className="text-xs font-semibold text-slate-400">Garantia:</span>
                     {garantiasAtivas(os.garantias).map((label) => (
-                      <Badge key={label} tone="primary">{label}</Badge>
+                      <Badge key={label} tone="success">{label}</Badge>
                     ))}
                   </span>
                 ) : (

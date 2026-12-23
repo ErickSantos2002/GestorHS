@@ -59,8 +59,8 @@ export function podeReenviar(log: LogIntegracao): boolean {
   return log.payload != null && log.status !== 'sucesso'
 }
 
-export const TONE_STATUS: Record<StatusLog, 'primary' | 'danger' | 'neutral'> = {
-  sucesso: 'primary',
+export const TONE_STATUS: Record<StatusLog, 'success' | 'danger' | 'neutral'> = {
+  sucesso: 'success',
   erro: 'danger',
   pulado: 'neutral',
 }

@@ -139,9 +139,9 @@ export interface Garantias {
   compra: GarantiaItem
 }
 
-export function garantiaBadge(item: GarantiaItem): { label: string; tone: 'primary' | 'neutral' } {
+export function garantiaBadge(item: GarantiaItem): { label: string; tone: 'success' | 'neutral' } {
   if (item.estado === 'em_garantia') {
-    return { label: `Em garantia até ${formatData(item.vence_em)}`, tone: 'primary' }
+    return { label: `Em garantia até ${formatData(item.vence_em)}`, tone: 'success' }
   }
   if (item.estado === 'fora') {
     return { label: 'Fora da garantia', tone: 'neutral' }

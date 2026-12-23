@@ -104,7 +104,7 @@ export function ClientesPage() {
                 <TD>{c.nome ?? '—'}</TD>
                 <TD>{formatarDocumento(c.cgc || c.cpf) || '—'}</TD>
                 <TD>{[c.municipio, c.estado].filter(Boolean).join(' / ') || '—'}</TD>
-                <TD><Badge tone={c.ativo ? 'primary' : 'neutral'}>{c.ativo ? 'Ativo' : 'Inativo'}</Badge></TD>
+                <TD><Badge tone={c.ativo ? 'success' : 'neutral'}>{c.ativo ? 'Ativo' : 'Inativo'}</Badge></TD>
                 <TD><SeloTiny tiny_id={c.tiny_id} tiny_status={c.tiny_status} tiny_erro={c.tiny_erro} /></TD>
               </tr>
             ))}

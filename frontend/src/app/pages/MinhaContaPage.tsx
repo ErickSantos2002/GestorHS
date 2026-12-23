@@ -53,7 +53,7 @@ export function MinhaContaPage() {
             <div
               className={
                 msg.tipo === 'ok'
-                  ? 'rounded-lg bg-primary/10 border border-primary/20 px-3 py-2.5 text-sm text-primary'
+                  ? 'rounded-lg bg-tint-success border border-success/30 px-3 py-2.5 text-sm text-on-tint-success'
                   : 'rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger'
               }
             >

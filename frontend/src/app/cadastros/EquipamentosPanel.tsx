@@ -93,7 +93,7 @@ export function EquipamentosPanel() {
               <TD>{nome(marcas, e.marca)}</TD>
               <TD>{e.preco_por.toFixed(2)}</TD>
               <TD>{e.estoque}</TD>
-              <TD><Badge tone={e.ativo ? 'primary' : 'neutral'}>{e.ativo ? 'Ativo' : 'Inativo'}</Badge></TD>
+              <TD><Badge tone={e.ativo ? 'success' : 'neutral'}>{e.ativo ? 'Ativo' : 'Inativo'}</Badge></TD>
               <TD>
                 <IconButtonGroup>
                   <IconButton label="Editar" tone="editar" onClick={() => abrirEdicao(e)}>

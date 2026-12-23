@@ -131,7 +131,7 @@ export function EmpresasPage() {
                   : '—'}
               </TD>
               <TD>{[emp.municipio, emp.estado].filter(Boolean).join(' / ') || '—'}</TD>
-              <TD><Badge tone={emp.ativo ? 'primary' : 'neutral'}>{emp.ativo ? 'Ativa' : 'Inativa'}</Badge></TD>
+              <TD><Badge tone={emp.ativo ? 'success' : 'neutral'}>{emp.ativo ? 'Ativa' : 'Inativa'}</Badge></TD>
               <TD>
                 <span className={cn('text-xs', emp.tiny_status === 'erro' && 'font-semibold text-danger')}
                   title={emp.tiny_erro ?? undefined}>

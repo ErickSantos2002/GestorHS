@@ -112,7 +112,7 @@ export function UsuariosPage() {
               <TD>{u.nome ?? '—'}</TD>
               <TD>{u.email}</TD>
               <TD>{u.funcao ? <Badge tone={u.funcao === 'Administrador' ? 'primary' : 'neutral'}>{u.funcao}</Badge> : '—'}</TD>
-              <TD>{u.ativo ? <Badge tone="primary">Ativo</Badge> : <Badge tone="warning">Desativado</Badge>}</TD>
+              <TD>{u.ativo ? <Badge tone="success">Ativo</Badge> : <Badge tone="warning">Desativado</Badge>}</TD>
               <TD>
                 <IconButtonGroup>
                   <IconButton

@@ -96,7 +96,7 @@ export function CatalogoProdutosPage() {
               <TD>{p.nome}</TD>
               <TD>{p.sku ?? '—'}</TD>
               <TD>{p.preco.toFixed(2)}</TD>
-              <TD><Badge tone={p.ativo ? 'primary' : 'neutral'}>{p.ativo ? 'Ativo' : 'Inativo'}</Badge></TD>
+              <TD><Badge tone={p.ativo ? 'success' : 'neutral'}>{p.ativo ? 'Ativo' : 'Inativo'}</Badge></TD>
               {podeEscrever && <TD>
                 <IconButtonGroup>
                   <IconButton label="Editar" tone="editar" onClick={() => abrirEdicao(p)}>

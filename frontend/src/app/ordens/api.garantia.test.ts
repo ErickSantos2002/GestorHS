@@ -4,7 +4,7 @@ import { garantiaBadge, type GarantiaItem } from './api'
 describe('garantiaBadge', () => {
   it('em_garantia -> verde com data de vencimento', () => {
     const item: GarantiaItem = { estado: 'em_garantia', data_base: '2026-03-12', vence_em: '2027-03-12' }
-    expect(garantiaBadge(item)).toEqual({ label: 'Em garantia até 12/03/2027', tone: 'primary' })
+    expect(garantiaBadge(item)).toEqual({ label: 'Em garantia até 12/03/2027', tone: 'success' })
   })
 
   it('fora -> cinza "Fora da garantia"', () => {

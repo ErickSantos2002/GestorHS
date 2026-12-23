@@ -55,7 +55,7 @@ export function LogsIntegracaoPage() {
   }
 
   function selo(ativo: boolean, nome: string) {
-    return <Badge tone={ativo ? 'primary' : 'danger'}>{nome}: {ativo ? 'ativo' : 'desligado'}</Badge>
+    return <Badge tone={ativo ? 'success' : 'danger'}>{nome}: {ativo ? 'ativo' : 'desligado'}</Badge>
   }
 
   return (

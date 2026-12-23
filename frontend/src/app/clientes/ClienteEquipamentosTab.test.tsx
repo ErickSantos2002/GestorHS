@@ -9,7 +9,7 @@ const { listar } = vi.hoisted(() => ({ listar: vi.fn() }))
 vi.mock('../frota/api', () => ({
   equipamentosClienteApi: { listar },
   STATUS_CALIBRACAO: {
-    em_dia: { label: 'Em dia', tone: 'primary' as const },
+    em_dia: { label: 'Em dia', tone: 'success' as const },
     vencendo: { label: 'Vencendo', tone: 'warning' as const },
     vencido: { label: 'Vencido', tone: 'danger' as const },
     sem_data: { label: 'Sem data', tone: 'neutral' as const },

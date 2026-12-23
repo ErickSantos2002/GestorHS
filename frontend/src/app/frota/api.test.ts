@@ -1,10 +1,16 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { equipamentosClienteApi } from './api'
+import { equipamentosClienteApi, STATUS_CALIBRACAO } from './api'
 import { setTokens } from '../../lib/auth-storage'
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
+
+describe('STATUS_CALIBRACAO', () => {
+  it('em dia e status bom: verde, e nao a cor de acao', () => {
+    expect(STATUS_CALIBRACAO.em_dia.tone).toBe('success')
+  })
+})
 
 describe('frota/api', () => {
   beforeEach(() => {
