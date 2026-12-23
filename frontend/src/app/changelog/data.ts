@@ -23,6 +23,15 @@ export const TIPO_MUDANCA: Record<TipoMudanca, { label: string; tone: 'warning' 
 
 export const CHANGELOG: VersaoChangelog[] = [
   {
+    versao: '1.80.0',
+    data: '23/12/2026',
+    itens: [
+      { tipo: 'melhoria', texto: 'Visual novo, no mesmo padrão dos outros sistemas da Health & Safety: azul da marca, fonte nova e temas claro e escuro revisados.' },
+      { tipo: 'melhoria', texto: 'Menu lateral organizado em Operação, Clientes, Comercial e Administração. No celular, ele abre por cima da tela.' },
+      { tipo: 'melhoria', texto: 'Topo com seu nome e função; o modo escuro agora fica no menu do usuário.' },
+    ],
+  },
+  {
     versao: '1.79.0',
     data: '17/12/2026',
     itens: [
