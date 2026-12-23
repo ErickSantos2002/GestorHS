@@ -9,6 +9,8 @@ let mockUser: FakeUser | null = null
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }))
 
 import { Sidebar } from './Sidebar'
+import { gruposVisiveis } from './navegacao'
+import type { User } from '../auth/AuthContext'
 
 describe('Sidebar (gating por função)', () => {
   beforeEach(() => {
@@ -77,5 +79,23 @@ describe('Sidebar (gating por função)', () => {
     )
     const rotulos = screen.getAllByRole('link').map((a) => a.textContent?.trim()).filter(Boolean)
     expect(rotulos).toEqual(['Dashboard', 'Clientes', 'Empresas', 'Equipamentos', 'Produtos'])
+  })
+})
+
+describe('grupos do menu', () => {
+  const grupos = (funcao: string) =>
+    gruposVisiveis({ funcao } as User).map((g) => [g.rotulo, g.itens.map((i) => i.label)])
+
+  it('Administrador ve os quatro grupos, na ordem', () => {
+    expect(grupos('Administrador')).toEqual([
+      ['Operação', ['Dashboard', 'Caixas', 'Ordens', 'Certificados']],
+      ['Clientes', ['Clientes', 'Empresas', 'Equipamentos', 'Cobrança']],
+      ['Comercial', ['Propostas', 'Serviços', 'Produtos']],
+      ['Administração', ['Usuários', 'Cadastros', 'Logs de Integração']],
+    ])
+  })
+
+  it('grupo sem item visivel some', () => {
+    expect(grupos('Consulta').map((g) => g[0])).toEqual(['Operação', 'Clientes', 'Comercial'])
   })
 })

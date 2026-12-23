@@ -14,14 +14,6 @@ export function IconMenu({ className }: IconProps) {
   )
 }
 
-export function IconSun({ className }: IconProps) {
-  return (
-    <svg className={base(className)} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.36 6.36-1.42-1.42M6.34 6.34 4.93 4.93m12.73 0-1.42 1.42M6.34 17.66l-1.41 1.41M12 8a4 4 0 100 8 4 4 0 000-8z" />
-    </svg>
-  )
-}
-
 export function IconMoon({ className }: IconProps) {
   return (
     <svg className={base(className)} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -90,6 +82,15 @@ export function IconCadastros({ className }: IconProps) {
   return (
     <svg className={base(className)} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h9l5 5v9a2 2 0 01-2 2H6a2 2 0 01-2-2V6z M8 10h8 M8 14h5" />
+    </svg>
+  )
+}
+
+export function IconEmpresas({ className }: IconProps) {
+  return (
+    <svg className={base(className)} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20" />
+      <path d="M8 7h4M8 11h4M8 15h4" />
     </svg>
   )
 }
