@@ -1,6 +1,6 @@
 # GestorHS no Design System da Health & Safety
 
-**Data:** 23/12/2026 · **Situação:** aguardando aprovação do Erick
+**Data:** 23/12/2026 · **Situação:** aprovado pelo Erick em 23/12/2026, com as cinco correções no oficial
 
 ## Intenção
 
@@ -84,7 +84,7 @@ Os mesmos do HelpHS, para quem trabalha nos dois sistemas achar o mesmo vocabul�
 Hoje os dois são `primary`. O `Badge` ganha o tom `success`.
 
 - **`success` (verde):** Ativo/Ativa, Em dia (frota e consulta pública), Faturada, Em garantia, "Em uso" e integração com sucesso ou ativa. Também a caixa sem pendência no laboratório e a mensagem de sucesso em Minha conta.
-- **`primary` (azul):** Calibração, Administrador, versão e "Versão atual" do changelog, "Melhoria", tipo cliente no destinatário da proposta, rótulos da OS.
+- **`primary` (azul):** Calibração, Administrador, versão e "Versão atual" do changelog, "Melhoria" e tipo cliente no destinatário da proposta.
 - "Novidade" continua `info`; se ficar parecida demais com "Melhoria", "Melhoria" passa a `neutral`.
 - Fases concluídas na linha do tempo da OS ficam em `bg-action`. A fase atual segue com a cor do banco; o substituto quando não há cor passa de `#10b981` a `var(--action)`.
 
@@ -112,7 +112,7 @@ ADMINISTRAÇÃO   Usuários · Cadastros · Logs de Integração
 ```
 
 - A regra de quem vê cada item **não muda** (`adminOnly`, `visivel` e `ITENS_CONSULTA`). Grupo sem item visível some.
-- 256px aberto, 72px recolhido. Recolhido, o rótulo do grupo vira um traço e o item mostra a dica ao passar o mouse.
+- 256px aberto, 72px recolhido. Recolhido, o rótulo do grupo vira um traço e o item mostra a dica nativa do navegador (a etiqueta flutuante de hoje é cortada pela borda do menu).
 - Item ativo: fundo `action-tint`, texto `action`, barra de 2px à esquerda.
 - Abaixo de 768px vira gaveta com fundo escurecido. Fecha ao navegar, ao clicar fora e com `Esc`.
 - A lista de itens rola sozinha quando não cabe.
@@ -145,7 +145,7 @@ Um teste no Vitest varre `src/**/*.tsx` e `.ts` e reprova:
 
 Exceções ficam numa lista curta no próprio teste, cada uma com o motivo: logotipo da Microsoft, `FotoLightbox` e o cinza das fases sem cor.
 
-### 10. Correções no design system oficial (dependem de ok separado)
+### 10. Correções no design system oficial (aprovadas pelo Erick)
 
 Alguns pares de texto e fundo do oficial ficam abaixo dos 4,5:1 que ele mesmo exige. O HelpHS já os corrigiu na própria cópia; o oficial não recebeu as correções.
 
