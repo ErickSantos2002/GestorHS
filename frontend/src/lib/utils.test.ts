@@ -15,6 +15,15 @@ describe('cn', () => {
 })
 
 describe('formatData', () => {
+  // A OS grava a data escolhida como meia-noite UTC: no Brasil isso ainda e o dia anterior.
+  it.each(['2026-12-15T00:00:00Z', '2026-12-15T00:00:00+00:00', '2026-12-15T00:00:00.000Z'])(
+    'meia-noite UTC e data pura, nao recua um dia: %s', (iso) => {
+      expect(formatData(iso)).toBe('15/12/2026')
+    })
+  it('horario de verdade continua no fuso de quem le', () => {
+    const iso = '2026-12-15T01:30:00Z'
+    expect(formatData(iso)).toBe(new Date(iso).toLocaleDateString('pt-BR'))
+  })
   it('nula -> travessao', () => {
     expect(formatData(null)).toBe('—')
   })
