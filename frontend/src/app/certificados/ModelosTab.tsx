@@ -85,30 +85,30 @@ export function ModelosTab() {
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <button onClick={fechar} className="text-xs text-primary hover:underline">← Modelos</button>
-            <h2 className="text-lg font-bold text-slate-100">{generico ? 'Relatório de Manutenção' : selecionado?.equipamento_descricao}</h2>
+            <button onClick={fechar} className="text-xs text-conteudo-link hover:underline">← Modelos</button>
+            <h2 className="text-lg font-bold text-conteudo-heading">{generico ? 'Relatório de Manutenção' : selecionado?.equipamento_descricao}</h2>
           </div>
           <div className="flex items-center gap-3">
             {podeEditar && <Button onClick={salvar} disabled={salvando || carregandoEd}>{salvando ? 'Salvando…' : 'Salvar'}</Button>}
           </div>
         </div>
-        {erro && <p className="text-sm text-danger">{erro}</p>}
+        {erro && <p className="text-sm text-on-tint-danger">{erro}</p>}
         <div className="flex flex-wrap gap-1.5">
           {CAMPOS_CERTIFICADO.map((c) => (
-            <span key={c.campo} title={c.desc} className="rounded-full bg-background-elevated border border-border px-2 py-0.5 text-xs text-slate-400 font-mono">{c.campo}</span>
+            <span key={c.campo} title={c.desc} className="rounded-full bg-surface-elevated border border-borda px-2 py-0.5 text-xs text-conteudo-muted font-mono">{c.campo}</span>
           ))}
         </div>
         {carregandoEd ? <div className="py-10 flex justify-center"><Spinner className="w-7 h-7" /></div> : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Input id="cert-desc" label="Descrição (opcional)" value={descricao} onChange={(e) => setDescricao(e.target.value)} />
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide">Código-fonte (HTML)</label>
+              <label className="block text-xs font-semibold text-conteudo-muted uppercase tracking-wide">Código-fonte (HTML)</label>
               <textarea value={texto} onChange={(e) => setTexto(e.target.value)} readOnly={!podeEditar}
-                className="w-full h-[60vh] px-3 py-2 text-xs font-mono rounded-lg border border-border bg-background-elevated text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/50" />
+                className="w-full h-[60vh] px-3 py-2 text-xs font-mono rounded-lg border border-borda-strong bg-surface text-conteudo focus:outline-none focus-visible:ring-2 focus-visible:ring-action" />
             </div>
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide">Pré-visualização</label>
-              <iframe title="preview" sandbox="" srcDoc={texto} className="w-full h-[60vh] rounded-lg border border-border bg-white" />
+              <label className="block text-xs font-semibold text-conteudo-muted uppercase tracking-wide">Pré-visualização</label>
+              <iframe title="preview" sandbox="" srcDoc={texto} className="w-full h-[60vh] rounded-lg border border-borda bg-white" />
             </div>
           </div>
         )}
@@ -127,19 +127,19 @@ export function ModelosTab() {
       />
       {/* O relatório de manutenção é um só para todos os aparelhos: os
           relatórios só diferem em marca, modelo e série, que são dados. */}
-      <div className="rounded-lg border border-border px-3 py-2.5 flex items-center justify-between">
+      <div className="rounded-lg border border-borda px-3 py-2.5 flex items-center justify-between">
         <div>
-          <p className="text-sm text-slate-200">Relatório de Manutenção</p>
-          <p className="text-xs text-slate-500">Modelo único, usado por todos os aparelhos</p>
+          <p className="text-sm text-conteudo">Relatório de Manutenção</p>
+          <p className="text-xs text-conteudo-muted">Modelo único, usado por todos os aparelhos</p>
         </div>
         <Button variant="secondary" onClick={() => abrirGenerico()}>Editar código-fonte</Button>
       </div>
       {itens === null ? <div className="py-10 flex justify-center"><Spinner className="w-7 h-7" /></div> : (
-        <div className="rounded-xl border border-border divide-y divide-border overflow-hidden">
+        <div className="rounded-xl border border-borda divide-y divide-borda overflow-hidden">
           {visiveis.map((m) => (
             <button key={m.equipamento} onClick={() => abrir(m)}
-              className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-background-elevated transition-colors">
-              <span className="text-sm text-slate-200">{m.equipamento_descricao ?? `#${m.equipamento}`}</span>
+              className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-surface-elevated transition-colors">
+              <span className="text-sm text-conteudo">{m.equipamento_descricao ?? `#${m.equipamento}`}</span>
               {m.tem_calibracao || m.tem_manutencao ? (
                 <span className="flex gap-1.5">
                   {m.tem_calibracao && <Badge tone="primary">Calibração</Badge>}
@@ -148,7 +148,7 @@ export function ModelosTab() {
               ) : <Badge tone="neutral">Sem certificado</Badge>}
             </button>
           ))}
-          {itens.length === 0 && <p className="px-4 py-8 text-center text-sm text-slate-500">Nenhum modelo.</p>}
+          {itens.length === 0 && <p className="px-4 py-8 text-center text-sm text-conteudo-muted">Nenhum modelo.</p>}
         </div>
       )}
       {itens && total > 0 && (

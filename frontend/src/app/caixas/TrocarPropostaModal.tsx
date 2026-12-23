@@ -49,18 +49,18 @@ export function TrocarPropostaModal({ caixaId, numeroAtual, onClose, onTrocada }
       title="Trocar proposta da caixa"
       footer={
         <>
-          <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-lg border border-border text-sm font-medium text-slate-400 hover:bg-background-elevated transition-colors">
+          <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-lg border border-borda text-sm font-medium text-conteudo-muted hover:bg-surface-elevated transition-colors">
             Cancelar
           </button>
-          <button type="submit" form="form-trocar-proposta" disabled={enviando} className="flex-1 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-600 disabled:opacity-50 transition-all">
+          <button type="submit" form="form-trocar-proposta" disabled={enviando} className="flex-1 py-2.5 rounded-lg bg-action text-on-primary text-sm font-semibold hover:bg-action-hover disabled:opacity-50 transition-all">
             Trocar
           </button>
         </>
       }
     >
       <form id="form-trocar-proposta" onSubmit={onSubmit} className="space-y-4">
-        <p className="text-sm text-slate-300">
-          Proposta atual: <span className="font-semibold text-slate-100">#{numeroAtual}</span>
+        <p className="text-sm text-conteudo">
+          Proposta atual: <span className="font-semibold text-conteudo-heading">#{numeroAtual}</span>
         </p>
         <Input
           id="trocar-proposta-numero"
@@ -70,12 +70,12 @@ export function TrocarPropostaModal({ caixaId, numeroAtual, onClose, onTrocada }
           value={numero}
           onChange={(e) => setNumero(e.target.value.replace(/\D/g, ''))}
         />
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-conteudo-muted">
           Só é aceita proposta do mesmo cliente da caixa. O card do TaskHS é atualizado
           junto. Corrija também o número no card do GrowthHS: um novo “Ganho” lá
           regrava o número antigo.
         </p>
-        {erro && <p className="text-sm text-danger">{erro}</p>}
+        {erro && <p className="text-sm text-on-tint-danger">{erro}</p>}
       </form>
     </Modal>
   )

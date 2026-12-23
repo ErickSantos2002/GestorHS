@@ -74,23 +74,23 @@ export function NotaFiscalCaixaModal({ caixaId, onClose, onEnviado }: Props) {
       title="Anexar nota fiscal da caixa"
       footer={
         <>
-          <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-lg border border-border text-sm font-medium text-slate-400 hover:bg-background-elevated transition-colors">
+          <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-lg border border-borda text-sm font-medium text-conteudo-muted hover:bg-surface-elevated transition-colors">
             Cancelar
           </button>
-          <button type="submit" form="form-nota-fiscal-caixa" disabled={enviando} className="flex-1 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-600 disabled:opacity-50 transition-all">
+          <button type="submit" form="form-nota-fiscal-caixa" disabled={enviando} className="flex-1 py-2.5 rounded-lg bg-action text-on-primary text-sm font-semibold hover:bg-action-hover disabled:opacity-50 transition-all">
             Anexar
           </button>
         </>
       }
     >
       <form id="form-nota-fiscal-caixa" className="space-y-4" onSubmit={onSubmit}>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-conteudo-muted">
           As notas são anexadas a esta caixa de uma só vez. O PDF e o XML são obrigatórios
           em cada nota — sempre vêm juntos. Use “Adicionar nota” quando a caixa levar mais
           de uma (por exemplo, a nota de remessa do envio).
         </p>
         {blocos.map((b, i) => (
-          <div key={b.id} className="space-y-3 rounded-lg border border-border p-3">
+          <div key={b.id} className="space-y-3 rounded-lg border border-borda p-3">
             <div className="flex items-end gap-2">
               <div className="flex-1">
                 <Input
@@ -106,7 +106,7 @@ export function NotaFiscalCaixaModal({ caixaId, onClose, onEnviado }: Props) {
                   type="button"
                   aria-label={`Remover nota ${i + 1}`}
                   onClick={() => setBlocos((bs) => bs.filter((_, j) => j !== i))}
-                  className="mb-1 px-3 py-2 rounded-lg border border-border text-sm text-slate-400 hover:bg-background-elevated transition-colors"
+                  className="mb-1 px-3 py-2 rounded-lg border border-borda text-sm text-conteudo-muted hover:bg-surface-elevated transition-colors"
                 >
                   ✕
                 </button>
@@ -114,7 +114,7 @@ export function NotaFiscalCaixaModal({ caixaId, onClose, onEnviado }: Props) {
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor={`nf-caixa-pdf-${i}`} className="block text-sm font-medium text-slate-300 mb-1.5">
+                <label htmlFor={`nf-caixa-pdf-${i}`} className="block text-sm font-medium text-conteudo mb-1.5">
                   PDF da nota {i + 1}
                 </label>
                 <input
@@ -122,11 +122,11 @@ export function NotaFiscalCaixaModal({ caixaId, onClose, onEnviado }: Props) {
                   type="file"
                   accept="application/pdf,.pdf"
                   onChange={(e) => alterar(i, { pdf: e.target.files?.[0] ?? null })}
-                  className="block w-full text-sm text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-background-elevated file:text-slate-200 file:text-sm"
+                  className="block w-full text-sm text-conteudo file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-surface-elevated file:text-conteudo file:text-sm"
                 />
               </div>
               <div>
-                <label htmlFor={`nf-caixa-xml-${i}`} className="block text-sm font-medium text-slate-300 mb-1.5">
+                <label htmlFor={`nf-caixa-xml-${i}`} className="block text-sm font-medium text-conteudo mb-1.5">
                   XML da nota {i + 1}
                 </label>
                 <input
@@ -134,7 +134,7 @@ export function NotaFiscalCaixaModal({ caixaId, onClose, onEnviado }: Props) {
                   type="file"
                   accept="application/xml,text/xml,.xml"
                   onChange={(e) => alterar(i, { xml: e.target.files?.[0] ?? null })}
-                  className="block w-full text-sm text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-background-elevated file:text-slate-200 file:text-sm"
+                  className="block w-full text-sm text-conteudo file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-surface-elevated file:text-conteudo file:text-sm"
                 />
               </div>
             </div>
@@ -143,11 +143,11 @@ export function NotaFiscalCaixaModal({ caixaId, onClose, onEnviado }: Props) {
         <button
           type="button"
           onClick={() => setBlocos((bs) => [...bs, vazio()])}
-          className="w-full py-2 rounded-lg border border-dashed border-border text-sm font-medium text-slate-400 hover:bg-background-elevated transition-colors"
+          className="w-full py-2 rounded-lg border border-dashed border-borda text-sm font-medium text-conteudo-muted hover:bg-surface-elevated transition-colors"
         >
           + Adicionar nota
         </button>
-        {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+        {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
       </form>
     </Modal>
   )

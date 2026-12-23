@@ -100,45 +100,45 @@ export function EmpresasPage() {
   return (
     <PageContainer>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold text-slate-100">Empresas</h1>
+        <h1 className="text-2xl font-extrabold text-conteudo-heading">Empresas</h1>
         {podeEditar && <Button onClick={() => setModal({ empresa: null })}>Nova empresa</Button>}
       </div>
-      <p className="text-sm text-slate-500">Filiais com os dados cadastrais. Os aparelhos das propostas vêm do cliente matriz.</p>
+      <p className="text-sm text-conteudo-muted">Filiais com os dados cadastrais. Os aparelhos das propostas vêm do cliente matriz.</p>
       <SearchBar value={termo} onChange={setTermo} onSubmit={onBuscar} placeholder="Buscar por nome, CNPJ, CPF ou município" />
-      <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+      <label className="flex items-center gap-2 text-sm text-conteudo cursor-pointer">
         <input type="checkbox" checked={soErroTiny}
           onChange={(e) => { setOffset(0); setSoErroTiny(e.target.checked) }}
-          className="h-4 w-4 rounded border-border text-primary focus:ring-primary/50" />
+          className="h-4 w-4 accent-action" />
         Só com erro no Tiny
       </label>
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
       {itens === null ? (
         <div className="flex justify-center py-12"><Spinner className="w-8 h-8" /></div>
       ) : itens.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhuma empresa encontrada.</p>
+        <p className="text-sm text-conteudo-muted">Nenhuma empresa encontrada.</p>
       ) : (
         <Table
           head={<><TH>Nome</TH><TH>CNPJ / CPF</TH><TH>Matriz</TH><TH>Município/UF</TH><TH>Ativo</TH><TH>Tiny</TH><TH>Ações</TH></>}
           footer={<PaginationOffset offset={offset} limit={LIMITE} total={total} onOffsetChange={setOffset} itemLabel="empresas" />}
         >
           {itens.map((emp) => (
-            <tr key={emp.id} className="hover:bg-background-elevated transition-colors">
+            <tr key={emp.id} className="hover:bg-surface-elevated transition-colors">
               <TD>{emp.nome}</TD>
               <TD>{formatarDocumento(emp.cgc || emp.cpf) || '—'}</TD>
               <TD>
                 {emp.cliente != null
-                  ? <Link to={`/app/clientes/${emp.cliente}`} className="text-primary hover:underline">{emp.matriz_nome ?? `Cliente #${emp.cliente}`}</Link>
+                  ? <Link to={`/app/clientes/${emp.cliente}`} className="text-conteudo-link hover:underline">{emp.matriz_nome ?? `Cliente #${emp.cliente}`}</Link>
                   : '—'}
               </TD>
               <TD>{[emp.municipio, emp.estado].filter(Boolean).join(' / ') || '—'}</TD>
               <TD><Badge tone={emp.ativo ? 'success' : 'neutral'}>{emp.ativo ? 'Ativa' : 'Inativa'}</Badge></TD>
               <TD>
-                <span className={cn('text-xs', emp.tiny_status === 'erro' && 'font-semibold text-danger')}
+                <span className={cn('text-xs', emp.tiny_status === 'erro' && 'font-semibold text-on-tint-danger')}
                   title={emp.tiny_erro ?? undefined}>
                   {rotuloTiny(emp)}
                 </span>
                 {emp.tiny_id != null && (
-                  <span className="block text-xs text-slate-500">{emp.tiny_id}</span>
+                  <span className="block text-xs text-conteudo-muted">{emp.tiny_id}</span>
                 )}
               </TD>
               <TD>
@@ -183,7 +183,7 @@ export function EmpresasPage() {
             {salvandoTransformar ? 'Transformando…' : 'Transformar'}
           </Button>
         </>}>
-        <div className="space-y-3 text-sm text-slate-300">
+        <div className="space-y-3 text-sm text-conteudo">
           <p>Use quando esta filial passou a ter aparelhos próprios. É criado um <strong>Cliente</strong> com
             o mesmo documento e os mesmos dados (endereço, contato e Tiny).</p>
           <p>A empresa deixa de existir. As propostas dela continuam com o mesmo PDF; as que
@@ -192,7 +192,7 @@ export function EmpresasPage() {
             <p>Os aparelhos de <strong>{transformando.matriz_nome}</strong> (a matriz) continuam lá.</p>
           )}
           {erroTransformar && (
-            <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-danger">{erroTransformar}</div>
+            <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-on-tint-danger">{erroTransformar}</div>
           )}
         </div>
       </Modal>

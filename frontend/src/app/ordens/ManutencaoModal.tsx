@@ -162,7 +162,7 @@ export function ManutencaoModal({ osId, onClose, onSalvo }: {
     >
       <form id="form-manutencao" className="space-y-4" onSubmit={submeter}>
         {erroCarregar && (
-          <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erroCarregar}</div>
+          <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erroCarregar}</div>
         )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input id="manut-numero" label="Número do relatório" value={numero}
@@ -173,7 +173,7 @@ export function ManutencaoModal({ osId, onClose, onSalvo }: {
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-3">
-            <span className="block text-xs font-semibold text-slate-500 uppercase tracking-wide">Serviços executados</span>
+            <span className="block text-xs font-semibold text-conteudo-muted uppercase tracking-wide">Serviços executados</span>
             <Input
               id="manut-busca-servico"
               label=""
@@ -187,17 +187,17 @@ export function ManutencaoModal({ osId, onClose, onSalvo }: {
           {servicos === null ? (
             <Spinner className="w-5 h-5" />
           ) : visiveis.length === 0 ? (
-            <p className="text-sm text-slate-500">Nenhum serviço cadastrado — cadastre em Certificados › Serviços de manutenção.</p>
+            <p className="text-sm text-conteudo-muted">Nenhum serviço cadastrado — cadastre em Certificados › Serviços de manutenção.</p>
           ) : (
             <div className="space-y-1">
               {visiveis.map((s) => (
-                <label key={s.id} className="flex items-center gap-2 text-sm text-slate-200">
+                <label key={s.id} className="flex items-center gap-2 text-sm text-conteudo">
                   <input type="checkbox" aria-label={s.descricao}
                          checked={escolhidos.includes(s.id)} onChange={() => alternar(s)} />
-                  <span className="w-12 shrink-0 text-xs text-slate-500 tabular-nums">{s.codigo || '—'}</span>
+                  <span className="w-12 shrink-0 text-xs text-conteudo-muted tabular-nums">{s.codigo || '—'}</span>
                   {s.descricao}
                   {!s.ativo && (
-                    <span className="text-xs text-warning">(serviço desativado — desmarque para tirar do relatório)</span>
+                    <span className="text-xs text-on-tint-warning">(serviço desativado — desmarque para tirar do relatório)</span>
                   )}
                 </label>
               ))}
@@ -206,20 +206,20 @@ export function ManutencaoModal({ osId, onClose, onSalvo }: {
         </div>
 
         <div className="space-y-1">
-          <label htmlFor="manut-resumo" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+          <label htmlFor="manut-resumo" className="block text-xs font-semibold text-conteudo-muted uppercase tracking-wide">
             Resumo do serviço
           </label>
           <textarea id="manut-resumo" rows={6} value={resumo}
                     onChange={(e) => setResumo(e.target.value)}
-                    className="w-full rounded-lg bg-background border border-border px-3 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/40" />
+                    className="w-full rounded-lg bg-surface border border-borda-strong px-3 py-2 text-sm text-conteudo focus:outline-none focus-visible:ring-2 focus-visible:ring-action" />
           {resumoDesacoplado && (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-conteudo-muted">
               Você editou este texto — ele não acompanha mais os serviços escolhidos.
             </p>
           )}
         </div>
 
-        {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+        {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
       </form>
     </Modal>
   )

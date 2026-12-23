@@ -30,7 +30,7 @@ export function SemConsertoModal({ osId, onClose, onConcluido }: {
     }
   }
 
-  const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border border-border bg-background-elevated text-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/50'
+  const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border border-borda-strong bg-surface text-conteudo focus:outline-none focus-visible:ring-2 focus-visible:ring-action'
 
   return (
     <Modal
@@ -48,10 +48,10 @@ export function SemConsertoModal({ osId, onClose, onConcluido }: {
     >
       <form id="form-sem-conserto" className="space-y-4" onSubmit={submeter}>
         <div>
-          <label htmlFor="obs-sem-conserto" className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Justificativa</label>
+          <label htmlFor="obs-sem-conserto" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Justificativa</label>
           <textarea id="obs-sem-conserto" value={obs} onChange={(e) => setObs(e.target.value)} rows={3} className={inputClass} required />
         </div>
-        {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+        {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
       </form>
     </Modal>
   )

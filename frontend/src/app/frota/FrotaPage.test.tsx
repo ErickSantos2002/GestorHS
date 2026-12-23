@@ -63,7 +63,7 @@ describe('FrotaPage — aparelho inativo', () => {
     const linha = (await screen.findByText('Vencido Inativo')).closest('tr')
     const badge = within(linha!).getByText('Vencido')
     // tom neutral em vez de danger — o aparelho saiu de uso, nao e' fila de trabalho
-    expect(badge.className).not.toContain('text-danger')
+    expect(badge.className).not.toContain('text-on-tint-danger')
   })
 
   it('o filtro Aparelhos manda o parametro ativo na chamada', async () => {

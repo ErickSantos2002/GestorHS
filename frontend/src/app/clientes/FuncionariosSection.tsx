@@ -73,20 +73,20 @@ export function FuncionariosSection({ clienteId, podeEditar }: { clienteId: numb
   }
 
   return (
-    <div className="rounded-2xl bg-background-surface border border-border p-5 space-y-4">
+    <div className="rounded-xl bg-surface border border-borda p-5 space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-100">Funcionários</h2>
+        <h2 className="text-sm font-semibold text-conteudo-heading">Funcionários</h2>
         {podeEditar && <Button onClick={abrirNovo}>Novo funcionário</Button>}
       </div>
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
       {itens === null ? (
         <div className="flex justify-center py-8"><Spinner className="w-6 h-6" /></div>
       ) : itens.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhum funcionário.</p>
+        <p className="text-sm text-conteudo-muted">Nenhum funcionário.</p>
       ) : (
         <Table head={<><TH>Nome</TH><TH>Cargo</TH><TH>Setor</TH><TH>E-mail</TH>{podeEditar && <TH>Ações</TH>}</>}>
           {itens.map((fn) => (
-            <tr key={fn.id} className="hover:bg-background-elevated transition-colors">
+            <tr key={fn.id} className="hover:bg-surface-elevated transition-colors">
               <TD>{fn.nome ?? '—'}</TD>
               <TD>{fn.cargo ?? '—'}</TD>
               <TD>{nomeSetor(fn.setor)}</TD>
@@ -94,8 +94,8 @@ export function FuncionariosSection({ clienteId, podeEditar }: { clienteId: numb
               {podeEditar && (
                 <TD>
                   <div className="flex gap-3">
-                    <button onClick={() => abrirEdicao(fn)} className="text-xs text-primary hover:underline">Editar</button>
-                    <button onClick={() => excluir(fn)} className="text-xs text-danger hover:underline">Excluir</button>
+                    <button onClick={() => abrirEdicao(fn)} className="text-xs text-conteudo-link hover:underline">Editar</button>
+                    <button onClick={() => excluir(fn)} className="text-xs text-on-tint-danger hover:underline">Excluir</button>
                   </div>
                 </TD>
               )}
@@ -110,8 +110,8 @@ export function FuncionariosSection({ clienteId, podeEditar }: { clienteId: numb
           title={editandoId !== null ? 'Editar funcionário' : 'Novo funcionário'}
           footer={
             <>
-              <button type="button" onClick={() => setAberto(false)} className="flex-1 py-2.5 rounded-lg border border-border text-sm font-medium text-slate-400 hover:bg-background-elevated transition-colors">Cancelar</button>
-              <button type="submit" form="form-func" disabled={enviando} className="flex-1 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-600 disabled:opacity-50 transition-all">Salvar</button>
+              <button type="button" onClick={() => setAberto(false)} className="flex-1 py-2.5 rounded-lg border border-borda text-sm font-medium text-conteudo-muted hover:bg-surface-elevated transition-colors">Cancelar</button>
+              <button type="submit" form="form-func" disabled={enviando} className="flex-1 py-2.5 rounded-lg bg-action text-on-primary text-sm font-semibold hover:bg-action-hover disabled:opacity-50 transition-all">Salvar</button>
             </>
           }
         >
@@ -127,11 +127,11 @@ export function FuncionariosSection({ clienteId, podeEditar }: { clienteId: numb
             </Select>
             <Input id="f-email" label="E-mail" type="email" value={form.email ?? ''} onChange={(e) => set('email', e.target.value || null)} />
             <Input id="f-admissao" label="Admissão" type="date" value={form.admissao ?? ''} onChange={(e) => set('admissao', e.target.value || null)} />
-            <label className="flex items-center gap-2 text-sm text-slate-300">
-              <input type="checkbox" checked={form.ativo} onChange={(e) => set('ativo', e.target.checked)} className="accent-primary" />
+            <label className="flex items-center gap-2 text-sm text-conteudo">
+              <input type="checkbox" checked={form.ativo} onChange={(e) => set('ativo', e.target.checked)} className="accent-action" />
               Ativo
             </label>
-            {erroForm && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erroForm}</div>}
+            {erroForm && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erroForm}</div>}
           </form>
         </Modal>
       )}

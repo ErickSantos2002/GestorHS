@@ -20,14 +20,14 @@ export function CadastrosPage() {
   if (!isAdmin(user)) {
     return (
       <div className="px-4 md:px-6 py-6">
-        <p className="text-sm text-slate-400">Acesso restrito a administradores.</p>
+        <p className="text-sm text-conteudo-muted">Acesso restrito a administradores.</p>
       </div>
     )
   }
 
   return (
     <PageContainer>
-      <h1 className="text-2xl font-extrabold text-slate-100">Cadastros</h1>
+      <h1 className="text-2xl font-extrabold text-conteudo-heading">Cadastros</h1>
       <div className="flex flex-wrap gap-2">
         {ABAS.map((a) => (
           <button
@@ -35,14 +35,14 @@ export function CadastrosPage() {
             onClick={() => setAba(a)}
             className={cn(
               'text-xs px-3 py-1.5 rounded-full font-medium transition-all',
-              aba === a ? 'bg-primary/15 text-primary' : 'text-slate-500 hover:text-slate-300 hover:bg-background-elevated',
+              aba === a ? 'bg-action-tint text-action' : 'text-conteudo-muted hover:text-conteudo hover:bg-surface-elevated',
             )}
           >
             {a}
           </button>
         ))}
       </div>
-      <div className="rounded-2xl bg-background-surface border border-border p-5">
+      <div className="rounded-xl bg-surface border border-borda p-5">
         {aba === 'Setores' && <CadastroSimples<Setor> titulo="Setores" rotuloNovo="Novo setor" client={setoresApi} />}
         {aba === 'Marcas' && <CadastroSimples<Marca> titulo="Marcas" rotuloNovo="Nova marca" client={marcasApi} />}
         {aba === 'Grupos' && <GruposPanel />}

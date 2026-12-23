@@ -11,7 +11,7 @@ const ConsultaRoutes = lazy(() => import('./consulta/routes'))
 
 function FullScreenSpinner() {
   return (
-    <div className="flex h-screen items-center justify-center bg-background">
+    <div className="flex h-screen items-center justify-center bg-surface-base">
       <Spinner className="w-8 h-8" />
     </div>
   )

@@ -52,19 +52,19 @@ export function CertificadosGeraisTab() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-conteudo-muted">
         Certificados gerais (ex.: certificado de gás anual). Anexe o PDF, dê um nome e compartilhe o link/QR com o cliente — sem precisar de login.
       </p>
 
       {podeEditar && (
-        <div className="flex flex-wrap items-end gap-3 rounded-2xl bg-background-surface border border-border p-4">
+        <div className="flex flex-wrap items-end gap-3 rounded-xl bg-surface border border-borda p-4">
           <div className="flex-1 min-w-60">
-            <label className="block text-xs font-medium text-slate-400 mb-1">Nome</label>
+            <label className="block text-xs font-medium text-conteudo-muted mb-1">Nome</label>
             <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Certificado de Gás 2027"
-              className="w-full text-sm text-slate-200 bg-background-elevated border border-border rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/40 placeholder-slate-500" />
+              className="w-full text-sm text-conteudo bg-surface border border-borda-strong rounded-lg px-3 py-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-action placeholder:text-conteudo-muted" />
           </div>
           <label className="cursor-pointer shrink-0">
-            <span className="inline-flex items-center rounded-lg px-3 py-2.5 text-sm font-semibold bg-primary text-white hover:bg-primary-600 transition-colors">
+            <span className="inline-flex items-center rounded-lg px-3 py-2.5 text-sm font-semibold bg-action text-on-primary hover:bg-action-hover transition-colors">
               {enviando ? 'Enviando…' : 'Anexar PDF'}
             </span>
             <input type="file" accept="application/pdf" className="hidden" onChange={onEnviar} disabled={enviando} />
@@ -72,20 +72,20 @@ export function CertificadosGeraisTab() {
         </div>
       )}
 
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
 
       {itens === null ? (
         <div className="py-10 flex justify-center"><Spinner className="w-7 h-7" /></div>
       ) : itens.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhum certificado geral anexado.</p>
+        <p className="text-sm text-conteudo-muted">Nenhum certificado geral anexado.</p>
       ) : (
         <ul className="space-y-2">
           {itens.map((item) => (
-            <li key={item.id} className="rounded-2xl bg-background-surface border border-border p-4">
+            <li key={item.id} className="rounded-xl bg-surface border border-borda p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-sm font-semibold text-slate-100">{item.nome}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm font-semibold text-conteudo-heading">{item.nome}</p>
+                  <p className="text-xs text-conteudo-muted">
                     {item.data_upload ? new Date(item.data_upload).toLocaleDateString('pt-BR') : '—'}
                     {item.usuario_nome ? ` · ${item.usuario_nome}` : ''}
                   </p>
@@ -93,25 +93,25 @@ export function CertificadosGeraisTab() {
                 <div className="flex items-center gap-2">
                   {item.link ? (
                     <>
-                      <button onClick={() => copiar(item)} className="text-xs font-semibold text-primary hover:underline">
+                      <button onClick={() => copiar(item)} className="text-xs font-semibold text-conteudo-link hover:underline">
                         {copiado === item.id ? 'Copiado!' : 'Copiar link'}
                       </button>
-                      <button onClick={() => mostrarQr(item)} className="text-xs font-semibold text-primary hover:underline">
+                      <button onClick={() => mostrarQr(item)} className="text-xs font-semibold text-conteudo-link hover:underline">
                         {qr?.id === item.id ? 'Ocultar QR' : 'QR code'}
                       </button>
                     </>
                   ) : (
-                    <span className="text-xs text-slate-500">link público indisponível</span>
+                    <span className="text-xs text-conteudo-muted">link público indisponível</span>
                   )}
                   {podeEditar && (
-                    <button onClick={() => onExcluir(item.id)} className="text-xs font-semibold text-danger hover:underline">Excluir</button>
+                    <button onClick={() => onExcluir(item.id)} className="text-xs font-semibold text-on-tint-danger hover:underline">Excluir</button>
                   )}
                 </div>
               </div>
               {qr?.id === item.id && (
                 <div className="mt-3 flex flex-col items-center gap-2">
                   <img src={qr.url} alt={`QR de ${item.nome}`} className="rounded-lg bg-white p-2" width={200} height={200} />
-                  <a href={qr.url} download={`qr-${item.nome}.png`} className="text-xs font-semibold text-primary hover:underline">Baixar QR</a>
+                  <a href={qr.url} download={`qr-${item.nome}.png`} className="text-xs font-semibold text-conteudo-link hover:underline">Baixar QR</a>
                 </div>
               )}
             </li>

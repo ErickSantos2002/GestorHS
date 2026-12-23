@@ -100,7 +100,7 @@ describe('ClienteEquipamentosTab', () => {
     ], total: 1 })
     renderTab()
     const badge = await screen.findByText('Vencido')
-    expect(badge.className).not.toContain('text-danger')
+    expect(badge.className).not.toContain('text-on-tint-danger')
   })
 })
 

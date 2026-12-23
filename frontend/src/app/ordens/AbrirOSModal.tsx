@@ -24,8 +24,8 @@ import { hojeISO } from '../../lib/datas'
 // Rótulo de seção com ícone sutil
 function SectionLabel({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
-      <span className="text-slate-500">{icon}</span>
+    <div className="flex items-center gap-1.5 text-xs font-semibold text-conteudo-muted uppercase tracking-wide">
+      <span className="text-conteudo-muted">{icon}</span>
       {children}
     </div>
   )
@@ -34,8 +34,8 @@ function SectionLabel({ icon, children }: { icon: ReactNode; children: ReactNode
 // Rótulo de campo com ícone
 function FieldLabel({ htmlFor, icon, children }: { htmlFor?: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <label htmlFor={htmlFor} className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">
-      <span className="text-slate-500">{icon}</span>
+    <label htmlFor={htmlFor} className="flex items-center gap-1.5 text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">
+      <span className="text-conteudo-muted">{icon}</span>
       {children}
     </label>
   )
@@ -133,12 +133,12 @@ export function AbrirOSModal({ equipamentoClienteId, osAtual, onClose, caixa, on
       <div>
         {/* Cabeçalho do corpo */}
         <div className="flex items-center gap-3 mb-5">
-          <div className="grid place-items-center w-10 h-10 rounded-xl bg-primary/15 text-primary shrink-0">
+          <div className="grid place-items-center w-10 h-10 rounded-xl bg-action-tint text-action shrink-0">
             <IconOrdens className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-slate-200 leading-tight">Recebimento do equipamento</p>
-            <p className="text-xs text-slate-500 mt-0.5">Registre os dados de entrada da OS.</p>
+            <p className="text-sm font-semibold text-conteudo leading-tight">Recebimento do equipamento</p>
+            <p className="text-xs text-conteudo-muted mt-0.5">Registre os dados de entrada da OS.</p>
           </div>
         </div>
 
@@ -168,7 +168,7 @@ export function AbrirOSModal({ equipamentoClienteId, osAtual, onClose, caixa, on
                 Caixa
               </FieldLabel>
               {!caixaTravada && (
-                <label className="flex items-center gap-2 text-sm text-slate-300 mb-2 cursor-pointer">
+                <label className="flex items-center gap-2 text-sm text-conteudo mb-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={usarCaixaExistente}
@@ -178,23 +178,23 @@ export function AbrirOSModal({ equipamentoClienteId, osAtual, onClose, caixa, on
                 </label>
               )}
               {!caixaTravada && !usarCaixaExistente ? (
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-conteudo-muted">
                   Uma caixa nova será criada com esta OS dentro, e receberá o próximo número disponível.
                 </p>
               ) : caixaTravada ? (
-                <div className="inline-flex items-center gap-2 rounded-full bg-primary/15 text-primary border border-primary/40 px-3 py-1.5 text-sm font-semibold">
+                <div className="inline-flex items-center gap-2 rounded-full bg-tint-primary text-on-tint-primary border border-action-tint-border px-3 py-1.5 text-sm font-semibold">
                   <IconCaixas className="w-4 h-4" />
                   Caixa #{caixa}
                 </div>
               ) : caixaId ? (
-                <div className="flex items-center justify-between rounded-lg border border-border bg-background-elevated px-3 py-2.5 text-sm">
-                  <span className="inline-flex items-center gap-2 font-semibold text-slate-200">
-                    <IconCaixas className="w-4 h-4 text-primary" />
+                <div className="flex items-center justify-between rounded-lg border border-borda bg-surface-elevated px-3 py-2.5 text-sm">
+                  <span className="inline-flex items-center gap-2 font-semibold text-conteudo">
+                    <IconCaixas className="w-4 h-4 text-action" />
                     Caixa #{caixaId}
                   </span>
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-danger transition-colors"
+                    className="inline-flex items-center gap-1 text-xs text-conteudo-muted hover:text-on-tint-danger transition-colors"
                     onClick={() => setCaixaId(null)}
                   >
                     <IconX className="w-3.5 h-3.5" /> remover
@@ -203,7 +203,7 @@ export function AbrirOSModal({ equipamentoClienteId, osAtual, onClose, caixa, on
               ) : (
                 <div>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-conteudo-muted pointer-events-none">
                       <IconSearch className="w-4 h-4" />
                     </span>
                     <input
@@ -211,22 +211,22 @@ export function AbrirOSModal({ equipamentoClienteId, osAtual, onClose, caixa, on
                       value={caixaQ}
                       onChange={(e) => setCaixaQ(e.target.value)}
                       placeholder="Buscar por nº/descrição"
-                      className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-border bg-background-elevated text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-colors"
+                      className="w-full pl-9 pr-3 py-2.5 text-sm rounded-lg border border-borda-strong bg-surface text-conteudo-heading placeholder:text-conteudo-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-action focus:border-transparent transition-colors"
                     />
                   </div>
                   {caixaResultados.length > 0 && (
-                    <ul className="mt-1.5 divide-y divide-border rounded-lg border border-border overflow-hidden">
+                    <ul className="mt-1.5 divide-y divide-borda rounded-lg border border-borda overflow-hidden">
                       {caixaResultados.map((c) => (
                         <li key={c.id}>
                           <button
                             type="button"
-                            className="w-full flex items-center gap-2.5 text-left px-3 py-2.5 text-sm hover:bg-background-elevated transition-colors"
+                            className="w-full flex items-center gap-2.5 text-left px-3 py-2.5 text-sm hover:bg-surface-elevated transition-colors"
                             onClick={() => { setCaixaId(c.id); setCaixaResultados([]); setCaixaQ('') }}
                           >
-                            <IconCaixas className="w-4 h-4 text-slate-500 shrink-0" />
+                            <IconCaixas className="w-4 h-4 text-conteudo-muted shrink-0" />
                             <span className="min-w-0">
-                              <span className="font-semibold text-slate-200">#{c.id}</span>
-                              {c.obs && <span className="block text-xs text-slate-500 truncate">{c.obs}</span>}
+                              <span className="font-semibold text-conteudo">#{c.id}</span>
+                              {c.obs && <span className="block text-xs text-conteudo-muted truncate">{c.obs}</span>}
                             </span>
                           </button>
                         </li>
@@ -248,7 +248,7 @@ export function AbrirOSModal({ equipamentoClienteId, osAtual, onClose, caixa, on
           </section>
 
           {/* Seção: Acessórios */}
-          <section className="space-y-4 border-t border-border pt-5">
+          <section className="space-y-4 border-t border-borda pt-5">
             <SectionLabel icon={<IconTag className="w-3.5 h-3.5" />}>Acessórios que vieram com o aparelho</SectionLabel>
 
             <div>
@@ -262,10 +262,10 @@ export function AbrirOSModal({ equipamentoClienteId, osAtual, onClose, caixa, on
                       aria-pressed={ativo}
                       onClick={() => toggleChecklist(item.id)}
                       className={
-                        'rounded-full px-3 py-1.5 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 ' +
+                        'rounded-full px-3 py-1.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-action ' +
                         (ativo
-                          ? 'bg-primary/15 text-primary border border-primary/40'
-                          : 'border border-border text-slate-400 hover:bg-background-elevated hover:text-slate-200')
+                          ? 'bg-action-tint text-action border border-action-tint-border'
+                          : 'border border-borda text-conteudo-muted hover:bg-surface-elevated hover:text-conteudo')
                       }
                     >
                       {item.label}
@@ -288,7 +288,7 @@ export function AbrirOSModal({ equipamentoClienteId, osAtual, onClose, caixa, on
           </section>
 
           {/* Seção: Observações */}
-          <section className="space-y-2 border-t border-border pt-5">
+          <section className="space-y-2 border-t border-borda pt-5">
             <SectionLabel icon={<IconNote className="w-3.5 h-3.5" />}>Observações</SectionLabel>
             <textarea
               id="obs"
@@ -296,12 +296,12 @@ export function AbrirOSModal({ equipamentoClienteId, osAtual, onClose, caixa, on
               onChange={(e) => setObs(e.target.value)}
               rows={3}
               placeholder="Anote detalhes do recebimento (opcional)"
-              className="w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-background-elevated text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-colors resize-none"
+              className="w-full px-3 py-2.5 text-sm rounded-lg border border-borda-strong bg-surface text-conteudo-heading placeholder:text-conteudo-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-action focus:border-transparent transition-colors resize-none"
             />
           </section>
 
           {erro && (
-            <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger space-y-2">
+            <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger space-y-2">
               <p className="flex items-start gap-2">
                 <IconAlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                 <span>{erro}</span>
@@ -310,7 +310,7 @@ export function AbrirOSModal({ equipamentoClienteId, osAtual, onClose, caixa, on
                 <button
                   type="button"
                   onClick={() => navigate(`/app/ordens/${osAtivaId}`)}
-                  className="ml-6 text-xs font-semibold text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-primary/50 rounded"
+                  className="ml-6 text-xs font-semibold text-conteudo-link hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded"
                 >
                   Ver OS atual
                 </button>

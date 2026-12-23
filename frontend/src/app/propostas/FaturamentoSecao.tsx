@@ -11,10 +11,10 @@ const MSG_ORFA = 'O cadastro de faturamento não existe mais — escolha outro o
 function Resumo({ copia, children }: { copia: ResumoFaturamento; children?: ReactNode }) {
   const cidade = copia.municipio ? `${copia.municipio}/${copia.estado ?? ''}` : null
   return (
-    <div className="flex items-start justify-between gap-3 rounded-lg border border-border bg-background-elevated/40 px-4 py-3">
+    <div className="flex items-start justify-between gap-3 rounded-lg border border-borda bg-surface-elevated px-4 py-3">
       <div className="min-w-0">
-        <p className="truncate font-semibold text-slate-100">{copia.nome ?? 'Sem nome'}</p>
-        <p className="text-xs text-slate-500">
+        <p className="truncate font-semibold text-conteudo-heading">{copia.nome ?? 'Sem nome'}</p>
+        <p className="text-xs text-conteudo-muted">
           {[copia.documento ? formatarDocumento(copia.documento) : null, cidade].filter(Boolean).join(' · ')}
         </p>
       </div>
@@ -57,19 +57,19 @@ export function FaturamentoSecao({ ligado, valor, copia, orfa, destinatario, onL
 
   return (
     <div className="space-y-3">
-      <label className="flex items-center gap-2 text-sm text-slate-300 pt-1 cursor-pointer">
+      <label className="flex items-center gap-2 text-sm text-conteudo pt-1 cursor-pointer">
         <input
           type="checkbox"
           checked={ligado}
           onChange={(e) => { setRecusado(null); onLigar(e.target.checked) }}
-          className="h-4 w-4 rounded border-border text-primary focus:ring-primary/50"
+          className="h-4 w-4 accent-action"
         />
         Faturar em outro CNPJ
       </label>
       {ligado && (
         <div className="space-y-2">
           {orfa && (
-            <p className="rounded-lg border border-warning/40 bg-warning/5 px-3 py-2 text-xs text-warning">{MSG_ORFA}</p>
+            <p className="rounded-lg border border-warning/40 bg-tint-warning px-3 py-2 text-xs text-on-tint-warning">{MSG_ORFA}</p>
           )}
           {valor != null && copia ? (
             <Resumo copia={copia}>
@@ -82,7 +82,7 @@ export function FaturamentoSecao({ ligado, valor, copia, orfa, destinatario, onL
                 onEscolher={escolher}
                 placeholder="Buscar o cadastro de faturamento por nome, CNPJ ou CPF"
               />
-              {mostrarRecusa && <p className="text-xs font-medium text-danger">{MSG_FATURAMENTO_PROPRIO}</p>}
+              {mostrarRecusa && <p className="text-xs font-medium text-on-tint-danger">{MSG_FATURAMENTO_PROPRIO}</p>}
             </>
           )}
         </div>

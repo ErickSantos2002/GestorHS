@@ -67,7 +67,7 @@ export function CobrancaPage() {
 
   return (
     <PageContainer>
-      <h1 className="text-2xl font-extrabold text-slate-100">Cobrança</h1>
+      <h1 className="text-2xl font-extrabold text-conteudo-heading">Cobrança</h1>
 
       <SearchBar
         value={termo}
@@ -75,19 +75,19 @@ export function CobrancaPage() {
         onSubmit={onBuscar}
         placeholder="Buscar cliente"
         abaixo={
-          <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
-            <input type="checkbox" checked={ocultar} onChange={(e) => { setOffset(0); setOcultar(e.target.checked) }} className="accent-primary" />
+          <label className="flex items-center gap-2 text-sm text-conteudo cursor-pointer">
+            <input type="checkbox" checked={ocultar} onChange={(e) => { setOffset(0); setOcultar(e.target.checked) }} className="accent-action" />
             Ocultar contatados (30 dias)
           </label>
         }
       />
 
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
 
       {itens === null ? (
         <div className="flex justify-center py-12"><Spinner className="w-8 h-8" /></div>
       ) : itens.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhum cliente com pendências.</p>
+        <p className="text-sm text-conteudo-muted">Nenhum cliente com pendências.</p>
       ) : (
         <>
           <Table
@@ -95,7 +95,7 @@ export function CobrancaPage() {
             footer={<PaginationOffset offset={offset} limit={LIMITE} total={total} onOffsetChange={setOffset} itemLabel="clientes" />}
           >
             {itens.map((i) => (
-              <tr key={i.cliente} className="hover:bg-background-elevated transition-colors">
+              <tr key={i.cliente} className="hover:bg-surface-elevated transition-colors">
                 <TD>{i.cliente_nome ?? `#${i.cliente}`}</TD>
                 <TD>{i.vencidos > 0 ? <Badge tone="danger">{String(i.vencidos)}</Badge> : '—'}</TD>
                 <TD>{i.vencendo > 0 ? <Badge tone="warning">{String(i.vencendo)}</Badge> : '—'}</TD>

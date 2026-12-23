@@ -31,26 +31,26 @@ export function ResumoPorModelo() {
   }
 
   return (
-    <section className="rounded-xl border border-border bg-background-card">
+    <section className="rounded-xl border border-borda bg-surface">
       <button
         type="button"
         onClick={alternar}
         aria-expanded={aberto}
-        className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-slate-200"
+        className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-conteudo"
       >
         Aparelhos por modelo
-        <IconChevronDown className={cn('w-4 h-4 text-slate-500 transition-transform', aberto && 'rotate-180')} />
+        <IconChevronDown className={cn('w-4 h-4 text-conteudo-muted transition-transform', aberto && 'rotate-180')} />
       </button>
       {aberto && (
         <div className="px-4 pb-4">
-          <p className="text-xs text-slate-500 mb-2">
+          <p className="text-xs text-conteudo-muted mb-2">
             Conta só aparelhos ativos, sem o estoque da HS. A lista de aparelhos mostra também os inativos e o estoque.
           </p>
-          {erro && <p className="text-sm text-danger mb-2">{erro}</p>}
+          {erro && <p className="text-sm text-on-tint-danger mb-2">{erro}</p>}
           {linhas === null ? (
             <div className="flex justify-center py-6"><Spinner className="w-6 h-6" /></div>
           ) : linhas.length === 0 ? (
-            !erro && <p className="text-sm text-slate-500">Nenhum aparelho ativo.</p>
+            !erro && <p className="text-sm text-conteudo-muted">Nenhum aparelho ativo.</p>
           ) : (
             <Table head={<><TH>Modelo</TH><TH>Aparelhos ativos</TH><TH>Clientes</TH><TH>Ver</TH></>}>
               {linhas.map((l) => (
@@ -60,8 +60,8 @@ export function ResumoPorModelo() {
                   <TD>{l.clientes}</TD>
                   <TD>
                     <div className="flex gap-3 text-xs font-semibold">
-                      <Link className="text-primary hover:underline" to={`/app/equipamentos?equipamento=${l.equipamento}`}>Ver aparelhos</Link>
-                      <Link className="text-primary hover:underline" to={`/app/clientes?equipamento=${l.equipamento}`}>Ver clientes</Link>
+                      <Link className="text-conteudo-link hover:underline" to={`/app/equipamentos?equipamento=${l.equipamento}`}>Ver aparelhos</Link>
+                      <Link className="text-conteudo-link hover:underline" to={`/app/clientes?equipamento=${l.equipamento}`}>Ver clientes</Link>
                     </div>
                   </TD>
                 </tr>

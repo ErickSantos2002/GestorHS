@@ -102,7 +102,7 @@ export function CertificadoAvulsoModal({ onClose, onGerado }: {
     }
   }
 
-  const secao = 'text-xs font-semibold text-slate-500 uppercase tracking-wide'
+  const secao = 'text-xs font-semibold text-conteudo-muted uppercase tracking-wide'
 
   return (
     <Modal
@@ -112,8 +112,8 @@ export function CertificadoAvulsoModal({ onClose, onGerado }: {
       title="Gerar certificado em branco"
       footer={
         <>
-          <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-lg border border-border text-sm font-medium text-slate-400 hover:bg-background-elevated transition-colors">Cancelar</button>
-          <button type="submit" form="form-gerar-cert-avulso" disabled={enviando || carregando || !template} className="flex-1 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-600 disabled:opacity-50 transition-all">Gerar</button>
+          <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-lg border border-borda text-sm font-medium text-conteudo-muted hover:bg-surface-elevated transition-colors">Cancelar</button>
+          <button type="submit" form="form-gerar-cert-avulso" disabled={enviando || carregando || !template} className="flex-1 py-2.5 rounded-lg bg-action text-on-primary text-sm font-semibold hover:bg-action-hover disabled:opacity-50 transition-all">Gerar</button>
         </>
       }
     >
@@ -184,7 +184,7 @@ export function CertificadoAvulsoModal({ onClose, onGerado }: {
                 const fora = previa?.fora_da_faixa[i] ?? false
                 return (
                   <Input key={i} id={`t${i + 1}`} label={`Teste ${i + 1}`} value={valor}
-                    className={fora ? 'border-red-500 focus:border-red-500' : undefined}
+                    className={fora ? 'border-danger focus:border-danger' : undefined}
                     onChange={(e) => setTeste[i](e.target.value)} />
                 )
               })}
@@ -193,7 +193,7 @@ export function CertificadoAvulsoModal({ onClose, onGerado }: {
             <PainelCalculoCertificado previa={previa} padroes={padroes} padrao={padrao} />
           </div>
 
-          {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+          {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
         </form>
       )}
     </Modal>

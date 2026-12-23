@@ -28,11 +28,11 @@ export function VisualizarPropostaModal({ propostaId, propostaNumero, onClose }:
   return (
     <Modal open onClose={onClose} title={`Proposta${propostaNumero != null ? ` #${propostaNumero}` : ''}`} size="5xl">
       {erro ? (
-        <p className="text-sm text-danger">{erro}</p>
+        <p className="text-sm text-on-tint-danger">{erro}</p>
       ) : !url ? (
         <div className="flex justify-center py-12"><Spinner className="w-8 h-8" /></div>
       ) : (
-        <iframe src={url} title={`Proposta ${propostaNumero ?? ''}`} className="w-full h-[75vh] rounded-lg border border-border bg-white" />
+        <iframe src={url} title={`Proposta ${propostaNumero ?? ''}`} className="w-full h-[75vh] rounded-lg border border-borda bg-white" />
       )}
     </Modal>
   )

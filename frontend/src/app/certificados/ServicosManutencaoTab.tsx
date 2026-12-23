@@ -100,27 +100,27 @@ export function ServicosManutencaoTab() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-slate-100">Serviços de manutenção</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="text-sm font-semibold text-conteudo-heading">Serviços de manutenção</h2>
+          <p className="text-xs text-conteudo-muted mt-0.5">
             O relatório de manutenção só aceita serviços desta lista. O resumo padrão é a frase que entra no "Resumo do Serviço".
           </p>
         </div>
         {podeEditar && <Button onClick={abrirNovo}>Novo serviço</Button>}
       </div>
 
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
 
       {itens === null ? (
         <div className="flex justify-center py-12"><Spinner className="w-8 h-8" /></div>
       ) : itens.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhum serviço cadastrado ainda.</p>
+        <p className="text-sm text-conteudo-muted">Nenhum serviço cadastrado ainda.</p>
       ) : (
         <Table head={<><TH>Código</TH><TH>Serviço</TH><TH>Resumo padrão</TH><TH>Situação</TH><TH> </TH></>}>
           {itens.map((s) => (
-            <tr key={s.id} className="hover:bg-background-elevated transition-colors">
-              <TD><span className="text-slate-500">{s.codigo || '—'}</span></TD>
+            <tr key={s.id} className="hover:bg-surface-elevated transition-colors">
+              <TD><span className="text-conteudo-muted">{s.codigo || '—'}</span></TD>
               <TD>{s.descricao}</TD>
-              <TD><span className="text-slate-400">{s.resumo_padrao || '—'}</span></TD>
+              <TD><span className="text-conteudo-muted">{s.resumo_padrao || '—'}</span></TD>
               <TD>{s.ativo ? <Badge tone="success">Ativo</Badge> : <Badge tone="neutral">Inativo</Badge>}</TD>
               <TD>
                 <IconButtonGroup>
@@ -160,20 +160,20 @@ export function ServicosManutencaoTab() {
             <Input id="serv-descricao" label="Descrição" value={descricao}
                    onChange={(e) => setDescricao(e.target.value)} maxLength={200} />
             <div className="space-y-1">
-              <label htmlFor="serv-resumo" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide">
+              <label htmlFor="serv-resumo" className="block text-xs font-semibold text-conteudo-muted uppercase tracking-wide">
                 Resumo padrão
               </label>
               <textarea id="serv-resumo" rows={4} value={resumoPadrao}
                         onChange={(e) => setResumoPadrao(e.target.value)}
-                        className="w-full rounded-lg bg-background border border-border px-3 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/40" />
+                        className="w-full rounded-lg bg-surface border border-borda-strong px-3 py-2 text-sm text-conteudo focus:outline-none focus-visible:ring-2 focus-visible:ring-action" />
             </div>
             {editando && (
-              <label className="flex items-center gap-2 text-sm text-slate-300">
+              <label className="flex items-center gap-2 text-sm text-conteudo">
                 <input type="checkbox" checked={ativo} onChange={(e) => setAtivo(e.target.checked)} />
                 Ativo
               </label>
             )}
-            {erroForm && <p className="text-sm text-danger">{erroForm}</p>}
+            {erroForm && <p className="text-sm text-on-tint-danger">{erroForm}</p>}
           </form>
         </Modal>
       )}

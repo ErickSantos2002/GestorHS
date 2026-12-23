@@ -52,28 +52,28 @@ export function ImagensTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">Imagens disponíveis para usar nos certificados (cole a URL no HTML do modelo).</p>
+        <p className="text-sm text-conteudo-muted">Imagens disponíveis para usar nos certificados (cole a URL no HTML do modelo).</p>
         {podeEditar && (
           <label className="cursor-pointer shrink-0">
-            <span className="inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-semibold bg-primary text-white hover:bg-primary-600 transition-colors">
+            <span className="inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-semibold bg-action text-on-primary hover:bg-action-hover transition-colors">
               {enviando ? 'Enviando…' : 'Enviar imagem'}
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={onEnviar} disabled={enviando} />
           </label>
         )}
       </div>
-      {erro && <p className="text-sm text-danger">{erro}</p>}
+      {erro && <p className="text-sm text-on-tint-danger">{erro}</p>}
       {itens === null ? <div className="py-10 flex justify-center"><Spinner className="w-7 h-7" /></div> : itens.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhuma imagem.</p>
+        <p className="text-sm text-conteudo-muted">Nenhuma imagem.</p>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
           {itens.map((img) => (
-            <div key={img.id} className="rounded-xl border border-border bg-background-surface p-3 space-y-2">
+            <div key={img.id} className="rounded-xl border border-borda bg-surface p-3 space-y-2">
               <img src={apiBase() + img.url} alt={img.nome ?? 'imagem'} className="w-full h-28 object-contain bg-white rounded-lg" />
-              <p className="text-xs text-slate-300 truncate">{img.nome ?? img.arquivo}</p>
+              <p className="text-xs text-conteudo truncate">{img.nome ?? img.arquivo}</p>
               <div className="flex gap-2 items-center">
-                <button onClick={() => copiar(img)} className="text-xs text-primary hover:underline">{copiada === img.id ? 'Copiado!' : 'Copiar URL'}</button>
-                {podeEditar && <button onClick={() => onExcluir(img.id)} className="text-xs text-danger hover:underline ml-auto">Excluir</button>}
+                <button onClick={() => copiar(img)} className="text-xs text-conteudo-link hover:underline">{copiada === img.id ? 'Copiado!' : 'Copiar URL'}</button>
+                {podeEditar && <button onClick={() => onExcluir(img.id)} className="text-xs text-on-tint-danger hover:underline ml-auto">Excluir</button>}
               </div>
             </div>
           ))}

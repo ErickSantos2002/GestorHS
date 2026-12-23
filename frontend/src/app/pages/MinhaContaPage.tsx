@@ -34,9 +34,9 @@ export function MinhaContaPage() {
 
   return (
     <PageContainer>
-      <h1 className="text-2xl font-extrabold text-slate-100 mb-6">Minha conta</h1>
-      <div className="rounded-2xl bg-background-surface border border-border p-6 max-w-md">
-        <h2 className="text-sm font-semibold text-slate-100 mb-4">Trocar senha</h2>
+      <h1 className="text-2xl font-extrabold text-conteudo-heading mb-6">Minha conta</h1>
+      <div className="rounded-xl bg-surface border border-borda p-6 max-w-md">
+        <h2 className="text-sm font-semibold text-conteudo-heading mb-4">Trocar senha</h2>
         <form className="space-y-4" onSubmit={onSubmit}>
           <Input id="atual" label="Senha atual" type="password" value={atual} onChange={(e) => setAtual(e.target.value)} required />
           <Input id="nova" label="Nova senha (mín. 8)" type="password" value={nova} onChange={(e) => setNova(e.target.value)} required minLength={8} />
@@ -54,7 +54,7 @@ export function MinhaContaPage() {
               className={
                 msg.tipo === 'ok'
                   ? 'rounded-lg bg-tint-success border border-success/30 px-3 py-2.5 text-sm text-on-tint-success'
-                  : 'rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger'
+                  : 'rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger'
               }
             >
               {msg.texto}
@@ -63,7 +63,7 @@ export function MinhaContaPage() {
           <button
             type="submit"
             disabled={enviando}
-            className="w-full py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-600 disabled:opacity-60 transition-all"
+            className="w-full py-2.5 rounded-lg bg-action text-on-primary text-sm font-semibold hover:bg-action-hover disabled:opacity-60 transition-all"
           >
             Salvar
           </button>

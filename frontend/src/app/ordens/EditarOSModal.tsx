@@ -18,8 +18,8 @@ import { ordensApi, CHECKLIST_ACESSORIOS, CONDICOES_CHEGADA, type TipoServico, t
 // Rótulo de seção com ícone sutil
 function SectionLabel({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
-      <span className="text-slate-500">{icon}</span>
+    <div className="flex items-center gap-1.5 text-xs font-semibold text-conteudo-muted uppercase tracking-wide">
+      <span className="text-conteudo-muted">{icon}</span>
       {children}
     </div>
   )
@@ -28,8 +28,8 @@ function SectionLabel({ icon, children }: { icon: ReactNode; children: ReactNode
 // Rótulo de campo com ícone
 function FieldLabel({ htmlFor, icon, children }: { htmlFor?: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <label htmlFor={htmlFor} className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">
-      <span className="text-slate-500">{icon}</span>
+    <label htmlFor={htmlFor} className="flex items-center gap-1.5 text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">
+      <span className="text-conteudo-muted">{icon}</span>
       {children}
     </label>
   )
@@ -94,12 +94,12 @@ export function EditarOSModal({ os, onClose, onSalvo }: {
       <div>
         {/* Cabeçalho do corpo */}
         <div className="flex items-center gap-3 mb-5">
-          <div className="grid place-items-center w-10 h-10 rounded-xl bg-primary/15 text-primary shrink-0">
+          <div className="grid place-items-center w-10 h-10 rounded-xl bg-action-tint text-action shrink-0">
             <IconOrdens className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-slate-200 leading-tight">Recebimento do equipamento</p>
-            <p className="text-xs text-slate-500 mt-0.5">Ajuste os dados de entrada da OS #{os.id}.</p>
+            <p className="text-sm font-semibold text-conteudo leading-tight">Recebimento do equipamento</p>
+            <p className="text-xs text-conteudo-muted mt-0.5">Ajuste os dados de entrada da OS #{os.id}.</p>
           </div>
         </div>
 
@@ -134,7 +134,7 @@ export function EditarOSModal({ os, onClose, onSalvo }: {
           </section>
 
           {/* Seção: Acessórios */}
-          <section className="space-y-4 border-t border-border pt-5">
+          <section className="space-y-4 border-t border-borda pt-5">
             <SectionLabel icon={<IconTag className="w-3.5 h-3.5" />}>Acessórios que vieram com o aparelho</SectionLabel>
 
             <div>
@@ -148,10 +148,10 @@ export function EditarOSModal({ os, onClose, onSalvo }: {
                       aria-pressed={ativo}
                       onClick={() => toggleChecklist(item.id)}
                       className={
-                        'rounded-full px-3 py-1.5 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 ' +
+                        'rounded-full px-3 py-1.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-action ' +
                         (ativo
-                          ? 'bg-primary/15 text-primary border border-primary/40'
-                          : 'border border-border text-slate-400 hover:bg-background-elevated hover:text-slate-200')
+                          ? 'bg-action-tint text-action border border-action-tint-border'
+                          : 'border border-borda text-conteudo-muted hover:bg-surface-elevated hover:text-conteudo')
                       }
                     >
                       {item.label}
@@ -174,7 +174,7 @@ export function EditarOSModal({ os, onClose, onSalvo }: {
           </section>
 
           {/* Seção: Observações */}
-          <section className="space-y-2 border-t border-border pt-5">
+          <section className="space-y-2 border-t border-borda pt-5">
             <FieldLabel htmlFor="editar-obs" icon={<IconNote className="w-3.5 h-3.5" />}>Observações</FieldLabel>
             <textarea
               id="editar-obs"
@@ -182,12 +182,12 @@ export function EditarOSModal({ os, onClose, onSalvo }: {
               onChange={(e) => setObs(e.target.value)}
               rows={3}
               placeholder="Anote detalhes do recebimento (opcional)"
-              className="w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-background-elevated text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-colors resize-none"
+              className="w-full px-3 py-2.5 text-sm rounded-lg border border-borda-strong bg-surface text-conteudo-heading placeholder:text-conteudo-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-action focus:border-transparent transition-colors resize-none"
             />
           </section>
 
           {erro && (
-            <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">
+            <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">
               <p className="flex items-start gap-2">
                 <IconAlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                 <span>{erro}</span>

@@ -16,7 +16,7 @@ export function useCliente() { return useOutletContext<ClienteCtx>() }
 
 const abaCls = ({ isActive }: { isActive: boolean }) =>
   cn('text-xs px-3 py-1.5 rounded-full font-medium transition-all',
-    isActive ? 'bg-primary/15 text-primary' : 'text-slate-500 hover:text-slate-300 hover:bg-background-elevated')
+    isActive ? 'bg-action-tint text-action' : 'text-conteudo-muted hover:text-conteudo hover:bg-surface-elevated')
 
 export function ClienteLayout() {
   const { id } = useParams()
@@ -51,7 +51,7 @@ export function ClienteLayout() {
   }
 
   if (erro && !cliente) {
-    return <PageContainer><div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div></PageContainer>
+    return <PageContainer><div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div></PageContainer>
   }
   if (!cliente) {
     return <div className="flex justify-center py-16"><Spinner className="w-8 h-8" /></div>
@@ -61,7 +61,7 @@ export function ClienteLayout() {
     <PageContainer>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-extrabold text-slate-100">{cliente.nome || 'Cliente'}</h1>
+          <h1 className="text-2xl font-extrabold text-conteudo-heading">{cliente.nome || 'Cliente'}</h1>
           <SeloTiny tiny_id={cliente.tiny_id} tiny_status={cliente.tiny_status} tiny_erro={cliente.tiny_erro} />
         </div>
         {!noDetalhe && (
@@ -78,7 +78,7 @@ export function ClienteLayout() {
         <NavLink to="historico" className={abaCls}>Histórico</NavLink>
       </div>
 
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
 
       <Outlet context={{ cliente, recarregar } satisfies ClienteCtx} />
     </PageContainer>

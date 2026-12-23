@@ -25,18 +25,18 @@ import { PageContainer, DetailGrid, DetailMain, DetailAside } from '../../compon
 function Campo({ label, valor }: { label: ReactNode; valor: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] font-medium text-slate-500 uppercase tracking-wide">{label}</dt>
-      <dd className="text-sm text-slate-200 mt-0.5 wrap-break-word">{valor ?? '—'}</dd>
+      <dt className="text-xs font-medium text-conteudo-muted uppercase tracking-wide">{label}</dt>
+      <dd className="text-sm text-conteudo mt-0.5 wrap-break-word">{valor ?? '—'}</dd>
     </div>
   )
 }
 
 function Secao({ icon, titulo, acao, children }: { icon: ReactNode; titulo: string; acao?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-2xl bg-background-surface border border-border p-5 space-y-4">
+    <section className="rounded-xl bg-surface border border-borda p-5 space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-          <span className="text-slate-500">{icon}</span>
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-conteudo-heading">
+          <span className="text-conteudo-muted">{icon}</span>
           {titulo}
         </h2>
         {acao}
@@ -54,7 +54,7 @@ function GarantiaBadge({ item }: { item: GarantiaItem }) {
 function FaseStepper({ faseAtual, cor }: { faseAtual: number | null; cor: string | null }) {
   if (faseAtual === 9) {
     return (
-      <div className="inline-flex items-center gap-2 rounded-lg bg-danger/10 border border-danger/30 px-3 py-2 text-sm font-semibold text-danger">
+      <div className="inline-flex items-center gap-2 rounded-lg bg-tint-danger border border-danger/30 px-3 py-2 text-sm font-semibold text-on-tint-danger">
         <IconX className="w-4 h-4" />
         OS cancelada
       </div>
@@ -66,7 +66,7 @@ function FaseStepper({ faseAtual, cor }: { faseAtual: number | null; cor: string
       {FLUXO_FASES.map((f, i) => {
         const done = posAtual > -1 && i < posAtual
         const atual = i === posAtual
-        const corAtual = cor ? `#${cor}` : '#10b981'
+        const corAtual = cor ? `#${cor}` : 'var(--action)'
         return (
           <div key={f.id} className="flex items-start min-w-0 flex-1">
             <div className="flex flex-col items-center gap-1.5 min-w-16">
@@ -74,21 +74,21 @@ function FaseStepper({ faseAtual, cor }: { faseAtual: number | null; cor: string
                 className={
                   'grid place-items-center w-8 h-8 rounded-full text-xs font-bold shrink-0 transition-colors ' +
                   (done
-                    ? 'bg-primary text-white'
+                    ? 'bg-action text-on-primary'
                     : atual
-                      ? 'text-white'
-                      : 'border border-border text-slate-600')
+                      ? (cor ? 'text-white' : 'text-on-primary')
+                      : 'border border-borda text-conteudo-muted')
                 }
                 style={atual ? { backgroundColor: corAtual } : undefined}
               >
                 {done ? <IconCheck className="w-4 h-4" /> : i + 1}
               </div>
-              <span className={'text-[11px] text-center leading-tight ' + (atual ? 'text-slate-200 font-semibold' : done ? 'text-slate-400' : 'text-slate-600')}>
+              <span className={'text-xs text-center leading-tight ' + (atual ? 'text-conteudo font-semibold' : 'text-conteudo-muted')}>
                 {f.nome}
               </span>
             </div>
             {i < FLUXO_FASES.length - 1 && (
-              <div className={'h-0.5 flex-1 mt-4 mx-1 rounded-full ' + (i < posAtual ? 'bg-primary' : 'bg-border')} />
+              <div className={'h-0.5 flex-1 mt-4 mx-1 rounded-full ' + (i < posAtual ? 'bg-action' : 'bg-borda')} />
             )}
           </div>
         )
@@ -177,7 +177,7 @@ export function OrdemDetailPage() {
   if (erro || !os)
     return (
       <div className="px-4 md:px-6 py-6 space-y-4">
-        <p className="text-sm text-danger">{erro || 'OS não encontrada'}</p>
+        <p className="text-sm text-on-tint-danger">{erro || 'OS não encontrada'}</p>
         <Button variant="secondary" onClick={() => navigate('/app/ordens')}>Voltar</Button>
       </div>
     )
@@ -323,11 +323,11 @@ export function OrdemDetailPage() {
   return (
     <PageContainer>
       {/* Hero */}
-      <div className="rounded-2xl bg-linear-to-br from-background-surface to-background-elevated border border-border p-5 sm:p-6 space-y-5">
+      <div className="rounded-xl bg-linear-to-br from-surface to-surface-elevated border border-borda p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-2xl font-extrabold text-slate-100">OS #{os.id}</h1>
+              <h1 className="text-2xl font-extrabold text-conteudo-heading">OS #{os.id}</h1>
               {os.fase_descricao && (
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
@@ -340,7 +340,7 @@ export function OrdemDetailPage() {
               {os.garantias && (
                 os.garantias.em_garantia ? (
                   <span className="inline-flex items-center gap-1.5 flex-wrap">
-                    <span className="text-xs font-semibold text-slate-400">Garantia:</span>
+                    <span className="text-xs font-semibold text-conteudo-muted">Garantia:</span>
                     {garantiasAtivas(os.garantias).map((label) => (
                       <Badge key={label} tone="success">{label}</Badge>
                     ))}
@@ -350,17 +350,17 @@ export function OrdemDetailPage() {
                 )
               )}
             </div>
-            <p className="text-sm text-slate-400 mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <Link to={`/app/clientes/${os.cliente}`} className="font-semibold text-slate-200 hover:text-primary hover:underline">{os.cliente_nome ?? '—'}</Link>
+            <p className="text-sm text-conteudo-muted mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <Link to={`/app/clientes/${os.cliente}`} className="font-semibold text-conteudo hover:text-conteudo-link hover:underline">{os.cliente_nome ?? '—'}</Link>
               {os.equipamento_descricao && (
                 <>
-                  <span className="text-slate-600">·</span>
+                  <span className="text-conteudo-muted">·</span>
                   {os.equipamento_cliente
-                    ? <Link to={`/app/equipamentos/${os.equipamento_cliente}`} className="hover:text-primary hover:underline">{os.equipamento_descricao}</Link>
+                    ? <Link to={`/app/equipamentos/${os.equipamento_cliente}`} className="hover:text-conteudo-link hover:underline">{os.equipamento_descricao}</Link>
                     : <span>{os.equipamento_descricao}</span>}
                 </>
               )}
-              {os.equipamento_serie && <><span className="text-slate-600">·</span><span>Série {os.equipamento_serie}</span></>}
+              {os.equipamento_serie && <><span className="text-conteudo-muted">·</span><span>Série {os.equipamento_serie}</span></>}
             </p>
           </div>
           <div className="flex gap-2 flex-wrap">
@@ -376,7 +376,7 @@ export function OrdemDetailPage() {
             )}
           </div>
         </div>
-        <div className="pt-5 border-t border-border">
+        <div className="pt-5 border-t border-borda">
           <FaseStepper faseAtual={os.fase} cor={os.fase_cor} />
         </div>
       </div>
@@ -400,13 +400,13 @@ export function OrdemDetailPage() {
                     value={os.tipo_servico ?? ''}
                     disabled={salvandoTipo}
                     onChange={(e) => onTrocarTipoServico(e.target.value as TipoServico)}
-                    className="w-full rounded-lg bg-background border border-border px-2 py-1 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
+                    className="w-full rounded-lg bg-surface border border-borda-strong px-2 py-1 text-sm text-conteudo focus:outline-none focus-visible:ring-2 focus-visible:ring-action disabled:opacity-60"
                   >
                     {Object.entries(TIPO_SERVICO).map(([valor, { label }]) => (
                       <option key={valor} value={valor}>{label}</option>
                     ))}
                   </select>
-                  {erroTipo && <p className="text-xs text-danger">{erroTipo}</p>}
+                  {erroTipo && <p className="text-xs text-on-tint-danger">{erroTipo}</p>}
                 </div>
               ) : tipo
             }
@@ -416,22 +416,22 @@ export function OrdemDetailPage() {
           <Campo
             label="Caixa"
             valor={os.caixa
-              ? <Link to={`/app/caixas/${os.caixa}`} className="inline-flex items-center gap-1 text-primary hover:underline"><IconCaixas className="w-3.5 h-3.5" />#{os.caixa}</Link>
+              ? <Link to={`/app/caixas/${os.caixa}`} className="inline-flex items-center gap-1 text-conteudo-link hover:underline"><IconCaixas className="w-3.5 h-3.5" />#{os.caixa}</Link>
               : '—'}
           />
           <Campo label={<span className="inline-flex items-center gap-1"><IconBattery className="w-3 h-3" />Pilhas</span>} valor={os.pilhas} />
           <Campo label={<span className="inline-flex items-center gap-1"><IconWrench className="w-3 h-3" />Bocais</span>} valor={os.bocais} />
         </div>
         <div>
-          <dt className="text-[11px] font-medium text-slate-500 uppercase tracking-wide mb-1.5">Acessórios</dt>
+          <dt className="text-xs font-medium text-conteudo-muted uppercase tracking-wide mb-1.5">Acessórios</dt>
           {os.acessorios_presentes.length ? (
             <div className="flex flex-wrap gap-1.5">
               {os.acessorios_presentes.map((a) => (
-                <span key={a} className="rounded-full bg-primary/15 text-primary border border-primary/30 px-2.5 py-1 text-xs">{a}</span>
+                <span key={a} className="rounded-full bg-tint-primary text-on-tint-primary border border-action-tint-border px-2.5 py-1 text-xs">{a}</span>
               ))}
             </div>
           ) : (
-            <span className="text-sm text-slate-500">—</span>
+            <span className="text-sm text-conteudo-muted">—</span>
           )}
         </div>
       </Secao>
@@ -445,7 +445,7 @@ export function OrdemDetailPage() {
             type="button"
             onClick={onSalvarObs}
             disabled={salvandoObs || obsTexto === (os.obs ?? '')}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold bg-primary text-white hover:bg-primary-600 disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold bg-action text-on-primary hover:bg-action-hover disabled:opacity-50 transition-colors"
           >
             Salvar observações
           </button>
@@ -459,9 +459,9 @@ export function OrdemDetailPage() {
           disabled={salvandoObs}
           rows={4}
           placeholder="Anotações sobre esta OS — visíveis para toda a equipe, em qualquer fase."
-          className="w-full rounded-lg bg-background border border-border px-3 py-2 text-sm text-slate-200 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
+          className="w-full rounded-lg bg-surface border border-borda-strong px-3 py-2 text-sm text-conteudo placeholder:text-conteudo-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-action disabled:opacity-60"
         />
-        {erroObs && <p className="text-sm text-danger">{erroObs}</p>}
+        {erroObs && <p className="text-sm text-on-tint-danger">{erroObs}</p>}
       </Secao>
 
       {/* Fotos */}
@@ -470,16 +470,16 @@ export function OrdemDetailPage() {
         titulo="Fotos"
         acao={podeFotos && (
           <label className="cursor-pointer">
-            <span className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold bg-primary text-white hover:bg-primary-600 transition-colors">
+            <span className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold bg-action text-on-primary hover:bg-action-hover transition-colors">
               <IconCamera className="w-3.5 h-3.5" /> Enviar foto
             </span>
             <input type="file" accept="image/*" className="hidden" onChange={onEnviarFoto} />
           </label>
         )}
       >
-        {erroFoto && <p className="text-sm text-danger">{erroFoto}</p>}
+        {erroFoto && <p className="text-sm text-on-tint-danger">{erroFoto}</p>}
         {fotos.length === 0 ? (
-          <p className="text-sm text-slate-500">Nenhuma foto.</p>
+          <p className="text-sm text-conteudo-muted">Nenhuma foto.</p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {fotos.map((f, idx) => (
@@ -487,7 +487,7 @@ export function OrdemDetailPage() {
                 <button
                   type="button"
                   onClick={() => setLightboxIdx(idx)}
-                  className="block w-full overflow-hidden rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="block w-full overflow-hidden rounded-lg border border-borda focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
                   aria-label="Ampliar foto"
                 >
                   <FotoImg url={f.url} alt={f.legenda ?? 'foto'} className="w-full h-32 object-cover transition-transform duration-200 group-hover:scale-105" />
@@ -495,13 +495,13 @@ export function OrdemDetailPage() {
                     <IconSearch className="w-6 h-6 text-white" />
                   </span>
                 </button>
-                {f.legenda && <p className="text-xs text-slate-500 truncate mt-1">{f.legenda}</p>}
+                {f.legenda && <p className="text-xs text-conteudo-muted truncate mt-1">{f.legenda}</p>}
                 {podeFotos && (
                   <button
                     type="button"
                     onClick={() => void onExcluirFoto(f.id)}
                     aria-label="Excluir foto"
-                    className="absolute top-1.5 right-1.5 grid place-items-center w-7 h-7 rounded-lg bg-black/50 text-white opacity-0 group-hover:opacity-100 hover:bg-danger transition-all"
+                    className="absolute top-1.5 right-1.5 grid place-items-center w-7 h-7 rounded-lg bg-black/50 text-white opacity-0 group-hover:opacity-100 hover:bg-danger-600 transition-all"
                   >
                     <IconX className="w-4 h-4" />
                   </button>
@@ -547,9 +547,9 @@ export function OrdemDetailPage() {
             <Campo label="Situação" valor={os.calib_situacao} />
           </div>
         ) : (
-          <p className="text-sm text-slate-500">Sem resultados de calibração ainda.</p>
+          <p className="text-sm text-conteudo-muted">Sem resultados de calibração ainda.</p>
         )}
-        {erroCert && <p className="text-sm text-danger">{erroCert}</p>}
+        {erroCert && <p className="text-sm text-on-tint-danger">{erroCert}</p>}
       </Secao>
         </DetailMain>
         <DetailAside>
@@ -557,18 +557,18 @@ export function OrdemDetailPage() {
           sumir da tela por falta de modelo de outro tipo. Vale para qualquer tipo de OS —
           por isso fica acima das duas, não dentro de uma delas. */}
       {semModelo && (
-        <div className="rounded-lg bg-warning/10 border border-warning/20 px-3 py-2.5 space-y-1.5">
-          <p className="text-sm text-warning">
+        <div className="rounded-lg bg-tint-warning border border-warning/20 px-3 py-2.5 space-y-1.5">
+          <p className="text-sm text-on-tint-warning">
             Este aparelho não tem modelo de certificado de {modelosFaltantesLabel} cadastrado — por isso não é
             possível gerar o documento.
           </p>
-          <Link to="/app/certificados" className="inline-block text-xs font-semibold text-primary hover:underline">
+          <Link to="/app/certificados" className="inline-block text-xs font-semibold text-conteudo-link hover:underline">
             Cadastrar modelo de certificado
           </Link>
         </div>
       )}
       {os.desfecho_lab === 'liberado' && (
-        <p className="text-sm text-slate-400">Liberado sem certificado{os.desfecho_lab_obs ? ` — ${os.desfecho_lab_obs}` : ''}.</p>
+        <p className="text-sm text-conteudo-muted">Liberado sem certificado{os.desfecho_lab_obs ? ` — ${os.desfecho_lab_obs}` : ''}.</p>
       )}
 
       {/* Uma seção por documento: deixa explícito qual está sendo feito e onde. */}
@@ -583,14 +583,14 @@ export function OrdemDetailPage() {
           )}
         >
           {certDe('C') ? (
-            <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-              <span className="text-sm text-slate-200">
-                Gerado <span className="text-xs text-slate-500 ml-1">{formatData(certDe('C')!.data_geracao)}</span>
+            <div className="flex items-center justify-between rounded-lg border border-borda px-3 py-2">
+              <span className="text-sm text-conteudo">
+                Gerado <span className="text-xs text-conteudo-muted ml-1">{formatData(certDe('C')!.data_geracao)}</span>
               </span>
-              <button type="button" onClick={() => void onBaixarPdf('C')} className="text-xs font-semibold text-primary hover:underline">Baixar PDF</button>
+              <button type="button" onClick={() => void onBaixarPdf('C')} className="text-xs font-semibold text-conteudo-link hover:underline">Baixar PDF</button>
             </div>
           ) : (
-            <p className="text-sm text-slate-500">Nenhum certificado de calibração gerado.</p>
+            <p className="text-sm text-conteudo-muted">Nenhum certificado de calibração gerado.</p>
           )}
         </Secao>
       )}
@@ -616,27 +616,27 @@ export function OrdemDetailPage() {
               o técnico salva a manutenção e a tela continua idêntica, sem sinal de
               que o registro existe. */}
           {manut && (
-            <div className="rounded-lg border border-border px-3 py-2 space-y-2">
+            <div className="rounded-lg border border-borda px-3 py-2 space-y-2">
               <div className="grid grid-cols-2 gap-x-4">
                 <Campo label="Nº do relatório" valor={manut.numero} />
                 <Campo label="Data da manutenção" valor={formatData(manut.data_manutencao)} />
               </div>
               {manut.servicos.length > 0 && (
-                <ul className="list-disc pl-5 text-sm text-slate-200 space-y-0.5">
+                <ul className="list-disc pl-5 text-sm text-conteudo space-y-0.5">
                   {manut.servicos.map((s) => <li key={s.servico}>{s.descricao}</li>)}
                 </ul>
               )}
             </div>
           )}
           {certDe('M') ? (
-            <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-              <span className="text-sm text-slate-200">
-                Gerado <span className="text-xs text-slate-500 ml-1">{formatData(certDe('M')!.data_geracao)}</span>
+            <div className="flex items-center justify-between rounded-lg border border-borda px-3 py-2">
+              <span className="text-sm text-conteudo">
+                Gerado <span className="text-xs text-conteudo-muted ml-1">{formatData(certDe('M')!.data_geracao)}</span>
               </span>
-              <button type="button" onClick={() => void onBaixarPdf('M')} className="text-xs font-semibold text-primary hover:underline">Baixar PDF</button>
+              <button type="button" onClick={() => void onBaixarPdf('M')} className="text-xs font-semibold text-conteudo-link hover:underline">Baixar PDF</button>
             </div>
           ) : (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-conteudo-muted">
               {/* "Registre a manutenção antes de gerar" enganaria numa OS liberada sem
                   conserto — o aviso "Liberado sem certificado" acima já explica o caso —
                   e numa OS onde a manutenção JÁ está registrada, logo acima. */}
@@ -661,13 +661,13 @@ export function OrdemDetailPage() {
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => onBaixarNotaDaCaixa(nf.id, nf.numero, 'pdf')}
-                      className="text-xs font-semibold text-primary hover:underline"
+                      className="text-xs font-semibold text-conteudo-link hover:underline"
                     >
                       Baixar PDF
                     </button>
                     <button
                       onClick={() => onBaixarNotaDaCaixa(nf.id, nf.numero, 'xml')}
-                      className="text-xs font-semibold text-primary hover:underline"
+                      className="text-xs font-semibold text-conteudo-link hover:underline"
                     >
                       Baixar XML
                     </button>
@@ -683,7 +683,7 @@ export function OrdemDetailPage() {
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => onBaixarNotaFiscal('pdf')}
-                  className="text-xs font-semibold text-primary hover:underline"
+                  className="text-xs font-semibold text-conteudo-link hover:underline"
                 >
                   Baixar PDF
                 </button>
@@ -692,7 +692,7 @@ export function OrdemDetailPage() {
                 {os.nota_fiscal_xml && (
                   <button
                     onClick={() => onBaixarNotaFiscal('xml')}
-                    className="text-xs font-semibold text-primary hover:underline"
+                    className="text-xs font-semibold text-conteudo-link hover:underline"
                   >
                     Baixar XML
                   </button>
@@ -700,30 +700,30 @@ export function OrdemDetailPage() {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-conteudo-muted">
               Nenhuma nota fiscal anexada ainda — é anexada na tela da caixa, no Financeiro
               ou em Preparando Retorno.
             </p>
           )}
-          {erroNF && <p className="text-sm text-danger">{erroNF}</p>}
+          {erroNF && <p className="text-sm text-on-tint-danger">{erroNF}</p>}
         </Secao>
       )}
 
       {/* Histórico */}
       <Secao icon={<IconClock className="w-4 h-4" />} titulo="Histórico">
         {logs.length === 0 ? (
-          <p className="text-sm text-slate-500">Sem eventos.</p>
+          <p className="text-sm text-conteudo-muted">Sem eventos.</p>
         ) : (
           <ol>
             {logs.map((l, i) => (
               <li key={l.id} className="flex gap-3">
                 <div className="flex flex-col items-center">
-                  <span className="w-2.5 h-2.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                  {i < logs.length - 1 && <span className="w-px flex-1 bg-border my-1" />}
+                  <span className="w-2.5 h-2.5 rounded-full bg-action mt-1.5 shrink-0" />
+                  {i < logs.length - 1 && <span className="w-px flex-1 bg-borda my-1" />}
                 </div>
                 <div className="pb-4">
-                  <p className="text-sm text-slate-200">{l.texto ?? '—'}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{formatData(l.datalog)}</p>
+                  <p className="text-sm text-conteudo">{l.texto ?? '—'}</p>
+                  <p className="text-xs text-conteudo-muted mt-0.5">{formatData(l.datalog)}</p>
                 </div>
               </li>
             ))}

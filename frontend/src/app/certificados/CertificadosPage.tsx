@@ -17,14 +17,14 @@ export function CertificadosPage() {
   return (
     <PageContainer>
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-100">Certificados</h1>
-        <p className="text-sm text-slate-500 mt-0.5">Modelos de certificado por aparelho, biblioteca de imagens, certificados em branco e a relação dos certificados já emitidos.</p>
+        <h1 className="text-2xl font-extrabold text-conteudo-heading">Certificados</h1>
+        <p className="text-sm text-conteudo-muted mt-0.5">Modelos de certificado por aparelho, biblioteca de imagens, certificados em branco e a relação dos certificados já emitidos.</p>
       </div>
       <div className="flex gap-2">
         {ABAS.map((a) => (
           <button key={a} onClick={() => setAba(a)}
             className={cn('text-xs px-3 py-1.5 rounded-full font-medium transition-all',
-              aba === a ? 'bg-primary/15 text-primary' : 'text-slate-500 hover:text-slate-300 hover:bg-background-elevated')}>
+              aba === a ? 'bg-action-tint text-action' : 'text-conteudo-muted hover:text-conteudo hover:bg-surface-elevated')}>
             {a}
           </button>
         ))}

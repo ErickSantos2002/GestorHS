@@ -23,7 +23,7 @@ function ComLupa({ aoBuscar, carregando, desabilitado, rotulo, children }: {
       <div className="flex-1 min-w-0">{children}</div>
       <button
         type="button" onClick={aoBuscar} disabled={desabilitado} aria-label={rotulo} title={rotulo}
-        className="mb-0.5 shrink-0 rounded-lg border border-border bg-background-elevated p-2.5 text-slate-400 hover:text-primary hover:border-primary/40 disabled:opacity-50 transition-colors"
+        className="mb-0.5 shrink-0 rounded-lg border border-borda bg-surface-elevated p-2.5 text-conteudo-muted hover:text-action hover:border-action disabled:opacity-50 transition-colors"
       >
         {carregando ? <Spinner className="w-4 h-4" /> : <IconSearch className="w-4 h-4" />}
       </button>
@@ -102,7 +102,7 @@ export function DadosEmpresaForm({
       <div>
         {campoTexto(c)}
         {!somenteLeitura && sugestao && sugestao !== dados[c] && (
-          <button type="button" onClick={() => definir(c, sugestao)} className="mt-1 text-xs font-semibold text-primary hover:underline">
+          <button type="button" onClick={() => definir(c, sugestao)} className="mt-1 text-xs font-semibold text-conteudo-link hover:underline">
             Usar do cadastro: {sugestao}
           </button>
         )}
@@ -149,16 +149,16 @@ export function DadosEmpresaForm({
         <div className="sm:col-span-2">{campoContato('email')}</div>
         {children}
       </div>
-      {erroBusca && <p className="text-xs font-medium text-danger">{erroBusca}</p>}
+      {erroBusca && <p className="text-xs font-medium text-on-tint-danger">{erroBusca}</p>}
       {resultado && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-          <span className="text-slate-400">Preenchido pelo {resultado.origem}: {resultado.campos.join(', ')}.</span>
+          <span className="text-conteudo-muted">Preenchido pelo {resultado.origem}: {resultado.campos.join(', ')}.</span>
           {resultado.situacao && (
-            <span className={resultado.situacao === 'ATIVA' ? 'text-slate-500' : 'font-semibold text-warning'}>
+            <span className={resultado.situacao === 'ATIVA' ? 'text-conteudo-muted' : 'font-semibold text-on-tint-warning'}>
               Situação na Receita: {resultado.situacao}
             </span>
           )}
-          <button type="button" onClick={desfazer} className="font-semibold text-primary hover:underline">Desfazer</button>
+          <button type="button" onClick={desfazer} className="font-semibold text-conteudo-link hover:underline">Desfazer</button>
         </div>
       )}
     </div>

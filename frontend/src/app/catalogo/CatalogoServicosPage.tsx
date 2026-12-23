@@ -33,7 +33,7 @@ export function CatalogoServicosPage() {
   if (!podeGerenciarPropostas(user)) {
     return (
       <div className="px-4 md:px-6 py-6">
-        <p className="text-sm text-slate-400">Acesso restrito.</p>
+        <p className="text-sm text-conteudo-muted">Acesso restrito.</p>
       </div>
     )
   }
@@ -76,21 +76,21 @@ export function CatalogoServicosPage() {
   return (
     <PageContainer>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold text-slate-100">Serviços</h1>
+        <h1 className="text-2xl font-extrabold text-conteudo-heading">Serviços</h1>
         <Button onClick={abrirNovo}>Novo serviço</Button>
       </div>
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
       {itens === null ? (
         <div className="flex justify-center py-10"><Spinner className="w-7 h-7" /></div>
       ) : itens.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhum serviço cadastrado.</p>
+        <p className="text-sm text-conteudo-muted">Nenhum serviço cadastrado.</p>
       ) : (
         <Table
           head={<><TH>Nome</TH><TH>SKU</TH><TH>Preço</TH><TH>Status</TH><TH>Ações</TH></>}
           footer={<Pagination page={page} totalPages={totalPages} total={total} pageSize={pageSize} onPageChange={setPage} itemLabel="serviços" />}
         >
           {visiveis.map((s) => (
-            <tr key={s.id} className="hover:bg-background-elevated transition-colors">
+            <tr key={s.id} className="hover:bg-surface-elevated transition-colors">
               <TD>{s.nome}</TD>
               <TD>{s.sku ?? '—'}</TD>
               <TD>{s.preco.toFixed(2)}</TD>
@@ -116,8 +116,8 @@ export function CatalogoServicosPage() {
           title={editandoId !== null ? 'Editar — Serviço' : 'Novo — Serviço'}
           footer={
             <>
-              <button type="button" onClick={() => setAberto(false)} className="flex-1 py-2.5 rounded-lg border border-border text-sm font-medium text-slate-400 hover:bg-background-elevated transition-colors">Cancelar</button>
-              <button type="submit" form="form-servico" disabled={enviando} className="flex-1 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-600 disabled:opacity-50 transition-all">Salvar</button>
+              <button type="button" onClick={() => setAberto(false)} className="flex-1 py-2.5 rounded-lg border border-borda text-sm font-medium text-conteudo-muted hover:bg-surface-elevated transition-colors">Cancelar</button>
+              <button type="submit" form="form-servico" disabled={enviando} className="flex-1 py-2.5 rounded-lg bg-action text-on-primary text-sm font-semibold hover:bg-action-hover disabled:opacity-50 transition-all">Salvar</button>
             </>
           }
         >
@@ -131,11 +131,11 @@ export function CatalogoServicosPage() {
               <Input id="s-preco" label="Preço" type="number" step="0.01" value={String(form.preco ?? 0)} onChange={(ev) => set('preco', Number(ev.target.value))} />
               <Input id="s-codigo_servico" label="Código do serviço" value={form.codigo_servico ?? ''} onChange={(ev) => set('codigo_servico', ev.target.value)} />
             </div>
-            <label className="flex items-center gap-2 text-sm text-slate-300">
-              <input type="checkbox" checked={form.ativo ?? true} onChange={(ev) => set('ativo', ev.target.checked)} className="accent-primary" />
+            <label className="flex items-center gap-2 text-sm text-conteudo">
+              <input type="checkbox" checked={form.ativo ?? true} onChange={(ev) => set('ativo', ev.target.checked)} className="accent-action" />
               Ativo
             </label>
-            {erroForm && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erroForm}</div>}
+            {erroForm && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erroForm}</div>}
           </form>
         </Modal>
       )}

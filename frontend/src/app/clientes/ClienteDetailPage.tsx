@@ -49,13 +49,13 @@ export function ClienteDetailPage() {
   return (
     <PageContainer>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold text-slate-100">Novo cliente</h1>
+        <h1 className="text-2xl font-extrabold text-conteudo-heading">Novo cliente</h1>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={() => navigate('/app/clientes')}>Voltar</Button>
         </div>
       </div>
 
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
 
       <div className="max-w-3xl">
         <ClienteFormFields

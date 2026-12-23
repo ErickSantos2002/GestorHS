@@ -32,7 +32,7 @@ export function CancelarOSModal({ osId, onClose, onConcluido }: {
     }
   }
 
-  const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border border-border bg-background-elevated text-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/50'
+  const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border border-borda-strong bg-surface text-conteudo focus:outline-none focus-visible:ring-2 focus-visible:ring-action'
 
   return (
     <Modal
@@ -49,13 +49,13 @@ export function CancelarOSModal({ osId, onClose, onConcluido }: {
       }
     >
       <form id="form-cancelar-os" className="space-y-4" onSubmit={submeter}>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-conteudo-muted">
           A OS sai das contas da caixa — a caixa passa a avançar sem ela e o aparelho
           some do card do TaskHS. Não desfaz certificado já emitido nem calibração já
           espelhada na frota.
         </p>
         <div>
-          <label htmlFor="motivo-cancelar-os" className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Motivo</label>
+          <label htmlFor="motivo-cancelar-os" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Motivo</label>
           <textarea
             id="motivo-cancelar-os"
             value={motivo}
@@ -65,7 +65,7 @@ export function CancelarOSModal({ osId, onClose, onConcluido }: {
             placeholder="ex.: OS aberta em duplicidade"
           />
         </div>
-        {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+        {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
       </form>
     </Modal>
   )

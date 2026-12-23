@@ -59,7 +59,7 @@ export function EmpresaModal({ empresa, onClose, onSalvo }: {
       }
     >
       <form id="form-empresa" onSubmit={salvar} className="space-y-4">
-        {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+        {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
         <DadosEmpresaForm dados={dados} onChange={setDados} somenteLeitura={!podeEditar}
           obrigatorios={OBRIGATORIOS} destacarFaltando={tentou} idPrefixo="emp">
           <Input id="emp-insc-est" label="Inscrição estadual" value={inscEst} disabled={!podeEditar}
@@ -67,7 +67,7 @@ export function EmpresaModal({ empresa, onClose, onSalvo }: {
           <MatrizSelect valor={matriz} onChange={setMatriz} disabled={!podeEditar} />
         </DadosEmpresaForm>
         {empresa && (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-conteudo-muted">
             Tiny: {rotuloTiny(empresa)}
             {empresa.tiny_id != null && ` · contato ${empresa.tiny_id}`}
             {empresa.tiny_erro && ` · ${empresa.tiny_erro}`}

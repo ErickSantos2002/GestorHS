@@ -7,8 +7,8 @@ import type { Grupo } from '../cadastros/api'
 
 function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <div className="rounded-2xl bg-background-surface border border-border p-5 space-y-4">
-      <h2 className="text-sm font-semibold text-slate-100">{titulo}</h2>
+    <div className="rounded-xl bg-surface border border-borda p-5 space-y-4">
+      <h2 className="text-sm font-semibold text-conteudo-heading">{titulo}</h2>
       {children}
     </div>
   )
@@ -45,8 +45,8 @@ export function ClienteFormFields({ form, set, grupos, readOnly: ro, podeEditar,
             <option value="">— sem grupo —</option>
             {grupos.map((g) => <option key={g.id} value={g.id}>{g.descricao}</option>)}
           </Select>
-          <label className="flex items-center gap-2 text-sm text-slate-300 mt-6">
-            <input type="checkbox" checked={form.ativo} onChange={(e) => set('ativo', e.target.checked)} disabled={ro} className="accent-primary" />
+          <label className="flex items-center gap-2 text-sm text-conteudo mt-6">
+            <input type="checkbox" checked={form.ativo} onChange={(e) => set('ativo', e.target.checked)} disabled={ro} className="accent-action" />
             Ativo
           </label>
         </div>
@@ -91,12 +91,12 @@ export function ClienteFormFields({ form, set, grupos, readOnly: ro, podeEditar,
           onChange={(e) => set('obs', e.target.value || null)}
           disabled={ro}
           rows={3}
-          className="w-full text-sm text-slate-200 bg-background-elevated border border-border rounded-lg px-3 py-2.5 resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 placeholder-slate-500 leading-relaxed disabled:opacity-60"
+          className="w-full text-sm text-conteudo bg-surface border border-borda-strong rounded-lg px-3 py-2.5 resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-action placeholder:text-conteudo-muted leading-relaxed disabled:opacity-60"
         />
       </Secao>
 
       {podeEditar && (
-        <button type="submit" disabled={enviando} className="w-full py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-600 disabled:opacity-60 transition-all">
+        <button type="submit" disabled={enviando} className="w-full py-2.5 rounded-lg bg-action text-on-primary text-sm font-semibold hover:bg-action-hover disabled:opacity-60 transition-all">
           {labelSubmit}
         </button>
       )}

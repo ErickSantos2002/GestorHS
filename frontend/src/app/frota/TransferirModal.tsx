@@ -61,22 +61,22 @@ export function TransferirModal({ equipamentoClienteId, donoAtual, onClose, onTr
       }
     >
       <form id="form-transferir" className="space-y-4" onSubmit={submeter}>
-        <p className="text-sm text-slate-400">Escolha a empresa de destino. O histórico de OS antigas continua com a empresa atual.</p>
+        <p className="text-sm text-conteudo-muted">Escolha a empresa de destino. O histórico de OS antigas continua com a empresa atual.</p>
 
         {destino ? (
-          <div className="flex items-center justify-between rounded-lg bg-primary/10 border border-primary/30 px-3 py-2">
-            <span className="text-sm font-semibold text-primary">{destino.nome ?? `#${destino.id}`}</span>
-            <button type="button" className="text-xs text-slate-400 hover:text-slate-200" onClick={() => setDestino(null)}>trocar</button>
+          <div className="flex items-center justify-between rounded-lg bg-action-tint border border-action-tint-border px-3 py-2">
+            <span className="text-sm font-semibold text-action">{destino.nome ?? `#${destino.id}`}</span>
+            <button type="button" className="text-xs text-conteudo-muted hover:text-conteudo" onClick={() => setDestino(null)}>trocar</button>
           </div>
         ) : (
           <div>
             <Input id="busca-empresa" label="Empresa de destino" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nome" />
             {resultados.length > 0 && (
-              <ul className="mt-1 rounded-lg border border-border divide-y divide-border overflow-hidden">
+              <ul className="mt-1 rounded-lg border border-borda divide-y divide-borda overflow-hidden">
                 {resultados.map((c) => (
                   <li key={c.id}>
                     <button type="button" onClick={() => { setDestino(c); setQ('') }}
-                      className="w-full text-left px-3 py-2 text-sm hover:bg-background-elevated">
+                      className="w-full text-left px-3 py-2 text-sm hover:bg-surface-elevated">
                       {c.nome ?? `#${c.id}`}
                     </button>
                   </li>
@@ -87,12 +87,12 @@ export function TransferirModal({ equipamentoClienteId, donoAtual, onClose, onTr
         )}
 
         {destino && destino.id === donoAtual && (
-          <p className="text-sm text-warning">Esta empresa já é a dona atual do aparelho.</p>
+          <p className="text-sm text-on-tint-warning">Esta empresa já é a dona atual do aparelho.</p>
         )}
 
         <Input id="obs-transferencia" label="Observação (opcional)" value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Motivo da transferência" />
 
-        {erro && <p className="text-sm text-danger">{erro}</p>}
+        {erro && <p className="text-sm text-on-tint-danger">{erro}</p>}
       </form>
     </Modal>
   )

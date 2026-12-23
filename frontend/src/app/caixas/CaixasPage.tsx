@@ -67,8 +67,8 @@ export function CaixasPage() {
     <PageContainer>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-100">Caixas</h1>
-          <p className="text-sm text-slate-500 mt-0.5">Agrupamento físico de ordens de serviço.</p>
+          <h1 className="text-2xl font-extrabold text-conteudo-heading">Caixas</h1>
+          <p className="text-sm text-conteudo-muted mt-0.5">Agrupamento físico de ordens de serviço.</p>
         </div>
         {podeEscrever && (
           <Button
@@ -86,7 +86,7 @@ export function CaixasPage() {
         onSubmit={onBuscar}
         placeholder="Nº ou descrição"
         abaixo={
-          <label className="flex items-center gap-2 text-sm text-slate-400 select-none cursor-pointer">
+          <label className="flex items-center gap-2 text-sm text-conteudo-muted select-none cursor-pointer">
             <Toggle checked={incluirConcluidas} onChange={(v) => { setOffset(0); setIncluirConcluidas(v) }} label="Mostrar concluídas" />
             <span>Mostrar concluídas</span>
           </label>
@@ -94,13 +94,13 @@ export function CaixasPage() {
       />
 
       {erro && (
-        <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>
+        <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>
       )}
 
       {dados === null ? (
         <div className="flex justify-center py-12"><Spinner className="w-8 h-8" /></div>
       ) : dados.items.length === 0 && !erro ? (
-        <p className="text-sm text-slate-500">Nenhuma caixa.</p>
+        <p className="text-sm text-conteudo-muted">Nenhuma caixa.</p>
       ) : dados.items.length > 0 ? (
         <>
           <Table
@@ -118,10 +118,10 @@ export function CaixasPage() {
             {dados.items.map((c) => (
               <tr
                 key={c.id}
-                className="hover:bg-background-elevated transition-colors cursor-pointer"
+                className="hover:bg-surface-elevated transition-colors cursor-pointer"
                 onClick={() => navigate(`/app/caixas/${c.id}`)}
               >
-                <TD><span className="font-semibold text-slate-200">#{c.id}</span></TD>
+                <TD><span className="font-semibold text-conteudo">#{c.id}</span></TD>
                 <TD>{formatData(c.data)}</TD>
                 <TD>{c.total_os}</TD>
                 <TD>
@@ -164,7 +164,7 @@ export function CaixasPage() {
               onChange={(e) => setNovaObs(e.target.value)}
               placeholder="Ex.: Lote Cuiabá"
             />
-            {erroModal && <p className="text-sm text-danger">{erroModal}</p>}
+            {erroModal && <p className="text-sm text-on-tint-danger">{erroModal}</p>}
           </form>
         </Modal>
       )}

@@ -58,16 +58,16 @@ export function ClienteEquipamentosTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-100">Equipamentos do cliente</h2>
+        <h2 className="text-sm font-semibold text-conteudo-heading">Equipamentos do cliente</h2>
         {podeGerenciarCadastros(user) && <Button onClick={() => navigate('novo')}>Novo aparelho</Button>}
       </div>
 
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
 
       {itens === null ? (
         <div className="flex justify-center py-12"><Spinner className="w-8 h-8" /></div>
       ) : itens.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhum aparelho cadastrado para este cliente.</p>
+        <p className="text-sm text-conteudo-muted">Nenhum aparelho cadastrado para este cliente.</p>
       ) : (
         <Table
           head={<><TH>Aparelho</TH><TH>Série / Patrimônio</TH><TH>Próx. calibração</TH><TH>Status</TH></>}
@@ -78,7 +78,7 @@ export function ClienteEquipamentosTab() {
             return (
               <tr
                 key={e.id}
-                className={cn('hover:bg-background-elevated transition-colors cursor-pointer', !e.ativo && 'opacity-60')}
+                className={cn('hover:bg-surface-elevated transition-colors cursor-pointer', !e.ativo && 'opacity-60')}
                 onClick={() => navigate(String(e.id))}
               >
                 <TD>

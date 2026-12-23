@@ -13,10 +13,10 @@ export function SeloTiny({ tiny_id, tiny_status, tiny_erro }: Props) {
   if (!tiny_status) return null
   return (
     <span className="text-xs">
-      <span className={cn(tiny_status === 'erro' && 'font-semibold text-danger')} title={tiny_erro ?? undefined}>
+      <span className={cn(tiny_status === 'erro' && 'font-semibold text-on-tint-danger')} title={tiny_erro ?? undefined}>
         {rotuloTiny({ tiny_status })}
       </span>
-      {tiny_id != null && <span className="block text-slate-500">{tiny_id}</span>}
+      {tiny_id != null && <span className="block text-conteudo-muted">{tiny_id}</span>}
     </span>
   )
 }

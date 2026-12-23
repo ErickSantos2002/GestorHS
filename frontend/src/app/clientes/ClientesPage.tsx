@@ -68,7 +68,7 @@ export function ClientesPage() {
   return (
     <PageContainer>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold text-slate-100">Clientes</h1>
+        <h1 className="text-2xl font-extrabold text-conteudo-heading">Clientes</h1>
         <div className="flex items-start gap-2">
           <BotaoExportar caminho="/clientes/exportar" params={{ q: busca, equipamento: equipamentoId }} nome="clientes" />
           {podeGerenciarCadastros(user) && <Button onClick={() => navigate('/app/clientes/novo')}>Novo cliente</Button>}
@@ -87,12 +87,12 @@ export function ClientesPage() {
         }
       />
 
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
 
       {itens === null ? (
         <div className="flex justify-center py-12"><Spinner className="w-8 h-8" /></div>
       ) : itens.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhum cliente encontrado.</p>
+        <p className="text-sm text-conteudo-muted">Nenhum cliente encontrado.</p>
       ) : (
         <>
           <Table
@@ -100,7 +100,7 @@ export function ClientesPage() {
             footer={<PaginationOffset offset={offset} limit={LIMITE} total={total} onOffsetChange={setOffset} itemLabel="clientes" />}
           >
             {itens.map((c) => (
-              <tr key={c.id} className="hover:bg-background-elevated transition-colors cursor-pointer" onClick={() => navigate(`/app/clientes/${c.id}`)}>
+              <tr key={c.id} className="hover:bg-surface-elevated transition-colors cursor-pointer" onClick={() => navigate(`/app/clientes/${c.id}`)}>
                 <TD>{c.nome ?? '—'}</TD>
                 <TD>{formatarDocumento(c.cgc || c.cpf) || '—'}</TD>
                 <TD>{[c.municipio, c.estado].filter(Boolean).join(' / ') || '—'}</TD>

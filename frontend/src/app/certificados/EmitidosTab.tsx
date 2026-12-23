@@ -30,7 +30,7 @@ export function EmitidosTab() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-400 max-w-2xl">
+      <p className="text-sm text-conteudo-muted max-w-2xl">
         Gera uma planilha com todos os certificados já emitidos no período — tanto os
         que saíram de uma OS quanto os de venda. Sem período nem cliente, traz todos.
       </p>
@@ -44,19 +44,19 @@ export function EmitidosTab() {
         </div>
         <div className="w-64 relative">
           {cliente ? (
-            <div className="flex items-center justify-between rounded-lg bg-primary/10 border border-primary/30 px-3 py-2">
-              <span className="text-sm font-semibold text-primary">{cliente.nome ?? `#${cliente.id}`}</span>
-              <button type="button" className="text-xs text-slate-400 hover:text-slate-200" onClick={() => setCliente(null)}>trocar</button>
+            <div className="flex items-center justify-between rounded-lg bg-action-tint border border-action-tint-border px-3 py-2">
+              <span className="text-sm font-semibold text-action">{cliente.nome ?? `#${cliente.id}`}</span>
+              <button type="button" className="text-xs text-conteudo-muted hover:text-conteudo" onClick={() => setCliente(null)}>trocar</button>
             </div>
           ) : (
             <>
               <Input id="busca-cliente" label="Cliente" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nome" />
               {resultados.length > 0 && (
-                <ul className="absolute z-10 mt-1 w-full rounded-lg border border-border divide-y divide-border overflow-hidden bg-background-elevated">
+                <ul className="absolute z-10 mt-1 w-full rounded-lg border border-borda divide-y divide-borda overflow-hidden bg-surface-elevated">
                   {resultados.map((c) => (
                     <li key={c.id}>
                       <button type="button" onClick={() => { setCliente(c); setQ('') }}
-                        className="w-full text-left px-3 py-2 text-sm hover:bg-background-elevated">
+                        className="w-full text-left px-3 py-2 text-sm hover:bg-surface-elevated">
                         {c.nome ?? `#${c.id}`}
                       </button>
                     </li>
@@ -73,7 +73,7 @@ export function EmitidosTab() {
         />
       </div>
 
-      <p className="text-xs text-slate-500 max-w-2xl">
+      <p className="text-xs text-conteudo-muted max-w-2xl">
         A coluna "Gerado por" só existe nos certificados de venda — o sistema não
         registra o autor dos certificados gerados a partir de uma OS.
       </p>

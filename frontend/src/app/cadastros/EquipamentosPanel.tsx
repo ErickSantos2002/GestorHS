@@ -76,18 +76,18 @@ export function EquipamentosPanel() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-100">Catálogo de equipamentos</h2>
+        <h2 className="text-sm font-semibold text-conteudo-heading">Catálogo de equipamentos</h2>
         <Button onClick={abrirNovo}>Novo equipamento</Button>
       </div>
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
       {itens === null ? (
         <div className="flex justify-center py-10"><Spinner className="w-7 h-7" /></div>
       ) : itens.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhum registro.</p>
+        <p className="text-sm text-conteudo-muted">Nenhum registro.</p>
       ) : (
         <Table head={<><TH>Descrição</TH><TH>Categoria</TH><TH>Marca</TH><TH>Preço</TH><TH>Estoque</TH><TH>Status</TH><TH>Ações</TH></>}>
           {itens.map((e) => (
-            <tr key={e.id} className="hover:bg-background-elevated transition-colors">
+            <tr key={e.id} className="hover:bg-surface-elevated transition-colors">
               <TD>{e.descricao ?? '—'}</TD>
               <TD>{nome(categorias, e.categoria)}</TD>
               <TD>{nome(marcas, e.marca)}</TD>
@@ -115,8 +115,8 @@ export function EquipamentosPanel() {
           title={editandoId !== null ? 'Editar — Equipamento' : 'Novo — Equipamento'}
           footer={
             <>
-              <button type="button" onClick={() => setAberto(false)} className="flex-1 py-2.5 rounded-lg border border-border text-sm font-medium text-slate-400 hover:bg-background-elevated transition-colors">Cancelar</button>
-              <button type="submit" form="form-equip" disabled={enviando} className="flex-1 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-600 disabled:opacity-50 transition-all">Salvar</button>
+              <button type="button" onClick={() => setAberto(false)} className="flex-1 py-2.5 rounded-lg border border-borda text-sm font-medium text-conteudo-muted hover:bg-surface-elevated transition-colors">Cancelar</button>
+              <button type="submit" form="form-equip" disabled={enviando} className="flex-1 py-2.5 rounded-lg bg-action text-on-primary text-sm font-semibold hover:bg-action-hover disabled:opacity-50 transition-all">Salvar</button>
             </>
           }
         >
@@ -142,15 +142,15 @@ export function EquipamentosPanel() {
               <Input id="e-estoque_min" label="Estoque mín." type="number" value={String(form.estoque_min)} onChange={(ev) => set('estoque_min', Number(ev.target.value))} />
               <Input id="e-peso" label="Peso" type="number" step="0.001" value={String(form.peso)} onChange={(ev) => set('peso', Number(ev.target.value))} />
             </div>
-            <label className="flex items-center gap-2 text-sm text-slate-300">
-              <input type="checkbox" checked={form.ativo} onChange={(ev) => set('ativo', ev.target.checked)} className="accent-primary" />
+            <label className="flex items-center gap-2 text-sm text-conteudo">
+              <input type="checkbox" checked={form.ativo} onChange={(ev) => set('ativo', ev.target.checked)} className="accent-action" />
               Ativo
             </label>
-            <label className="flex items-center gap-2 text-sm text-slate-300">
-              <input type="checkbox" checked={form.destaque} onChange={(ev) => set('destaque', ev.target.checked)} className="accent-primary" />
+            <label className="flex items-center gap-2 text-sm text-conteudo">
+              <input type="checkbox" checked={form.destaque} onChange={(ev) => set('destaque', ev.target.checked)} className="accent-action" />
               Destaque
             </label>
-            {erroForm && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erroForm}</div>}
+            {erroForm && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erroForm}</div>}
           </form>
         </Modal>
       )}

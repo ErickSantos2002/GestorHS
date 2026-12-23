@@ -68,8 +68,8 @@ const EMPTY_FORM = (): PropostaCreate => ({
 
 function Secao({ titulo, icon, primeira, children }: { titulo: string; icon?: ReactNode; primeira?: boolean; children: ReactNode }) {
   return (
-    <section className={primeira ? 'space-y-4' : 'space-y-4 border-t border-border pt-6'}>
-      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">
+    <section className={primeira ? 'space-y-4' : 'space-y-4 border-t border-borda pt-6'}>
+      <div className="flex items-center gap-1.5 text-xs font-semibold text-conteudo-muted uppercase tracking-wide">
         {icon}
         {titulo}
       </div>
@@ -78,7 +78,7 @@ function Secao({ titulo, icon, primeira, children }: { titulo: string; icon?: Re
   )
 }
 
-const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border border-border bg-background-elevated text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-colors'
+const inputClass = 'w-full px-3 py-2 text-sm rounded-lg border border-borda-strong bg-surface text-conteudo-heading placeholder:text-conteudo-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-action focus:border-transparent transition-colors'
 
 interface ItemCatalogo { nome: string; sku: string | null; preco: number }
 
@@ -584,15 +584,15 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
             {selecao == null ? (
               <DestinatarioBusca onEscolher={(r) => void escolherDestinatario(r)} onCadastrarEmpresa={cadastrarEmpresa} />
             ) : (
-              <div className="space-y-3 rounded-lg border border-border bg-background-elevated/40 p-4">
+              <div className="space-y-3 rounded-lg border border-borda bg-surface-elevated p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-slate-100">{nomeDoCadastro ?? (dados.nome || 'Nova empresa')}</p>
+                    <p className="truncate font-semibold text-conteudo-heading">{nomeDoCadastro ?? (dados.nome || 'Nova empresa')}</p>
                     <Badge tone={selecao.tipo === 'cliente' ? 'primary' : 'info'}>{descreverSelecao(selecao)}</Badge>
                   </div>
                   <Button type="button" variant="ghost" onClick={trocarDestinatario}>Trocar destinatário</Button>
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-conteudo-muted">
                   {selecao.tipo === 'nova_empresa'
                     ? `Ao salvar a proposta, a empresa ${dados.nome || 'nova'} é cadastrada com estes dados.`
                     : `Alterações nestes dados atualizam o cadastro de ${nomeDoCadastro ?? ''}.`}
@@ -641,8 +641,8 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
                   </DadosEmpresaForm>
                 )}
                 {conflito && (
-                  <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning/40 bg-warning/5 px-3 py-2 text-xs">
-                    <span className="text-slate-300">
+                  <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning/40 bg-tint-warning px-3 py-2 text-xs">
+                    <span className="text-conteudo">
                       Este documento já é {conflito.tipo === 'cliente' ? 'do cliente' : 'da empresa'} <strong>{conflito.nome}</strong>.
                     </span>
                     <Button type="button" variant="secondary"
@@ -664,12 +664,12 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
               onChange={(v, resumo) => setFaturamento(escolherFaturamento(v, resumo))}
             />
 
-            <label className="flex items-center gap-2 text-sm text-slate-300 pt-1 cursor-pointer">
+            <label className="flex items-center gap-2 text-sm text-conteudo pt-1 cursor-pointer">
               <input
                 type="checkbox"
                 checked={!!form.endereco_entrega_diferente}
                 onChange={(e) => setField('endereco_entrega_diferente', e.target.checked)}
-                className="h-4 w-4 rounded border-border text-primary focus:ring-primary/50"
+                className="h-4 w-4 accent-action"
               />
               Endereço de entrega diferente do endereço do cliente
             </label>
@@ -688,7 +688,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
           {/* ── Introdução ── */}
           <Secao titulo="Introdução">
             <div>
-              <label htmlFor="intro-proposta" className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Introdução</label>
+              <label htmlFor="intro-proposta" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Introdução</label>
               <textarea
                 id="intro-proposta"
                 value={form.intro ?? ''}
@@ -702,7 +702,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
 
           {/* ── Aparelhos ── */}
           {aparelhosRetirados > 0 && (
-            <p className="text-sm font-medium text-warning">
+            <p className="text-sm font-medium text-on-tint-warning">
               {aparelhosRetirados} aparelho(s) não estão mais na frota e foram retirados da proposta.
             </p>
           )}
@@ -711,15 +711,15 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
               {carregandoFrota ? (
                 <div className="flex justify-center py-6"><Spinner className="w-6 h-6" /></div>
               ) : erroFrota ? (
-                <p className="text-sm font-medium text-danger">
+                <p className="text-sm font-medium text-on-tint-danger">
                   Não foi possível carregar a frota. Os aparelhos já marcados na proposta continuam valendo.
                 </p>
               ) : !frota || frota.length === 0 ? (
-                <p className="text-sm text-slate-500">Nenhum aparelho cadastrado para este cliente.</p>
+                <p className="text-sm text-conteudo-muted">Nenhum aparelho cadastrado para este cliente.</p>
               ) : (
                 <>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"><IconSearch className="w-4 h-4" /></span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-conteudo-muted pointer-events-none"><IconSearch className="w-4 h-4" /></span>
                     <input
                       value={buscaAparelho}
                       onChange={(e) => setBuscaAparelho(e.target.value)}
@@ -733,26 +733,26 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
                       ? frota.filter((a) => (a.equipamento_descricao ?? '').toLowerCase().includes(q) || (a.serie ?? '').toLowerCase().includes(q))
                       : frota
                     if (frotaFiltrada.length === 0) {
-                      return <p className="mt-2 text-sm text-slate-500">Nenhum aparelho encontrado para “{buscaAparelho}”.</p>
+                      return <p className="mt-2 text-sm text-conteudo-muted">Nenhum aparelho encontrado para “{buscaAparelho}”.</p>
                     }
                     return (
                       <ul className="mt-2 max-h-96 space-y-2 overflow-y-auto pr-1">
                         {frotaFiltrada.map((a) => {
                           const s = STATUS_CALIBRACAO[a.status_calibracao as StatusCalibracao] ?? STATUS_CALIBRACAO.sem_data
                           return (
-                            <li key={a.id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background-elevated px-3 py-2.5">
+                            <li key={a.id} className="flex items-center justify-between gap-3 rounded-lg border border-borda bg-surface-elevated px-3 py-2.5">
                               <label className="flex items-center gap-3 min-w-0 cursor-pointer">
                                 <input
                                   type="checkbox"
                                   aria-label={a.equipamento_descricao ?? `Aparelho #${a.id}`}
                                   checked={aparelhosSelecionados.includes(a.id)}
                                   onChange={() => toggleAparelho(a.id)}
-                                  className="h-4 w-4 rounded border-border text-primary focus:ring-primary/50 shrink-0"
+                                  className="h-4 w-4 accent-action shrink-0"
                                 />
                                 <span className="min-w-0">
-                                  <span className="block truncate font-medium text-slate-200">{a.equipamento_descricao ?? '—'}</span>
-                                  <span className="block text-xs text-slate-500">{a.serie || a.patrimonio || '—'}</span>
-                                  <span className="block text-xs text-slate-400">{descreverVencimento(a.prox_calibragem)}</span>
+                                  <span className="block truncate font-medium text-conteudo">{a.equipamento_descricao ?? '—'}</span>
+                                  <span className="block text-xs text-conteudo-muted">{a.serie || a.patrimonio || '—'}</span>
+                                  <span className="block text-xs text-conteudo-muted">{descreverVencimento(a.prox_calibragem)}</span>
                                 </span>
                               </label>
                               <Badge tone={s.tone}>{s.label}</Badge>
@@ -771,12 +771,12 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
           <Secao titulo="Identificação da Proposta">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Nº Proposta</label>
-                <input readOnly value={editando && numero != null ? `#${numero}` : '(automático)'} className="w-full cursor-default rounded-lg border border-border bg-background-elevated/50 px-3 py-2.5 text-sm text-slate-500" />
+                <label className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Nº Proposta</label>
+                <input readOnly value={editando && numero != null ? `#${numero}` : '(automático)'} className="w-full cursor-default rounded-lg border border-borda bg-surface-elevated px-3 py-2.5 text-sm text-conteudo-muted" />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Vendedor</label>
-                <input readOnly value={form.vendedor || '(automático)'} className="w-full cursor-default rounded-lg border border-border bg-background-elevated/50 px-3 py-2.5 text-sm text-slate-500" />
+                <label className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Vendedor</label>
+                <input readOnly value={form.vendedor || '(automático)'} className="w-full cursor-default rounded-lg border border-borda bg-surface-elevated px-3 py-2.5 text-sm text-conteudo-muted" />
               </div>
               <Input id="data-proposta" label="Data da Proposta" type="date" value={form.data ?? ''} onChange={(e) => setField('data', e.target.value)} />
             </div>
@@ -785,22 +785,22 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
           {/* ── Itens ── */}
           <Secao titulo="Itens de Produto ou Serviço" icon={<IconTag className="w-3.5 h-3.5" />}>
             {itens.length === 0 ? (
-              <p className="mb-3 text-sm text-slate-500">Nenhum item adicionado.</p>
+              <p className="mb-3 text-sm text-conteudo-muted">Nenhum item adicionado.</p>
             ) : (
-              <div data-testid="tabela-itens" className="mb-3 overflow-x-auto rounded-lg border border-border">
+              <div data-testid="tabela-itens" className="mb-3 overflow-x-auto rounded-lg border border-borda">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-border bg-background-elevated text-left">
-                      <th className="px-2 py-2 font-medium text-slate-400">Descrição</th>
-                      <th className="w-20 px-2 py-2 font-medium text-slate-400">SKU</th>
-                      <th className="w-16 px-2 py-2 font-medium text-slate-400">Qtde</th>
-                      <th className="w-16 px-2 py-2 font-medium text-slate-400">UN</th>
-                      <th className="w-24 px-2 py-2 font-medium text-slate-400">Preço un.</th>
-                      <th className="w-24 px-2 py-2 font-medium text-slate-400">Total</th>
+                    <tr className="border-b border-borda bg-surface-elevated text-left">
+                      <th className="px-2 py-2 font-medium text-conteudo-muted">Descrição</th>
+                      <th className="w-20 px-2 py-2 font-medium text-conteudo-muted">SKU</th>
+                      <th className="w-16 px-2 py-2 font-medium text-conteudo-muted">Qtde</th>
+                      <th className="w-16 px-2 py-2 font-medium text-conteudo-muted">UN</th>
+                      <th className="w-24 px-2 py-2 font-medium text-conteudo-muted">Preço un.</th>
+                      <th className="w-24 px-2 py-2 font-medium text-conteudo-muted">Total</th>
                       <th className="w-8 px-2 py-2" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
+                  <tbody className="divide-y divide-borda">
                     {itens.map((item, idx) => {
                       const totalLinha = (Number(item.quantidade) || 0) * (Number(item.preco_un) || 0)
                       return (
@@ -813,22 +813,22 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
                               onChange={(e) => { atualizarItem(idx, 'descricao', e.target.value); abrirBuscaCatalogo(idx) }}
                               onFocus={() => abrirBuscaCatalogo(idx)}
                               placeholder="Digite para buscar no catálogo…"
-                              className="w-full rounded border border-border bg-background-elevated px-2 py-1.5 text-sm text-slate-100"
+                              className="w-full rounded border border-borda-strong bg-surface px-2 py-1.5 text-sm text-conteudo-heading"
                             />
                           </td>
                           <td className="px-2 py-2">
-                            <input type="text" value={item.sku ?? ''} onChange={(e) => atualizarItem(idx, 'sku', e.target.value)} className="w-full rounded border border-border bg-background-elevated px-2 py-1.5 text-sm text-slate-100" />
+                            <input type="text" value={item.sku ?? ''} onChange={(e) => atualizarItem(idx, 'sku', e.target.value)} className="w-full rounded border border-borda-strong bg-surface px-2 py-1.5 text-sm text-conteudo-heading" />
                           </td>
                           <td className="px-2 py-2">
-                            <input type="number" min={0} value={item.quantidade ?? 1} onChange={(e) => atualizarItem(idx, 'quantidade', Number(e.target.value))} className="w-full rounded border border-border bg-background-elevated px-2 py-1.5 text-sm text-slate-100" />
+                            <input type="number" min={0} value={item.quantidade ?? 1} onChange={(e) => atualizarItem(idx, 'quantidade', Number(e.target.value))} className="w-full rounded border border-borda-strong bg-surface px-2 py-1.5 text-sm text-conteudo-heading" />
                           </td>
                           <td className="px-2 py-2">
-                            <input type="text" value={item.unidade ?? ''} onChange={(e) => atualizarItem(idx, 'unidade', e.target.value)} className="w-full rounded border border-border bg-background-elevated px-2 py-1.5 text-sm text-slate-100" />
+                            <input type="text" value={item.unidade ?? ''} onChange={(e) => atualizarItem(idx, 'unidade', e.target.value)} className="w-full rounded border border-borda-strong bg-surface px-2 py-1.5 text-sm text-conteudo-heading" />
                           </td>
                           <td className="px-2 py-2">
-                            <input type="number" min={0} step="0.01" value={item.preco_un ?? 0} onChange={(e) => atualizarItem(idx, 'preco_un', Number(e.target.value))} className="w-full rounded border border-border bg-background-elevated px-2 py-1.5 text-sm text-slate-100" />
+                            <input type="number" min={0} step="0.01" value={item.preco_un ?? 0} onChange={(e) => atualizarItem(idx, 'preco_un', Number(e.target.value))} className="w-full rounded border border-borda-strong bg-surface px-2 py-1.5 text-sm text-conteudo-heading" />
                           </td>
-                          <td className="px-2 py-2 text-slate-300">R$ {formatarMoeda(totalLinha)}</td>
+                          <td className="px-2 py-2 text-conteudo">R$ {formatarMoeda(totalLinha)}</td>
                           <td className="px-2 py-2">
                             <IconButton label="Remover item" tone="excluir" onClick={() => removerItem(idx)}><IconTrash className="w-3.5 h-3.5" /></IconButton>
                           </td>
@@ -844,23 +844,23 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
               <div
                 ref={dropdownRef}
                 style={{ position: 'fixed', top: posDropdown.top, left: posDropdown.left, width: Math.max(posDropdown.width, 352) }}
-                className="z-50 max-h-80 overflow-y-auto rounded-lg border border-border bg-background-surface shadow-xl"
+                className="z-50 max-h-80 overflow-y-auto rounded-lg border border-borda bg-surface shadow-xl"
               >
                 {resultadosParaLinha(linhaAberta).length === 0 ? (
-                  <p className="px-3 py-2.5 text-sm text-slate-500">
+                  <p className="px-3 py-2.5 text-sm text-conteudo-muted">
                     {(itens[linhaAberta]?.descricao ?? '').trim() ? 'Nenhum resultado no catálogo' : 'Digite para buscar no catálogo'}
                   </p>
                 ) : (
-                  <ul className="divide-y divide-border">
+                  <ul className="divide-y divide-borda">
                     {resultadosParaLinha(linhaAberta).map((r, i) => (
                       <li key={i}>
                         <button
                           type="button"
                           onClick={() => selecionarItemCatalogo(linhaAberta, r)}
-                          className="block w-full px-3 py-2.5 text-left text-sm hover:bg-background-elevated"
+                          className="block w-full px-3 py-2.5 text-left text-sm hover:bg-surface-elevated"
                         >
-                          <span className="block font-medium text-slate-200">{r.nome}</span>
-                          <span className="block text-xs text-slate-500">{r.sku ? `SKU ${r.sku} · ` : ''}R$ {formatarMoeda(r.preco)}</span>
+                          <span className="block font-medium text-conteudo">{r.nome}</span>
+                          <span className="block text-xs text-conteudo-muted">{r.sku ? `SKU ${r.sku} · ` : ''}R$ {formatarMoeda(r.preco)}</span>
                         </button>
                       </li>
                     ))}
@@ -881,7 +881,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
                 </Select>
               </div>
               <Button type="button" variant="secondary" onClick={aplicarModeloTexto}>Aplicar modelo</Button>
-              <span className="text-[11px] text-slate-500">Usa os aparelhos marcados acima; substitui o texto abaixo.</span>
+              <span className="text-xs text-conteudo-muted">Usa os aparelhos marcados acima; substitui o texto abaixo.</span>
             </div>
             <RichText
               key={editorKey}
@@ -890,7 +890,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
               placeholder="Descreva outros itens, serviços ou condições especiais…"
             />
             {!htmlTemTexto(form.outros_itens) && (
-              <p className="text-xs font-medium text-danger">
+              <p className="text-xs font-medium text-on-tint-danger">
                 Aplique o modelo (ou escreva o conteúdo) — este bloco vai em toda proposta.
               </p>
             )}
@@ -898,9 +898,9 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
 
           {/* ── Totais ── */}
           <Secao titulo="Totais">
-            <div className="flex items-center justify-between rounded-lg bg-background-elevated px-4 py-3">
-              <span className="text-sm text-slate-400">Total dos itens</span>
-              <span data-testid="total-itens" className="font-medium text-slate-100">R$ {formatarMoeda(totalItens)}</span>
+            <div className="flex items-center justify-between rounded-lg bg-surface-elevated px-4 py-3">
+              <span className="text-sm text-conteudo-muted">Total dos itens</span>
+              <span data-testid="total-itens" className="font-medium text-conteudo-heading">R$ {formatarMoeda(totalItens)}</span>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Input
@@ -928,9 +928,9 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
                 }}
               />
             </div>
-            <div className="flex items-center justify-between rounded-lg border border-primary/30 bg-primary/10 px-4 py-3">
-              <span className="font-semibold text-slate-100">Total da Proposta</span>
-              <span data-testid="total-proposta" className="text-xl font-bold text-primary">R$ {formatarMoeda(totalProposta)}</span>
+            <div className="flex items-center justify-between rounded-lg border border-action-tint-border bg-action-tint px-4 py-3">
+              <span className="font-semibold text-conteudo-heading">Total da Proposta</span>
+              <span data-testid="total-proposta" className="text-xl font-bold text-action">R$ {formatarMoeda(totalProposta)}</span>
             </div>
           </Secao>
 
@@ -981,7 +981,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
           {/* ── Observações e assinatura ── */}
           <Secao titulo="Observações e Assinatura">
             <div>
-              <label htmlFor="observacoes-proposta" className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Observações</label>
+              <label htmlFor="observacoes-proposta" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Observações</label>
               <textarea
                 id="observacoes-proposta"
                 value={form.observacoes ?? ''}
@@ -992,7 +992,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
               />
             </div>
             <div>
-              <label htmlFor="assinatura-proposta" className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Assinatura / Responsável</label>
+              <label htmlFor="assinatura-proposta" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Assinatura / Responsável</label>
               <textarea
                 id="assinatura-proposta"
                 value={form.assinatura ?? ''}
@@ -1004,7 +1004,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
             </div>
           </Secao>
 
-          {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+          {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
         </form>
       )}
     </Modal>

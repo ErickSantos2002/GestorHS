@@ -89,8 +89,8 @@ export function CertificadoVendaModal({ aparelhoId, onClose, onGerado }: {
       title={jaGerado ? 'Regerar certificado de venda' : 'Gerar certificado de venda'}
       footer={
         <>
-          <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-lg border border-border text-sm font-medium text-slate-400 hover:bg-background-elevated transition-colors">Cancelar</button>
-          <button type="submit" form="form-cert-venda" disabled={enviando || carregando} className="flex-1 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-600 disabled:opacity-50 transition-all">{jaGerado ? 'Regerar' : 'Gerar'}</button>
+          <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-lg border border-borda text-sm font-medium text-conteudo-muted hover:bg-surface-elevated transition-colors">Cancelar</button>
+          <button type="submit" form="form-cert-venda" disabled={enviando || carregando} className="flex-1 py-2.5 rounded-lg bg-action text-on-primary text-sm font-semibold hover:bg-action-hover disabled:opacity-50 transition-all">{jaGerado ? 'Regerar' : 'Gerar'}</button>
         </>
       }
     >
@@ -112,7 +112,7 @@ export function CertificadoVendaModal({ aparelhoId, onClose, onGerado }: {
               />
             }
           />
-          {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+          {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
         </form>
       )}
     </Modal>

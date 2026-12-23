@@ -18,13 +18,13 @@ export function EmpresasVinculadasSection({ clienteId }: { clienteId: number }) 
   if (empresas.length === 0) return null
 
   return (
-    <div className="rounded-2xl bg-background-surface border border-border p-5 space-y-4">
-      <h2 className="text-sm font-semibold text-slate-100">Empresas vinculadas</h2>
-      <ul className="divide-y divide-border">
+    <div className="rounded-xl bg-surface border border-borda p-5 space-y-4">
+      <h2 className="text-sm font-semibold text-conteudo-heading">Empresas vinculadas</h2>
+      <ul className="divide-y divide-borda">
         {empresas.map((e) => (
           <li key={e.id} className="py-2">
-            <Link to="/app/empresas" className="block text-sm font-semibold text-primary hover:underline">{e.nome}</Link>
-            <span className="block text-xs text-slate-500">
+            <Link to="/app/empresas" className="block text-sm font-semibold text-conteudo-link hover:underline">{e.nome}</Link>
+            <span className="block text-xs text-conteudo-muted">
               {formatarDocumento(e.cgc || e.cpf)}{e.municipio ? ` · ${e.municipio}/${e.estado ?? ''}` : ''}{e.ativo ? '' : ' · inativa'}
             </span>
           </li>

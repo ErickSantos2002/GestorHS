@@ -56,11 +56,11 @@ function AcoesPdf({ url, titulo }: { url: string; titulo: string }) {
     <div className="flex shrink-0 gap-2">
       <a href={url} target="_blank" rel="noopener noreferrer" onClick={abrir}
         aria-label="Visualizar" title="Visualizar"
-        className={`${BOTAO_ICONE} border border-slate-600 bg-background/40 text-slate-200 hover:bg-background hover:text-white`}>
+        className={`${BOTAO_ICONE} border border-borda-strong bg-surface text-conteudo hover:bg-surface-elevated`}>
         <IconEye className="h-4 w-4" />
       </a>
       <a href={comBaixar(url)} download aria-label="Baixar" title="Baixar"
-        className={`${BOTAO_ICONE} bg-primary text-white hover:bg-primary-600`}>
+        className={`${BOTAO_ICONE} bg-action text-on-primary hover:bg-action-hover`}>
         <IconDownload className="h-4 w-4" />
       </a>
     </div>
@@ -72,15 +72,15 @@ function Certificado({ c, aparelho }: { c: CertItem; aparelho: string }) {
   return (
     <li className="flex min-h-[2.75rem] items-center justify-between gap-3 py-1.5">
       <div className="min-w-0 text-sm">
-        <p className="font-medium text-slate-100">{tipo}</p>
-        <p className="truncate text-xs text-slate-500">
+        <p className="font-medium text-conteudo-heading">{tipo}</p>
+        <p className="truncate text-xs text-conteudo-muted">
           {dataBr(c.data)}{c.numero ? ` · Nº ${c.numero}` : ''}
         </p>
       </div>
       {c.url ? (
         <AcoesPdf url={c.url} titulo={`${tipo} — ${aparelho} — ${dataBr(c.data)}`} />
       ) : (
-        <p className="max-w-[11rem] shrink-0 text-right text-xs text-slate-500">
+        <p className="max-w-[11rem] shrink-0 text-right text-xs text-conteudo-muted">
           Para receber este certificado, fale com o Suporte.
         </p>
       )}
@@ -95,27 +95,27 @@ function CartaoAparelho({ a }: { a: Aparelho }) {
   const nome = nomeAparelho(a.descricao)
   const rotulo = `${nome}${a.serie ? ` (série ${a.serie})` : ''}`
   return (
-    <article className="flex h-full flex-col rounded-xl border border-border bg-background-elevated p-4">
+    <article className="flex h-full flex-col rounded-xl border border-borda bg-surface-elevated p-4">
       <div className="flex items-start justify-between gap-3">
-        <h3 title={nome} className="line-clamp-2 min-h-[2.75rem] font-semibold leading-snug text-slate-100">{nome}</h3>
+        <h3 title={nome} className="line-clamp-2 min-h-[2.75rem] font-semibold leading-snug text-conteudo-heading">{nome}</h3>
         <span className="shrink-0 whitespace-nowrap"><Badge tone={st.tom}>{st.rotulo}</Badge></span>
       </div>
-      <p className="mt-1 truncate text-xs text-slate-500">
+      <p className="mt-1 truncate text-xs text-conteudo-muted">
         Série {a.serie ?? '—'}{a.patrimonio ? ` · Patrimônio ${a.patrimonio}` : ''}
       </p>
       <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-        <div><dt className="text-xs text-slate-500">Última calibração</dt><dd className="text-slate-100">{dataBr(a.ult_calibragem)}</dd></div>
-        <div><dt className="text-xs text-slate-500">Próxima calibração</dt><dd className="text-slate-100">{dataBr(a.prox_calibragem)}</dd></div>
+        <div><dt className="text-xs text-conteudo-muted">Última calibração</dt><dd className="text-conteudo-heading">{dataBr(a.ult_calibragem)}</dd></div>
+        <div><dt className="text-xs text-conteudo-muted">Próxima calibração</dt><dd className="text-conteudo-heading">{dataBr(a.prox_calibragem)}</dd></div>
       </dl>
       <div className="mt-auto pt-3">
-        <div className="border-t border-border pt-1.5">
+        <div className="border-t border-borda pt-1.5">
           {recentes.length > 0 ? (
-            <ul className="divide-y divide-border">{recentes.map((c, i) => <Certificado key={i} c={c} aparelho={rotulo} />)}</ul>
+            <ul className="divide-y divide-borda">{recentes.map((c, i) => <Certificado key={i} c={c} aparelho={rotulo} />)}</ul>
           ) : (
-            <p className="flex min-h-[2.75rem] items-center text-xs text-slate-500">Nenhum certificado disponível.</p>
+            <p className="flex min-h-[2.75rem] items-center text-xs text-conteudo-muted">Nenhum certificado disponível.</p>
           )}
           {verAnteriores && (
-            <ul className="divide-y divide-border border-t border-border">
+            <ul className="divide-y divide-borda border-t border-borda">
               {anteriores.map((c, i) => <Certificado key={i} c={c} aparelho={rotulo} />)}
             </ul>
           )}
@@ -123,7 +123,7 @@ function CartaoAparelho({ a }: { a: Aparelho }) {
         <div className="h-5">
           {anteriores.length > 0 && !verAnteriores && (
             <button type="button" onClick={() => setVerAnteriores(true)}
-              className="text-xs font-semibold text-primary hover:underline">
+              className="text-xs font-semibold text-conteudo-link hover:underline">
               Ver anteriores ({anteriores.length})
             </button>
           )}
@@ -211,19 +211,19 @@ export function ConsultaPage() {
 
   return (
     <VerPdf.Provider value={setPdfAberto}>
-    <div className="min-h-screen bg-background text-slate-100">
-      <header className="border-b border-border bg-[radial-gradient(120%_140%_at_50%_0%,rgba(16,185,129,0.22),transparent_60%)] px-4 pt-8 pb-6">
+    <div className="min-h-screen bg-surface-base text-conteudo-heading">
+      <header className="border-b border-borda bg-[radial-gradient(120%_140%_at_50%_0%,rgba(16,185,129,0.22),transparent_60%)] px-4 pt-8 pb-6">
         <div className="mx-auto w-full max-w-md text-center">
           <img src={logo} alt="Health & Safety" className="mx-auto h-12 w-auto" />
           <h1 className="mt-4 text-2xl font-extrabold">Certificados dos seus aparelhos</h1>
-          <p className="text-sm text-slate-400">Calibração e manutenção — Health &amp; Safety</p>
+          <p className="text-sm text-conteudo-muted">Calibração e manutenção — Health &amp; Safety</p>
 
           <div className="mt-5 grid grid-cols-2 gap-2" role="tablist">
             {(['cnpj', 'serie'] as const).map((m) => (
               <button
                 key={m} type="button" role="tab" aria-selected={modo === m} onClick={() => trocarModo(m)}
                 className={`rounded-lg px-3 py-2.5 text-sm font-semibold border transition-colors ${
-                  modo === m ? 'bg-primary text-white border-primary' : 'border-border text-slate-300 hover:bg-background-elevated'}`}
+                  modo === m ? 'bg-action text-on-primary border-action' : 'border-borda text-conteudo hover:bg-surface-elevated'}`}
               >
                 {m === 'cnpj' ? 'CNPJ' : 'Série'}
               </button>
@@ -246,13 +246,13 @@ export function ConsultaPage() {
 
       <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-6">
         {carregando && <div className="flex justify-center py-6"><Spinner className="w-6 h-6" /></div>}
-        {erro && <p role="alert" className="mx-auto max-w-md rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-danger">{erro}</p>}
+        {erro && <p role="alert" className="mx-auto max-w-md rounded-lg border border-danger/40 bg-tint-danger p-3 text-sm text-on-tint-danger">{erro}</p>}
 
         {cnpjRes && (
           <section className="space-y-3">
             <div>
               {cnpjRes.nome && <h2 className="text-lg font-bold">{cnpjRes.nome}</h2>}
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-conteudo-muted">
                 CNPJ {mascararCnpj(cnpjRes.cnpj)} · {cnpjRes.aparelhos.length} {cnpjRes.aparelhos.length === 1 ? 'aparelho' : 'aparelhos'}
               </p>
             </div>
@@ -266,11 +266,11 @@ export function ConsultaPage() {
                     disabled={qtd === 0 && !ligado}
                     title={ligado ? 'Mostrar todos' : `Mostrar só ${STATUS[k].plural.toLowerCase()}`}
                     onClick={() => { setFiltroStatus(ligado ? null : k); setPagina(1) }}
-                    className={`rounded-xl border bg-background-elevated p-4 text-left transition hover:border-slate-500 disabled:cursor-default disabled:opacity-40 disabled:hover:border-border ${
-                      ligado ? STATUS[k].anel : 'border-border'}`}
+                    className={`rounded-xl border bg-surface-elevated p-4 text-left transition hover:border-borda-strong disabled:cursor-default disabled:opacity-40 disabled:hover:border-borda ${
+                      ligado ? STATUS[k].anel : 'border-borda'}`}
                   >
                     <span className={`block text-2xl font-extrabold ${STATUS[k].cor}`}>{qtd}</span>
-                    <span className="text-sm text-slate-400">{STATUS[k].plural}</span>
+                    <span className="text-sm text-conteudo-muted">{STATUS[k].plural}</span>
                   </button>
                 )
               })}
@@ -281,10 +281,10 @@ export function ConsultaPage() {
         <div ref={topoLista} className="scroll-mt-4" />
         {ehFrota && (filtroStatus || aparelhos!.length > POR_PAGINA) && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-conteudo-muted">
               {filtroStatus ? (
                 <>Mostrando só <b className={STATUS[filtroStatus].cor}>{STATUS[filtroStatus].plural.toLowerCase()}</b> ·{' '}
-                  <button type="button" className="underline hover:text-slate-200" onClick={() => { setFiltroStatus(null); setPagina(1) }}>
+                  <button type="button" className="underline hover:text-conteudo" onClick={() => { setFiltroStatus(null); setPagina(1) }}>
                     ver todos
                   </button></>
               ) : 'Vencidos aparecem primeiro.'}
@@ -304,10 +304,10 @@ export function ConsultaPage() {
         )}
 
         {aparelhos && aparelhos.length === 0 && !erro && (
-          <p className="text-sm text-slate-500">Nenhum aparelho encontrado.</p>
+          <p className="text-sm text-conteudo-muted">Nenhum aparelho encontrado.</p>
         )}
         {aparelhos && aparelhos.length > 0 && visiveis.length === 0 && (
-          <p className="text-sm text-slate-500">Nenhum aparelho com esse filtro.</p>
+          <p className="text-sm text-conteudo-muted">Nenhum aparelho com esse filtro.</p>
         )}
         {pag.itens.length > 0 && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -317,13 +317,13 @@ export function ConsultaPage() {
 
         {(pag.paginas > 1 || (ehFrota && visiveis.length > POR_PAGINA)) && (
           <nav aria-label="Paginação" className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
-            <div className="flex items-center gap-2 text-sm text-slate-400">
+            <div className="flex items-center gap-2 text-sm text-conteudo-muted">
               <span>{inicio}–{inicio + pag.itens.length - 1} de {pag.total}</span>
               <span aria-hidden>·</span>
               <select
                 aria-label="Aparelhos por página" value={tamanho}
                 onChange={(e) => { setTamanho(Number(e.target.value)); setPagina(1) }}
-                className="rounded-md border border-border bg-background-elevated px-2 py-1 text-slate-200"
+                className="rounded-md border border-borda-strong bg-surface px-2 py-1 text-conteudo"
               >
                 {TAMANHOS_PAGINA.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
@@ -333,7 +333,7 @@ export function ConsultaPage() {
               <div className="flex items-center gap-1">
                 <BotaoPagina rotulo="Página anterior" disabled={pag.pagina === 1} onClick={() => mudarPagina(pag.pagina - 1)}>‹</BotaoPagina>
                 {paginasVisiveis(pag.pagina, pag.paginas).map((p, i) => p === '…'
-                  ? <span key={`r${i}`} className="px-1 text-slate-500">…</span>
+                  ? <span key={`r${i}`} className="px-1 text-conteudo-muted">…</span>
                   : (
                     <BotaoPagina key={p} rotulo={`Página ${p}`} atual={p === pag.pagina} onClick={() => mudarPagina(p)}>{p}</BotaoPagina>
                   ))}
@@ -344,14 +344,14 @@ export function ConsultaPage() {
         )}
 
         {gerais.length > 0 && (
-          <footer className="space-y-2 border-t border-border pt-6">
+          <footer className="space-y-2 border-t border-borda pt-6">
             <h2 className="font-semibold">Certificados da Health &amp; Safety</h2>
             <ul className="grid gap-x-6 sm:grid-cols-2">
               {gerais.map((g) => (
-                <li key={g.id} className="flex items-center justify-between gap-3 border-t border-border py-2">
+                <li key={g.id} className="flex items-center justify-between gap-3 border-t border-borda py-2">
                   <div className="min-w-0 text-sm">
-                    <p className="text-slate-100">{g.nome}</p>
-                    <p className="text-xs text-slate-500">{dataBr(g.data)}</p>
+                    <p className="text-conteudo-heading">{g.nome}</p>
+                    <p className="text-xs text-conteudo-muted">{dataBr(g.data)}</p>
                   </div>
                   {g.url && <AcoesPdf url={g.url} titulo={g.nome} />}
                 </li>
@@ -364,13 +364,13 @@ export function ConsultaPage() {
       <Modal open={pdfAberto != null} onClose={() => setPdfAberto(null)} size="5xl" title={pdfAberto?.titulo ?? ''}
         footer={pdfAberto && (
           <a href={comBaixar(pdfAberto.url)} download aria-label="Baixar"
-            className="ml-auto inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-600">
+            className="ml-auto inline-flex items-center gap-2 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-on-primary hover:bg-action-hover">
             <IconDownload className="h-4 w-4" /> Baixar
           </a>
         )}>
         {pdfAberto && (
           <iframe src={pdfAberto.url} title={`Certificado — ${pdfAberto.titulo}`}
-            className="h-[70vh] w-full rounded-lg border border-border bg-white" />
+            className="h-[70vh] w-full rounded-lg border border-borda bg-white" />
         )}
       </Modal>
     </div>
@@ -385,7 +385,7 @@ function BotaoPagina({ rotulo, atual = false, disabled = false, onClick, childre
     <button
       type="button" aria-label={rotulo} aria-current={atual ? 'page' : undefined} disabled={disabled} onClick={onClick}
       className={`min-w-9 rounded-lg border px-2.5 py-1.5 text-sm font-semibold transition-colors disabled:opacity-40 ${
-        atual ? 'border-primary bg-primary text-white' : 'border-border text-slate-300 hover:bg-background-elevated'}`}
+        atual ? 'border-action bg-action text-on-primary' : 'border-borda text-conteudo hover:bg-surface-elevated'}`}
     >
       {children}
     </button>

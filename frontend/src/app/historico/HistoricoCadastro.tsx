@@ -36,10 +36,10 @@ export function HistoricoCadastro({ carregar, atual }: {
     [atual, registros],
   )
 
-  if (erro) return <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>
+  if (erro) return <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>
   if (!registros) return <div className="flex justify-center py-8"><Spinner className="w-6 h-6" /></div>
   if (registros.length === 0) {
-    return <p className="text-sm text-slate-500">Nenhuma alteração registrada desde a ativação do histórico.</p>
+    return <p className="text-sm text-conteudo-muted">Nenhuma alteração registrada desde a ativação do histórico.</p>
   }
 
   return (
@@ -48,26 +48,26 @@ export function HistoricoCadastro({ carregar, atual }: {
         const end = enderecos.get(r.id)
         const outros = Object.entries(r.alteracoes).filter(([c]) => !CAMPOS_ENDERECO.includes(c))
         return (
-          <li key={r.id} className="rounded-xl border border-border bg-background-surface p-4 space-y-2">
+          <li key={r.id} className="rounded-xl border border-borda bg-surface p-4 space-y-2">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-sm font-semibold text-slate-200">{TITULOS[r.acao]}</span>
-              <span className="text-xs text-slate-500">{formatarQuando(r.quando)}</span>
+              <span className="text-sm font-semibold text-conteudo">{TITULOS[r.acao]}</span>
+              <span className="text-xs text-conteudo-muted">{formatarQuando(r.quando)}</span>
             </div>
-            <div className="text-xs text-slate-500">{r.usuario_nome ?? 'Sistema'} · {r.origem}</div>
+            <div className="text-xs text-conteudo-muted">{r.usuario_nome ?? 'Sistema'} · {r.origem}</div>
             {r.absorvido_de != null && r.acao !== 'unificado' && (
-              <span className="inline-block rounded border border-border px-1.5 py-0.5 text-[10px] text-slate-400">
+              <span className="inline-block rounded border border-borda px-1.5 py-0.5 text-xs text-conteudo-muted">
                 {`do cadastro absorvido #${r.absorvido_de}`}
               </span>
             )}
             {end && (
-              <div className="rounded-lg bg-primary/10 border border-primary/20 px-3 py-2 space-y-1">
-                <div className="text-[10px] font-bold tracking-wider text-primary">ENDEREÇO</div>
+              <div className="rounded-lg bg-action-tint border border-action-tint-border px-3 py-2 space-y-1">
+                <div className="text-xs font-bold tracking-wider text-action">ENDEREÇO</div>
                 {r.acao === 'unificado' ? (
-                  <div className="text-sm text-slate-300">{end.antes}</div>
+                  <div className="text-sm text-conteudo">{end.antes}</div>
                 ) : (
                   <div className="text-sm space-y-0.5">
-                    <div className="text-slate-500 line-through">{end.antes ?? '—'}</div>
-                    <div className="text-slate-100">{end.depois ?? linhaEndereco({})}</div>
+                    <div className="text-conteudo-muted line-through">{end.antes ?? '—'}</div>
+                    <div className="text-conteudo-heading">{end.depois ?? linhaEndereco({})}</div>
                   </div>
                 )}
               </div>
@@ -75,7 +75,7 @@ export function HistoricoCadastro({ carregar, atual }: {
             {outros.length > 0 && (
               <ul className="space-y-0.5">
                 {outros.map(([c, [de, para]]) => (
-                  <li key={c} className="text-xs text-slate-400">
+                  <li key={c} className="text-xs text-conteudo-muted">
                     {`${rotuloCampo(c)}: ${formatarValor(de)} → ${formatarValor(para)}`}
                   </li>
                 ))}

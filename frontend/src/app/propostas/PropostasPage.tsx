@@ -151,8 +151,8 @@ export function PropostasPage() {
     <PageContainer>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-100">Propostas</h1>
-          <p className="text-sm text-slate-500 mt-0.5">Propostas técnicas comerciais.</p>
+          <h1 className="text-2xl font-extrabold text-conteudo-heading">Propostas</h1>
+          <p className="text-sm text-conteudo-muted mt-0.5">Propostas técnicas comerciais.</p>
         </div>
         {podeEscrever && (
           <Button onClick={() => setModalId(null)}>Nova proposta</Button>
@@ -167,24 +167,24 @@ export function PropostasPage() {
         placeholder="Cliente ou número"
       />
 
-      <label className="flex items-center gap-2 text-sm text-slate-400 select-none w-fit">
+      <label className="flex items-center gap-2 text-sm text-conteudo-muted select-none w-fit">
         <input
           type="checkbox"
           checked={incluirDesabilitadas}
           onChange={(e) => { setPage(1); setIncluirDesabilitadas(e.target.checked) }}
-          className="rounded border-border"
+          className="rounded border-borda"
         />
         Mostrar desabilitadas
       </label>
 
       {erro && (
-        <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>
+        <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>
       )}
 
       {dados === null ? (
         <div className="flex justify-center py-12"><Spinner className="w-8 h-8" /></div>
       ) : dados.items.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhuma proposta.</p>
+        <p className="text-sm text-conteudo-muted">Nenhuma proposta.</p>
       ) : (
         <>
           <Table
@@ -211,10 +211,10 @@ export function PropostasPage() {
             }
           >
             {dados.items.map((p) => (
-              <tr key={p.id} className="hover:bg-background-elevated transition-colors">
+              <tr key={p.id} className="hover:bg-surface-elevated transition-colors">
                 <TD>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-200">#{p.numero}</span>
+                    <span className="font-semibold text-conteudo">#{p.numero}</span>
                     {p.faturada && <Badge tone="success">Faturada</Badge>}
                     {p.is_deleted && <Badge tone="danger">Desabilitada</Badge>}
                   </div>

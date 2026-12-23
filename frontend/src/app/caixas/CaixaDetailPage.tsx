@@ -325,10 +325,10 @@ export function CaixaDetailPage() {
   if (erro || !caixa) {
     return (
       <div className="px-4 md:px-6 py-6">
-        <Link to="/app/caixas" className="text-sm text-slate-400 hover:text-slate-200 flex items-center gap-1 mb-4">
+        <Link to="/app/caixas" className="text-sm text-conteudo-muted hover:text-conteudo flex items-center gap-1 mb-4">
           ← Caixas
         </Link>
-        <div className="rounded-lg bg-danger/10 border border-danger/20 px-4 py-3 text-sm text-danger">
+        <div className="rounded-lg bg-tint-danger border border-danger/20 px-4 py-3 text-sm text-on-tint-danger">
           {erro || 'Caixa não encontrada.'}
         </div>
       </div>
@@ -373,25 +373,25 @@ export function CaixaDetailPage() {
     <PageContainer>
       {/* Cabeçalho */}
       <div>
-        <Link to="/app/caixas" className="text-sm text-slate-400 hover:text-slate-200 flex items-center gap-1 mb-3">
+        <Link to="/app/caixas" className="text-sm text-conteudo-muted hover:text-conteudo flex items-center gap-1 mb-3">
           ← Caixas
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-100">Caixa #{caixa.id}</h1>
-            <p className="text-sm text-slate-500 mt-1 flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-extrabold text-conteudo-heading">Caixa #{caixa.id}</h1>
+            <p className="text-sm text-conteudo-muted mt-1 flex flex-wrap items-center gap-2">
               <span>
                 {formatData(caixa.data)} · {caixa.total_os} OS ·{' '}
                 {caixa.cliente_principal_nome ?? `${clientesUnicos} cliente${clientesUnicos !== 1 ? 's' : ''}`}
               </span>
               {caixa.outros_clientes && caixa.outros_clientes > 0 ? (
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-conteudo-muted">
                   +{caixa.outros_clientes} outro{caixa.outros_clientes > 1 ? 's' : ''}
                 </span>
               ) : null}
               {caixa.fase === 5 && (
                 <span className={cn('text-xs px-2 py-0.5 rounded-full',
-                  pendentesLab === 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400')}>
+                  pendentesLab === 0 ? 'bg-tint-success text-on-tint-success' : 'bg-tint-warning text-on-tint-warning')}>
                   {prontosLab}/{ordensAtivasLab.length} prontos
                 </span>
               )}
@@ -436,7 +436,7 @@ export function CaixaDetailPage() {
           )}
         </div>
         {erroAcao && (
-          <div className="mt-3 rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">
+          <div className="mt-3 rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">
             {erroAcao}
           </div>
         )}
@@ -472,41 +472,41 @@ export function CaixaDetailPage() {
           {/* Notas fiscais da caixa */}
           {(caixa.notas_fiscais.length > 0 || naJanelaDaNota) && (
             <section className="space-y-3">
-              <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wide">
+              <h2 className="text-sm font-semibold text-conteudo-muted uppercase tracking-wide">
                 Notas fiscais ({caixa.notas_fiscais.length})
               </h2>
               {caixa.notas_fiscais.length === 0 ? (
-                <p className="text-sm text-slate-500">Nenhuma nota fiscal anexada ainda.</p>
+                <p className="text-sm text-conteudo-muted">Nenhuma nota fiscal anexada ainda.</p>
               ) : (
                 <ul className="space-y-2">
                   {caixa.notas_fiscais.map((nf) => (
-                    <li key={nf.id} className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2">
-                      <span className="text-sm text-slate-200">NF {nf.numero}</span>
+                    <li key={nf.id} className="flex items-center justify-between gap-3 rounded-lg border border-borda px-3 py-2">
+                      <span className="text-sm text-conteudo">NF {nf.numero}</span>
                       <div className="flex items-center gap-3">
                         <button onClick={() => caixasApi.baixarNotaFiscalCaixa(caixa.id, nf.id, nf.numero, 'pdf')}
-                                className="text-xs font-semibold text-primary hover:underline">
+                                className="text-xs font-semibold text-conteudo-link hover:underline">
                           Baixar PDF
                         </button>
                         <button onClick={() => caixasApi.baixarNotaFiscalCaixa(caixa.id, nf.id, nf.numero, 'xml')}
-                                className="text-xs font-semibold text-primary hover:underline">
+                                className="text-xs font-semibold text-conteudo-link hover:underline">
                           Baixar XML
                         </button>
                         {naJanelaDaNota && podeAnexarNF && (
                           removendoNota === nf.id ? (
                             <>
                               <button onClick={() => onRemoverNota(nf.id)}
-                                      className="text-xs font-semibold text-danger hover:underline">
+                                      className="text-xs font-semibold text-on-tint-danger hover:underline">
                                 Confirmar
                               </button>
                               <button onClick={() => setRemovendoNota(null)}
-                                      className="text-xs font-semibold text-slate-400 hover:underline">
+                                      className="text-xs font-semibold text-conteudo-muted hover:underline">
                                 Cancelar
                               </button>
                             </>
                           ) : (
                             <button aria-label={`Remover nota ${nf.numero}`}
                                     onClick={() => setRemovendoNota(nf.id)}
-                                    className="text-xs font-semibold text-danger hover:underline">
+                                    className="text-xs font-semibold text-on-tint-danger hover:underline">
                               Remover
                             </button>
                           )
@@ -521,11 +521,11 @@ export function CaixaDetailPage() {
 
           {/* Tabela de OS vinculadas */}
           <section className="space-y-3">
-            <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wide">
+            <h2 className="text-sm font-semibold text-conteudo-muted uppercase tracking-wide">
               Ordens de serviço ({ordensVisiveis.length})
             </h2>
             {ordensVisiveis.length === 0 ? (
-              <p className="text-sm text-slate-500">Nenhuma OS vinculada.</p>
+              <p className="text-sm text-conteudo-muted">Nenhuma OS vinculada.</p>
             ) : (
               <Table head={
                 <>
@@ -538,7 +538,7 @@ export function CaixaDetailPage() {
                 </>
               }>
                 {ordensVisiveis.map((o) => (
-                  <tr key={o.id} className="hover:bg-background-elevated transition-colors">
+                  <tr key={o.id} className="hover:bg-surface-elevated transition-colors">
                     {podeSeparar && (
                       <TD>
                         {faseAtiva(o.fase) && (
@@ -547,13 +547,13 @@ export function CaixaDetailPage() {
                             aria-label={`Selecionar OS #${o.id}`}
                             checked={selecionadas.has(o.id)}
                             onChange={() => alternarSelecao(o.id)}
-                            className="h-4 w-4 accent-primary cursor-pointer"
+                            className="h-4 w-4 accent-action cursor-pointer"
                           />
                         )}
                       </TD>
                     )}
                     <TD>
-                      <Link to={`/app/ordens/${o.id}`} className="font-semibold text-primary hover:underline">
+                      <Link to={`/app/ordens/${o.id}`} className="font-semibold text-conteudo-link hover:underline">
                         #{o.id}
                       </Link>
                     </TD>
@@ -562,7 +562,7 @@ export function CaixaDetailPage() {
                       <span>
                         {o.equipamento_descricao ?? '—'}
                         {o.equipamento_serie && (
-                          <span className="text-slate-500 ml-1 text-xs">· {o.equipamento_serie}</span>
+                          <span className="text-conteudo-muted ml-1 text-xs">· {o.equipamento_serie}</span>
                         )}
                       </span>
                     </TD>
@@ -607,8 +607,8 @@ export function CaixaDetailPage() {
               </Table>
             )}
             {ordensCanceladas.length > 0 && (
-              <details className="text-sm text-slate-500">
-                <summary className="cursor-pointer select-none hover:text-slate-400">
+              <details className="text-sm text-conteudo-muted">
+                <summary className="cursor-pointer select-none hover:text-conteudo-muted">
                   {ordensCanceladas.length === 1
                     ? '1 OS cancelada'
                     : `${ordensCanceladas.length} OS canceladas`}
@@ -616,7 +616,7 @@ export function CaixaDetailPage() {
                 <ul className="mt-2 space-y-1 pl-4">
                   {ordensCanceladas.map((o) => (
                     <li key={o.id} className="flex gap-2 line-through">
-                      <Link to={`/app/ordens/${o.id}`} className="hover:text-slate-300">#{o.id}</Link>
+                      <Link to={`/app/ordens/${o.id}`} className="hover:text-conteudo">#{o.id}</Link>
                       <span>
                         {o.equipamento_descricao ?? '—'}
                         {o.equipamento_serie && ` · ${o.equipamento_serie}`}
@@ -632,7 +632,7 @@ export function CaixaDetailPage() {
         <DetailAside>
           {/* Obs editável */}
           {podeEscrever && (
-            <section className="rounded-2xl bg-background-surface border border-border p-5">
+            <section className="rounded-xl bg-surface border border-borda p-5">
               <form onSubmit={salvarObs} className="flex gap-3 items-end">
                 <div className="flex-1">
                   <Input
@@ -647,24 +647,24 @@ export function CaixaDetailPage() {
                   {salvandoObs ? 'Salvando…' : 'Salvar'}
                 </Button>
               </form>
-              {erroObs && <p className="mt-2 text-sm text-danger">{erroObs}</p>}
+              {erroObs && <p className="mt-2 text-sm text-on-tint-danger">{erroObs}</p>}
             </section>
           )}
 
           {!podeEscrever && caixa.obs && (
-            <section className="rounded-2xl bg-background-surface border border-border p-5">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Descrição</p>
-              <p className="text-sm text-slate-300">{caixa.obs}</p>
+            <section className="rounded-xl bg-surface border border-borda p-5">
+              <p className="text-xs font-semibold text-conteudo-muted uppercase tracking-wide mb-1">Descrição</p>
+              <p className="text-sm text-conteudo">{caixa.obs}</p>
             </section>
           )}
 
           {/* Resumo */}
-          <section className="rounded-2xl bg-background-surface border border-border p-5">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Resumo</p>
-            <dl className="space-y-1 text-sm text-slate-300">
-              <div className="flex justify-between"><dt>Data</dt><dd className="text-slate-100">{formatData(caixa.data)}</dd></div>
-              <div className="flex justify-between"><dt>OS</dt><dd className="text-slate-100">{caixa.total_os}</dd></div>
-              <div className="flex justify-between"><dt>Clientes</dt><dd className="text-slate-100">{clientesUnicos}</dd></div>
+          <section className="rounded-xl bg-surface border border-borda p-5">
+            <p className="text-xs font-semibold text-conteudo-muted uppercase tracking-wide mb-2">Resumo</p>
+            <dl className="space-y-1 text-sm text-conteudo">
+              <div className="flex justify-between"><dt>Data</dt><dd className="text-conteudo-heading">{formatData(caixa.data)}</dd></div>
+              <div className="flex justify-between"><dt>OS</dt><dd className="text-conteudo-heading">{caixa.total_os}</dd></div>
+              <div className="flex justify-between"><dt>Clientes</dt><dd className="text-conteudo-heading">{clientesUnicos}</dd></div>
             </dl>
           </section>
 
@@ -713,16 +713,16 @@ export function CaixaDetailPage() {
         >
           <form id="form-cancelar-caixa" onSubmit={confirmarCancelarCaixa} className="space-y-4">
             <div>
-              <label htmlFor="motivo-cancelar-caixa" className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">Motivo</label>
+              <label htmlFor="motivo-cancelar-caixa" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Motivo</label>
               <textarea
                 id="motivo-cancelar-caixa"
                 value={motivoCancelar}
                 onChange={(e) => setMotivoCancelar(e.target.value)}
                 rows={3}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background-elevated text-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-borda-strong bg-surface text-conteudo focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
               />
             </div>
-            {erroCancelar && <p className="text-sm text-danger">{erroCancelar}</p>}
+            {erroCancelar && <p className="text-sm text-on-tint-danger">{erroCancelar}</p>}
           </form>
         </Modal>
       )}
@@ -742,17 +742,17 @@ export function CaixaDetailPage() {
             </>
           }
         >
-          <div className="space-y-3 text-sm text-slate-300">
+          <div className="space-y-3 text-sm text-conteudo">
             <p>
               Cria uma <strong>caixa nova</strong>, no Recebido, com os mesmos aparelhos desta e uma OS
               nova para cada um. A caixa #{caixa.id} continua como está, para o histórico.
             </p>
-            <p className="text-slate-400">
+            <p className="text-conteudo-muted">
               A OS nova traz o material que veio junto, as fotos, o tipo de serviço, a condição de
               chegada, pilhas, bocais e observações. Calibração, certificado, nota fiscal, aceite e pagamento começam do zero.
               OS cancelada sozinha (aberta por engano) não volta.
             </p>
-            {erroReabrir && <p className="text-danger">{erroReabrir}</p>}
+            {erroReabrir && <p className="text-on-tint-danger">{erroReabrir}</p>}
           </div>
         </Modal>
       )}
@@ -797,12 +797,12 @@ export function CaixaDetailPage() {
           }
         >
           <div className="space-y-4 text-sm">
-            <p className="text-slate-400">
+            <p className="text-conteudo-muted">
               As OS marcadas vão para uma caixa nova, já em {caixa.fase_descricao ?? 'esta fase'},
               levando calibração, certificado e fotos — sem refazer as etapas anteriores.
             </p>
             <div>
-              <p className="font-semibold text-slate-300 mb-1">Vão para a caixa nova</p>
+              <p className="font-semibold text-conteudo mb-1">Vão para a caixa nova</p>
               <ul className="space-y-0.5">
                 {marcadas.map((o) => (
                   <li key={o.id}>#{o.id} · {o.cliente_nome ?? '—'} · {o.equipamento_serie ?? '—'}</li>
@@ -810,7 +810,7 @@ export function CaixaDetailPage() {
               </ul>
             </div>
             <div>
-              <p className="font-semibold text-slate-300 mb-1">Ficam na caixa #{caixa.id}</p>
+              <p className="font-semibold text-conteudo mb-1">Ficam na caixa #{caixa.id}</p>
               <ul className="space-y-0.5">
                 {ficam.map((o) => (
                   <li key={o.id}>#{o.id} · {o.cliente_nome ?? '—'} · {o.equipamento_serie ?? '—'}</li>
@@ -818,12 +818,12 @@ export function CaixaDetailPage() {
               </ul>
             </div>
             {caixa.fase != null && posicaoFase(caixa.fase) >= posicaoFase(6) && (
-              <div className="rounded-lg bg-warning/10 border border-warning/20 px-3 py-2.5 text-warning">
+              <div className="rounded-lg bg-tint-warning border border-warning/20 px-3 py-2.5 text-on-tint-warning">
                 Depois de separar, tire os aparelhos separados do card da caixa #{caixa.id} no CRM —
                 o CRM não atualiza card que já existe.
               </div>
             )}
-            {erroSeparar && <p className="text-danger">{erroSeparar}</p>}
+            {erroSeparar && <p className="text-on-tint-danger">{erroSeparar}</p>}
           </div>
         </Modal>
       )}
@@ -855,7 +855,7 @@ export function CaixaDetailPage() {
               required
             />
             {erroMover && (
-              <p className="text-sm text-danger">{erroMover}</p>
+              <p className="text-sm text-on-tint-danger">{erroMover}</p>
             )}
           </form>
         </Modal>
@@ -883,24 +883,24 @@ export function CaixaDetailPage() {
                 {pickerCarregando ? <Spinner className="w-4 h-4" /> : 'Buscar'}
               </Button>
             </form>
-            {pickerErro && <p className="text-sm text-danger">{pickerErro}</p>}
+            {pickerErro && <p className="text-sm text-on-tint-danger">{pickerErro}</p>}
             {pickerResultados.length > 0 && (
-              <ul className="divide-y divide-border rounded-lg border border-border overflow-hidden">
+              <ul className="divide-y divide-borda rounded-lg border border-borda overflow-hidden">
                 {pickerResultados.map((eq) => (
                   <li key={eq.id}>
                     <button
                       type="button"
-                      className="w-full text-left px-4 py-3 text-sm hover:bg-background-elevated transition-colors"
+                      className="w-full text-left px-4 py-3 text-sm hover:bg-surface-elevated transition-colors"
                       onClick={() => setEquipSelecionado(eq)}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <span className="font-semibold text-slate-200">
+                          <span className="font-semibold text-conteudo">
                             {eq.equipamento_descricao ?? 'Equipamento desconhecido'}
                           </span>
-                          {eq.serie && <span className="text-slate-400 ml-2">· {eq.serie}</span>}
+                          {eq.serie && <span className="text-conteudo-muted ml-2">· {eq.serie}</span>}
                           {eq.cliente_nome && (
-                            <span className="block text-xs text-slate-500 mt-0.5">{eq.cliente_nome}</span>
+                            <span className="block text-xs text-conteudo-muted mt-0.5">{eq.cliente_nome}</span>
                           )}
                         </div>
                         {(() => {
@@ -909,7 +909,7 @@ export function CaixaDetailPage() {
                             <div className="shrink-0 text-right">
                               <Badge tone={s.tone}>{s.label}</Badge>
                               {eq.prox_calibragem && (
-                                <span className="block text-[11px] text-slate-500 mt-1">próx.: {formatData(eq.prox_calibragem)}</span>
+                                <span className="block text-xs text-conteudo-muted mt-1">próx.: {formatData(eq.prox_calibragem)}</span>
                               )}
                             </div>
                           )
@@ -921,7 +921,7 @@ export function CaixaDetailPage() {
               </ul>
             )}
             {pickerResultados.length === 0 && !pickerCarregando && pickerQ && !pickerErro && (
-              <p className="text-sm text-slate-500">Nenhum aparelho encontrado.</p>
+              <p className="text-sm text-conteudo-muted">Nenhum aparelho encontrado.</p>
             )}
           </div>
         </Modal>

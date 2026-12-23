@@ -17,20 +17,20 @@ export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () =
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-background-surface border border-border shadow-2xl">
-        <div className="flex items-start justify-between px-7 py-5 border-b border-border shrink-0">
+      <div className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-xl bg-surface border border-borda shadow-xl">
+        <div className="flex items-start justify-between px-7 py-5 border-b border-borda shrink-0">
           <div>
-            <h2 className="text-lg font-bold text-slate-100">O que há de novo?</h2>
-            <p className="text-sm text-slate-500 mt-0.5">Atualizações recentes do GestorHS</p>
+            <h2 className="text-lg font-bold text-conteudo-heading">O que há de novo?</h2>
+            <p className="text-sm text-conteudo-muted mt-0.5">Atualizações recentes do GestorHS</p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-background-elevated transition-colors"
+            className="p-1.5 rounded-lg text-conteudo-muted hover:text-conteudo hover:bg-surface-elevated transition-colors"
             aria-label="Fechar"
           >
             <IconX className="w-5 h-5" />
@@ -42,18 +42,18 @@ export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () =
             <section key={v.versao} className="space-y-3">
               <div className="flex items-center gap-2.5">
                 <Badge tone="primary">v{v.versao}</Badge>
-                <span className="text-xs text-slate-500">{v.data}</span>
+                <span className="text-xs text-conteudo-muted">{v.data}</span>
                 {idx === 0 && <Badge tone="primary">Versão atual</Badge>}
               </div>
               <div className="space-y-2">
                 {v.itens.map((item, i) => {
                   const meta = TIPO_MUDANCA[item.tipo]
                   return (
-                    <div key={i} className="flex gap-4 rounded-xl bg-background-elevated border border-border px-4 py-3.5">
+                    <div key={i} className="flex gap-4 rounded-xl bg-surface-elevated border border-borda px-4 py-3.5">
                       <div className="shrink-0 pt-0.5">
                         <Badge tone={meta.tone}>{meta.label}</Badge>
                       </div>
-                      <p className="text-sm text-slate-300 leading-relaxed">{item.texto}</p>
+                      <p className="text-sm text-conteudo leading-relaxed">{item.texto}</p>
                     </div>
                   )
                 })}
@@ -62,8 +62,8 @@ export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () =
           ))}
         </div>
 
-        <div className="px-7 py-4 border-t border-border shrink-0">
-          <p className="text-center text-xs text-slate-600">GestorHS — desenvolvido internamente pela equipe</p>
+        <div className="px-7 py-4 border-t border-borda shrink-0">
+          <p className="text-center text-xs text-conteudo-muted">GestorHS — desenvolvido internamente pela equipe</p>
         </div>
       </div>
     </div>

@@ -43,14 +43,14 @@ export function AvulsosTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">Certificados emitidos sem OS — para aparelhos de POC, de empresas não cadastradas.</p>
+        <p className="text-sm text-conteudo-muted">Certificados emitidos sem OS — para aparelhos de POC, de empresas não cadastradas.</p>
         {podeGerar && <Button onClick={() => setModalAberto(true)} className="shrink-0">Gerar certificado em branco</Button>}
       </div>
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
       {itens === null ? (
         <div className="py-10 flex justify-center"><Spinner className="w-7 h-7" /></div>
       ) : itens.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhum certificado avulso emitido.</p>
+        <p className="text-sm text-conteudo-muted">Nenhum certificado avulso emitido.</p>
       ) : (
         <Table head={<><TH>Nº do certificado</TH><TH>Cliente</TH><TH>Série</TH><TH>Tipo</TH><TH>Data da calibração</TH><TH>Gerado por</TH><TH>Ações</TH></>}>
           {itens.map((a) => (
@@ -61,7 +61,7 @@ export function AvulsosTab() {
               <TD>{a.tipo === 'C' ? 'Calibração' : 'Manutenção'}</TD>
               <TD>{formatData(a.data_calibracao)}</TD>
               <TD>{a.usuario_nome ?? '—'}</TD>
-              <TD><button onClick={() => void onBaixar(a.id)} className="text-xs font-semibold text-primary hover:underline">Baixar PDF</button></TD>
+              <TD><button onClick={() => void onBaixar(a.id)} className="text-xs font-semibold text-conteudo-link hover:underline">Baixar PDF</button></TD>
             </tr>
           ))}
         </Table>

@@ -7,7 +7,7 @@ import { PainelCalculoCertificado } from './PainelCalculoCertificado'
 import { useCalculoCertificado } from './useCalculoCertificado'
 import type { ValoresCertificado } from './valoresCertificado'
 
-const secao = 'text-xs font-semibold text-slate-500 uppercase tracking-wide'
+const secao = 'text-xs font-semibold text-conteudo-muted uppercase tracking-wide'
 
 const CHAVES_5 = ['t1', 't2', 't3', 't4', 't5'] as const
 const CHAVES_3 = ['t1', 't2', 't3'] as const
@@ -97,7 +97,7 @@ export function CamposCertificado({ valores, onChange, extra, medicoes = 3, most
               const fora = previa?.fora_da_faixa[i] ?? false
               return (
                 <Input key={chave} id={chave} label={`Teste ${i + 1}`} value={valores[chave]}
-                  className={fora ? 'border-red-500 focus:border-red-500' : undefined}
+                  className={fora ? 'border-danger focus:border-danger' : undefined}
                   // chave computada a partir de uma uniao de literais: o TS infere
                   // { [x: string]: string } e nao casa com Partial<ValoresCertificado>
                   onChange={(e) => onChange({ [chave]: e.target.value } as Partial<ValoresCertificado>)} />

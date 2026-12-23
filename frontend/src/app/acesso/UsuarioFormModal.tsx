@@ -52,7 +52,7 @@ export function UsuarioFormModal({ funcoes, usuario, onClose, onSalvo }: Props) 
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 rounded-lg border border-border text-sm font-medium text-slate-400 hover:bg-background-elevated transition-colors"
+            className="flex-1 py-2.5 rounded-lg border border-borda text-sm font-medium text-conteudo-muted hover:bg-surface-elevated transition-colors"
           >
             Cancelar
           </button>
@@ -60,7 +60,7 @@ export function UsuarioFormModal({ funcoes, usuario, onClose, onSalvo }: Props) 
             type="submit"
             form="form-usuario"
             disabled={enviando}
-            className="flex-1 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-600 disabled:opacity-50 transition-all"
+            className="flex-1 py-2.5 rounded-lg bg-action text-on-primary text-sm font-semibold hover:bg-action-hover disabled:opacity-50 transition-all"
           >
             Salvar
           </button>
@@ -89,7 +89,7 @@ export function UsuarioFormModal({ funcoes, usuario, onClose, onSalvo }: Props) 
             </option>
           ))}
         </Select>
-        {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+        {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
       </form>
     </Modal>
   )

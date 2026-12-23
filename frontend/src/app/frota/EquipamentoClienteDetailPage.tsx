@@ -33,8 +33,8 @@ function datasPadrao(): Pick<EquipamentoClientePayload, 'datacompra' | 'ult_cali
 
 function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <div className="rounded-2xl bg-background-surface border border-border p-5 space-y-4">
-      <h2 className="text-sm font-semibold text-slate-100">{titulo}</h2>
+    <div className="rounded-xl bg-surface border border-borda p-5 space-y-4">
+      <h2 className="text-sm font-semibold text-conteudo-heading">{titulo}</h2>
       {children}
     </div>
   )
@@ -43,7 +43,7 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
 function Provenancia({ entrouEm, origem }: { entrouEm: string | null; origem: string | null }) {
   if (!entrouEm && !origem) return null
   return (
-    <p className="text-xs text-slate-500">
+    <p className="text-xs text-conteudo-muted">
       {entrouEm && `Registrado em ${formatData(entrouEm)}`}
       {entrouEm && origem && ' · '}
       {origem}
@@ -171,7 +171,7 @@ export function EquipamentoClienteDetailPage({ embutido = false }: { embutido?: 
   if (!editando && !clienteId) {
     return (
       <div className="px-4 md:px-6 py-6">
-        <p className="text-sm text-slate-400">Abra a partir dos equipamentos de um cliente para cadastrar um aparelho.</p>
+        <p className="text-sm text-conteudo-muted">Abra a partir dos equipamentos de um cliente para cadastrar um aparelho.</p>
         <Button variant="secondary" className="mt-3" onClick={() => navigate(voltarBase)}>Ir para os Equipamentos</Button>
       </div>
     )
@@ -196,7 +196,7 @@ export function EquipamentoClienteDetailPage({ embutido = false }: { embutido?: 
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input id="ec-modulo" label="Módulo" type="number" value={String(form.modulo)} onChange={(e) => set('modulo', Number(e.target.value) || 0)} disabled={ro} />
-          <div className="flex items-center gap-3 text-sm text-slate-300 sm:self-end sm:pb-2">
+          <div className="flex items-center gap-3 text-sm text-conteudo sm:self-end sm:pb-2">
             <Toggle checked={form.ativo} onChange={(v) => set('ativo', v)} label="Ativo" disabled={ro} />
             <span>{form.ativo ? 'Ativo' : 'Inativo'}</span>
           </div>
@@ -212,7 +212,7 @@ export function EquipamentoClienteDetailPage({ embutido = false }: { embutido?: 
       </Secao>
 
       {podeEditar && (
-        <button type="submit" disabled={enviando} className="w-full py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-600 disabled:opacity-60 transition-all">
+        <button type="submit" disabled={enviando} className="w-full py-2.5 rounded-lg bg-action text-on-primary text-sm font-semibold hover:bg-action-hover disabled:opacity-60 transition-all">
           {editando ? 'Salvar alterações' : 'Criar aparelho'}
         </button>
       )}
@@ -222,14 +222,14 @@ export function EquipamentoClienteDetailPage({ embutido = false }: { embutido?: 
   const corpo = (
     <>
       {embutido && (
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-conteudo-muted">
           <Link to={voltarBase} className="hover:underline">Equipamentos</Link>
           {' › '}{editando ? (obj?.equipamento_descricao || 'Aparelho') : 'Novo aparelho'}
         </p>
       )}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-extrabold text-slate-100">{editando ? (obj?.equipamento_descricao || 'Aparelho') : 'Novo aparelho'}</h1>
+          <h1 className="text-2xl font-extrabold text-conteudo-heading">{editando ? (obj?.equipamento_descricao || 'Aparelho') : 'Novo aparelho'}</h1>
           {sc && <Badge tone={sc.tone}>{sc.label}</Badge>}
         </div>
         <div className="flex gap-2">
@@ -253,13 +253,13 @@ export function EquipamentoClienteDetailPage({ embutido = false }: { embutido?: 
         </div>
       </div>
 
-      <p className="text-sm text-slate-400">
+      <p className="text-sm text-conteudo-muted">
         Cliente:{' '}
         {obj?.cliente
-          ? <Link to={`/app/clientes/${obj.cliente}`} className="text-primary hover:underline">{nomeCliente}</Link>
+          ? <Link to={`/app/clientes/${obj.cliente}`} className="text-conteudo-link hover:underline">{nomeCliente}</Link>
           : <span>{nomeCliente}</span>}
       </p>
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
 
       {editando ? (
         <DetailGrid>
@@ -273,8 +273,8 @@ export function EquipamentoClienteDetailPage({ embutido = false }: { embutido?: 
                 essa exclusividade explícita mesmo se o invariante um dia falhar. */}
             {obj?.modulo_instalado ? (
               <Secao titulo="Módulo instalado">
-                <p className="text-sm text-slate-300">
-                  <Link to={`/app/equipamentos/${obj.modulo_instalado.id}`} className="text-primary hover:underline">
+                <p className="text-sm text-conteudo">
+                  <Link to={`/app/equipamentos/${obj.modulo_instalado.id}`} className="text-conteudo-link hover:underline">
                     {obj.modulo_instalado.serie || `#${obj.modulo_instalado.id}`}
                   </Link>
                 </p>
@@ -282,38 +282,38 @@ export function EquipamentoClienteDetailPage({ embutido = false }: { embutido?: 
               </Secao>
             ) : obj?.instalado_em ? (
               <Secao titulo="Instalado em">
-                <p className="text-sm text-slate-300">
-                  <Link to={`/app/equipamentos/${obj.instalado_em.id}`} className="text-primary hover:underline">
+                <p className="text-sm text-conteudo">
+                  <Link to={`/app/equipamentos/${obj.instalado_em.id}`} className="text-conteudo-link hover:underline">
                     {obj.instalado_em.serie || `#${obj.instalado_em.id}`}
                   </Link>
-                  {obj.instalado_em.cliente_nome && <span className="text-slate-500"> · {obj.instalado_em.cliente_nome}</span>}
+                  {obj.instalado_em.cliente_nome && <span className="text-conteudo-muted"> · {obj.instalado_em.cliente_nome}</span>}
                 </p>
                 <Provenancia entrouEm={obj.instalado_em.entrou_em} origem={obj.instalado_em.origem} />
               </Secao>
             ) : obj?.em_estoque ? (
               <Secao titulo="No estoque">
-                <p className="text-sm text-slate-300">Módulo sem instalação em aberto.</p>
+                <p className="text-sm text-conteudo">Módulo sem instalação em aberto.</p>
               </Secao>
             ) : null}
 
             {obj && (obj.calib_cert || obj.calib_situacao || obj.calib_teste_media) && (
               <Secao titulo="Última calibração (resultado da OS)">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-300">
-                  <p>Certificado: <span className="text-slate-100">{obj.calib_cert ?? '—'}</span></p>
-                  <p>Situação: <span className="text-slate-100">{obj.calib_situacao ?? '—'}</span></p>
-                  <p>Temperatura: <span className="text-slate-100">{obj.calib_temp ?? '—'}</span></p>
-                  <p>Pressão: <span className="text-slate-100">{obj.calib_pressao ?? '—'}</span></p>
-                  <p>Média dos testes: <span className="text-slate-100">{obj.calib_teste_media ?? '—'}</span></p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-conteudo">
+                  <p>Certificado: <span className="text-conteudo-heading">{obj.calib_cert ?? '—'}</span></p>
+                  <p>Situação: <span className="text-conteudo-heading">{obj.calib_situacao ?? '—'}</span></p>
+                  <p>Temperatura: <span className="text-conteudo-heading">{obj.calib_temp ?? '—'}</span></p>
+                  <p>Pressão: <span className="text-conteudo-heading">{obj.calib_pressao ?? '—'}</span></p>
+                  <p>Média dos testes: <span className="text-conteudo-heading">{obj.calib_teste_media ?? '—'}</span></p>
                 </div>
               </Secao>
             )}
             <Secao titulo="Histórico de movimentação">
               {historico.length === 0 ? (
-                <p className="text-sm text-slate-500">Sem movimentações.</p>
+                <p className="text-sm text-conteudo-muted">Sem movimentações.</p>
               ) : (
                 <Table head={<><TH>Data</TH><TH>Saída</TH><TH>Entrada</TH></>}>
                   {historico.map((m) => (
-                    <tr key={m.id} className="hover:bg-background-elevated transition-colors">
+                    <tr key={m.id} className="hover:bg-surface-elevated transition-colors">
                       <TD>{m.datamov ?? '—'}</TD>
                       <TD>{m.saida ?? '—'}</TD>
                       <TD>{m.entrada ?? '—'}</TD>
@@ -324,11 +324,11 @@ export function EquipamentoClienteDetailPage({ embutido = false }: { embutido?: 
             </Secao>
             <Secao titulo="Transferências">
               {transferencias.length === 0 ? (
-                <p className="text-sm text-slate-500">Sem transferências.</p>
+                <p className="text-sm text-conteudo-muted">Sem transferências.</p>
               ) : (
                 <Table head={<><TH>Data</TH><TH>De → Para</TH><TH>Usuário</TH><TH>Obs</TH></>}>
                   {transferencias.map((t) => (
-                    <tr key={t.id} className="hover:bg-background-elevated transition-colors">
+                    <tr key={t.id} className="hover:bg-surface-elevated transition-colors">
                       <TD>{formatData(t.data)}</TD>
                       <TD>{(t.de_cliente_nome ?? `#${t.de_cliente}`)} → {(t.para_cliente_nome ?? `#${t.para_cliente}`)}</TD>
                       <TD>{t.usuario_nome ?? '—'}</TD>
@@ -346,15 +346,15 @@ export function EquipamentoClienteDetailPage({ embutido = false }: { embutido?: 
         </div>
       )}
       {editando && (
-        <div className="rounded-2xl bg-background-surface border border-border p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-slate-100">Ordens de serviço</h2>
+        <div className="rounded-xl bg-surface border border-borda p-5 space-y-4">
+          <h2 className="text-sm font-semibold text-conteudo-heading">Ordens de serviço</h2>
           {ordens.length === 0 ? (
-            <p className="text-sm text-slate-500">Nenhuma OS.</p>
+            <p className="text-sm text-conteudo-muted">Nenhuma OS.</p>
           ) : (
             <Table head={<><TH>OS</TH><TH>Chegada</TH><TH>Tipo</TH><TH>Fase</TH><TH>Situação</TH></>}>
               {ordens.map((o) => (
-                <tr key={o.id} className="hover:bg-background-elevated transition-colors">
-                  <TD><Link to={`/app/ordens/${o.id}`} className="font-semibold text-primary hover:underline">#{o.id}</Link></TD>
+                <tr key={o.id} className="hover:bg-surface-elevated transition-colors">
+                  <TD><Link to={`/app/ordens/${o.id}`} className="font-semibold text-conteudo-link hover:underline">#{o.id}</Link></TD>
                   <TD>{formatData(o.data_chegada)}</TD>
                   <TD>{o.tipo_servico && o.tipo_servico in TIPO_SERVICO ? TIPO_SERVICO[o.tipo_servico as keyof typeof TIPO_SERVICO].label : '—'}</TD>
                   <TD>{o.fase_descricao ? (
@@ -372,32 +372,32 @@ export function EquipamentoClienteDetailPage({ embutido = false }: { embutido?: 
       )}
 
       {editando && (
-        <div className="rounded-2xl bg-background-surface border border-border p-5 space-y-4">
+        <div className="rounded-xl bg-surface border border-borda p-5 space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-slate-100">Certificados</h2>
+            <h2 className="text-sm font-semibold text-conteudo-heading">Certificados</h2>
             {podeGerarCertificadoVenda(user) && (
               <button
                 type="button"
                 onClick={() => setGerandoVenda(true)}
-                className="text-xs font-semibold text-primary hover:underline"
+                className="text-xs font-semibold text-conteudo-link hover:underline"
               >
                 {certs.some((c) => c.origem === 'venda') ? 'Regerar certificado de venda' : 'Gerar certificado de venda'}
               </button>
             )}
           </div>
-          {erroDownload && <p className="text-sm text-danger">{erroDownload}</p>}
+          {erroDownload && <p className="text-sm text-on-tint-danger">{erroDownload}</p>}
           {certs.length === 0 ? (
-            <p className="text-sm text-slate-500">Nenhum certificado gerado.</p>
+            <p className="text-sm text-conteudo-muted">Nenhum certificado gerado.</p>
           ) : (
             <Table head={<><TH>OS</TH><TH>Tipo</TH><TH>Gerado em</TH><TH>PDF</TH></>}>
               {certs.map((c) => (
-                <tr key={c.origem === 'venda' ? 'venda' : `${c.os}-${c.tipo}`} className="hover:bg-background-elevated transition-colors">
+                <tr key={c.origem === 'venda' ? 'venda' : `${c.os}-${c.tipo}`} className="hover:bg-surface-elevated transition-colors">
                   <TD>{c.origem === 'venda'
-                    ? <span className="text-slate-400">— Venda</span>
-                    : <Link to={`/app/ordens/${c.os}`} className="font-semibold text-primary hover:underline">#{c.os}</Link>}</TD>
+                    ? <span className="text-conteudo-muted">— Venda</span>
+                    : <Link to={`/app/ordens/${c.os}`} className="font-semibold text-conteudo-link hover:underline">#{c.os}</Link>}</TD>
                   <TD>{c.tipo === 'C' ? 'Calibração' : 'Manutenção'}</TD>
                   <TD>{formatData(c.data_geracao)}</TD>
-                  <TD><button type="button" onClick={() => void baixarPdf(c)} className="text-xs font-semibold text-primary hover:underline">Baixar PDF</button></TD>
+                  <TD><button type="button" onClick={() => void baixarPdf(c)} className="text-xs font-semibold text-conteudo-link hover:underline">Baixar PDF</button></TD>
                 </tr>
               ))}
             </Table>

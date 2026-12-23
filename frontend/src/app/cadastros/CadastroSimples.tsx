@@ -68,18 +68,18 @@ export function CadastroSimples<T extends SimpleItem>({ titulo, rotuloNovo = 'No
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-100">{titulo}</h2>
+        <h2 className="text-sm font-semibold text-conteudo-heading">{titulo}</h2>
         <Button onClick={abrirNovo}>{rotuloNovo}</Button>
       </div>
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
       {itens === null ? (
         <div className="flex justify-center py-10"><Spinner className="w-7 h-7" /></div>
       ) : itens.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhum registro.</p>
+        <p className="text-sm text-conteudo-muted">Nenhum registro.</p>
       ) : (
         <Table head={<><TH>Descrição</TH><TH>Ações</TH></>}>
           {itens.map((it) => (
-            <tr key={it.id} className="hover:bg-background-elevated transition-colors">
+            <tr key={it.id} className="hover:bg-surface-elevated transition-colors">
               <TD>{it.descricao}</TD>
               <TD>
                 <IconButtonGroup>
@@ -102,14 +102,14 @@ export function CadastroSimples<T extends SimpleItem>({ titulo, rotuloNovo = 'No
           title={editando ? `Editar — ${titulo}` : `Novo — ${titulo}`}
           footer={
             <>
-              <button type="button" onClick={() => setAberto(false)} className="flex-1 py-2.5 rounded-lg border border-border text-sm font-medium text-slate-400 hover:bg-background-elevated transition-colors">Cancelar</button>
-              <button type="submit" form="form-simples" disabled={enviando} className="flex-1 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-600 disabled:opacity-50 transition-all">Salvar</button>
+              <button type="button" onClick={() => setAberto(false)} className="flex-1 py-2.5 rounded-lg border border-borda text-sm font-medium text-conteudo-muted hover:bg-surface-elevated transition-colors">Cancelar</button>
+              <button type="submit" form="form-simples" disabled={enviando} className="flex-1 py-2.5 rounded-lg bg-action text-on-primary text-sm font-semibold hover:bg-action-hover disabled:opacity-50 transition-all">Salvar</button>
             </>
           }
         >
           <form id="form-simples" className="space-y-4" onSubmit={salvar}>
             <Input id="descricao" label="Descrição" value={descricao} onChange={(e) => setDescricao(e.target.value)} required />
-            {erroForm && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erroForm}</div>}
+            {erroForm && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erroForm}</div>}
           </form>
         </Modal>
       )}

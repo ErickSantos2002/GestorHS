@@ -56,28 +56,28 @@ export function AuthCallbackPage() {
 
   if (!erro) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center gap-3 bg-background">
+      <div className="flex h-screen flex-col items-center justify-center gap-3 bg-surface-base">
         <Spinner className="w-8 h-8" />
-        <p className="text-sm text-slate-400">Entrando…</p>
+        <p className="text-sm text-conteudo-muted">Entrando…</p>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <div className="min-h-screen flex items-center justify-center bg-surface-base px-4">
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-8">
           <img src={logo} alt="Health Safety" className="h-16 w-auto mb-3" />
-          <h1 className="text-2xl font-extrabold text-slate-100 tracking-tight">GestorHS</h1>
+          <h1 className="text-2xl font-extrabold text-conteudo-heading tracking-tight">GestorHS</h1>
         </div>
-        <div className="rounded-2xl bg-background-surface border border-border shadow-sm p-6 space-y-4">
-          <div className="flex items-center gap-2 rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">
+        <div className="rounded-xl bg-surface border border-borda p-6 space-y-4">
+          <div className="flex items-center gap-2 rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">
             <IconAlertCircle className="w-4 h-4 shrink-0" />
             {erro}
           </div>
           <Link
             to="/login"
-            className="block w-full py-2.5 rounded-lg bg-primary text-white text-sm font-semibold text-center hover:bg-primary-600 transition-all"
+            className="block w-full py-2.5 rounded-lg bg-action text-on-primary text-sm font-semibold text-center hover:bg-action-hover transition-all"
           >
             Voltar para o login
           </Link>

@@ -106,7 +106,7 @@ export function PropostaCaixaCard({ caixaId, numeroProposta, fase = null, onTroc
   if (numeroProposta == null) return null
   if (carregando) {
     return (
-      <section className="rounded-2xl bg-background-surface border border-border p-5 flex justify-center">
+      <section className="rounded-xl bg-surface border border-borda p-5 flex justify-center">
         <Spinner className="w-5 h-5" />
       </section>
     )
@@ -118,14 +118,14 @@ export function PropostaCaixaCard({ caixaId, numeroProposta, fase = null, onTroc
   const docDest = rotuloDocumento(proposta.destinatario?.documento)
 
   return (
-    <section className="rounded-2xl bg-background-surface border border-border p-5">
+    <section className="rounded-xl bg-surface border border-borda p-5">
       {fat && (
-        <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
+        <div className="mb-3 rounded-lg border border-warning/30 bg-tint-warning p-3 text-sm text-on-tint-warning">
           <p>
             <span className="font-semibold">Faturar em outro CNPJ:</span>
             {` ${fat.nome ?? '—'}${docFat ? ` — ${docFat}` : ''}${fat.inscricao_estadual ? ` · IE ${fat.inscricao_estadual}` : ''}`}
           </p>
-          <p className="mt-1 text-xs text-amber-300/80">
+          <p className="mt-1 text-xs text-on-tint-warning">
             Equipamentos de {proposta.destinatario?.nome ?? proposta.cliente_nome ?? '—'}
             {docDest ? ` — ${docDest}` : ''}
           </p>
@@ -133,32 +133,32 @@ export function PropostaCaixaCard({ caixaId, numeroProposta, fase = null, onTroc
       )}
 
       <div className="flex items-center justify-between gap-2 mb-3">
-        <p className="text-sm font-semibold text-slate-100">Proposta #{proposta.numero}</p>
+        <p className="text-sm font-semibold text-conteudo-heading">Proposta #{proposta.numero}</p>
         {proposta.is_deleted
           ? <Badge tone="danger">Desabilitada</Badge>
           : proposta.faturada && <Badge tone="success">Faturada</Badge>}
       </div>
 
-      <dl className="space-y-1 text-sm text-slate-300">
+      <dl className="space-y-1 text-sm text-conteudo">
         <div className="flex justify-between gap-3">
-          <dt>Data</dt><dd className="text-slate-100">{formatData(proposta.data)}</dd>
+          <dt>Data</dt><dd className="text-conteudo-heading">{formatData(proposta.data)}</dd>
         </div>
         <div className="flex justify-between gap-3">
           <dt>Cliente</dt>
-          <dd className="text-slate-100 text-right">{proposta.cliente_nome ?? '—'}</dd>
+          <dd className="text-conteudo-heading text-right">{proposta.cliente_nome ?? '—'}</dd>
         </div>
         <div className="flex justify-between gap-3">
           <dt>CNPJ</dt>
-          <dd className="text-slate-100">{formatarDocumento(proposta.cliente_documento) || '—'}</dd>
+          <dd className="text-conteudo-heading">{formatarDocumento(proposta.cliente_documento) || '—'}</dd>
         </div>
         <div className="flex justify-between gap-3">
           <dt>Valor</dt>
-          <dd className="text-slate-100 font-semibold">R$ {formatarMoeda(proposta.total)}</dd>
+          <dd className="text-conteudo-heading font-semibold">R$ {formatarMoeda(proposta.total)}</dd>
         </div>
       </dl>
 
       {proposta.faturada && proposta.faturada_por && (
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-conteudo-muted">
           Faturada em {formatData(proposta.faturada_em)} por {proposta.faturada_por}
         </p>
       )}
@@ -196,7 +196,7 @@ export function PropostaCaixaCard({ caixaId, numeroProposta, fase = null, onTroc
         )}
       </div>
 
-      {erro && <p className="mt-2 text-sm text-danger">{erro}</p>}
+      {erro && <p className="mt-2 text-sm text-on-tint-danger">{erro}</p>}
 
       <Modal
         open={confirmarFat}
@@ -209,7 +209,7 @@ export function PropostaCaixaCard({ caixaId, numeroProposta, fase = null, onTroc
           </>
         )}
       >
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-conteudo">
           A nota foi emitida em {fat?.nome ?? '—'}{docFat ? ` — ${docFat}` : ''}?
         </p>
       </Modal>

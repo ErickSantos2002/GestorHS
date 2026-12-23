@@ -8,10 +8,10 @@ import { padraoVigente } from './padraoVigente'
 import { mensagemDeErro } from './erros'
 import { certificadosApi, type CertGeralItem, type CertificadoConfig, type CertificadoPadrao } from './api'
 
-const secao = 'text-xs font-semibold text-slate-500 uppercase tracking-wide'
+const secao = 'text-xs font-semibold text-conteudo-muted uppercase tracking-wide'
 
 /** Campo de edição dentro da linha da tabela — enxuto para caber na coluna. */
-const campoLinha = 'w-full min-w-0 rounded bg-background-elevated border border-slate-700 px-1.5 py-0.5 text-xs text-slate-200'
+const campoLinha = 'w-full min-w-0 rounded bg-surface border border-borda-strong px-1.5 py-0.5 text-xs text-conteudo'
 
 /** Campos numericos do calculo. Um array em vez de JSX repetido: sao oito campos
  *  com o mesmo comportamento, e a lista e o que garante que nenhum fique de fora. */
@@ -177,16 +177,16 @@ export function ConfiguracoesTab() {
     }
   }
 
-  if (!config) return <p className="text-sm text-slate-500">Carregando…</p>
+  if (!config) return <p className="text-sm text-conteudo-muted">Carregando…</p>
 
   return (
     <div className="space-y-8">
       {!podeEditar && (
-        <p className="text-xs text-amber-400">
+        <p className="text-xs text-on-tint-warning">
           Somente o Administrador e o Laboratório podem alterar estes valores — eles definem a incerteza de todo certificado emitido.
         </p>
       )}
-      {aviso && <p className="text-xs text-slate-400">{aviso}</p>}
+      {aviso && <p className="text-xs text-conteudo-muted">{aviso}</p>}
 
       <div className="space-y-3">
         <p className={secao}>Parâmetros do cálculo</p>
@@ -212,11 +212,11 @@ export function ConfiguracoesTab() {
             value={config.margem_temperatura ?? ''}
             onChange={(e) => alterar({ margem_temperatura: e.target.value })} />
         </div>
-        <label htmlFor="equipamentos_auxiliares" className="block text-xs text-slate-400">
+        <label htmlFor="equipamentos_auxiliares" className="block text-xs text-conteudo-muted">
           Equipamentos auxiliares
         </label>
         <textarea id="equipamentos_auxiliares" rows={3} disabled={!podeEditar}
-          className="w-full rounded-lg bg-background-elevated border border-slate-700 p-2 text-sm text-slate-200"
+          className="w-full rounded-lg bg-surface border border-borda-strong p-2 text-sm text-conteudo"
           value={config.equipamentos_auxiliares ?? ''}
           onChange={(e) => alterar({ equipamentos_auxiliares: e.target.value })} />
         {podeEditar && (
@@ -226,15 +226,15 @@ export function ConfiguracoesTab() {
 
       <div className="space-y-3">
         <p className={secao}>Documentos anexos ao certificado</p>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-conteudo-muted">
           Viram QR code no rodapé do certificado de calibração, no lugar de irem impressos junto.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {DOCUMENTOS_QR.map(([chave, rotulo]) => (
             <div key={chave}>
-              <label htmlFor={chave} className="block text-xs text-slate-400 mb-1">{rotulo}</label>
+              <label htmlFor={chave} className="block text-xs text-conteudo-muted mb-1">{rotulo}</label>
               <select id={chave} disabled={!podeEditar} value={config[chave] ?? ''}
-                className="w-full rounded-lg bg-background-elevated border border-slate-700 p-2 text-sm text-slate-200"
+                className="w-full rounded-lg bg-surface border border-borda-strong p-2 text-sm text-conteudo"
                 onChange={(e) => alterar({ [chave]: e.target.value ? Number(e.target.value) : null } as Partial<CertificadoConfig>)}>
                 <option value="">— nenhum —</option>
                 {gerais.map((g) => <option key={g.id} value={g.id}>{g.nome}</option>)}
@@ -246,8 +246,8 @@ export function ConfiguracoesTab() {
 
       <div className="space-y-3">
         <p className={secao}>Padrões (cilindros de gás)</p>
-        <table className="w-full text-sm text-slate-300">
-          <thead className="text-xs text-slate-500 uppercase">
+        <table className="w-full text-sm text-conteudo">
+          <thead className="text-xs text-conteudo-muted uppercase">
             <tr>
               <th className="text-left py-1">Cilindro</th>
               <th className="text-left py-1">Certificado</th>
@@ -259,7 +259,7 @@ export function ConfiguracoesTab() {
           </thead>
           <tbody>
             {padroes.map((p) => (
-              <tr key={p.id} className="border-t border-slate-800">
+              <tr key={p.id} className="border-t border-borda">
                 {editandoId === p.id ? (
                   <>
                     <td className="py-1.5 pr-2">
@@ -285,7 +285,7 @@ export function ConfiguracoesTab() {
                         onChange={(e) => setEdicao({ ...edicao, vigencia_fim: e.target.value })} />
                     </td>
                     <td>
-                      <label className="text-xs text-slate-400 flex items-center gap-1">
+                      <label className="text-xs text-conteudo-muted flex items-center gap-1">
                         <input type="checkbox" aria-label="Editar ativo" checked={edicao.ativo}
                           onChange={(e) => setEdicao({ ...edicao, ativo: e.target.checked })} />
                         Ativo
@@ -293,11 +293,11 @@ export function ConfiguracoesTab() {
                     </td>
                     <td className="text-right space-x-3 whitespace-nowrap">
                       <button onClick={() => salvarEdicao(p.id)} disabled={salvandoEdicao || !edicao.numero_cilindro.trim()}
-                        className="text-xs text-emerald-400 hover:text-emerald-300 disabled:opacity-60 disabled:cursor-not-allowed">
+                        className="text-xs text-conteudo-link hover:text-conteudo-link-hover disabled:opacity-60 disabled:cursor-not-allowed">
                         {salvandoEdicao ? 'Salvando…' : 'Salvar cilindro'}
                       </button>
                       <button onClick={() => setEditandoId(null)} disabled={salvandoEdicao}
-                        className="text-xs text-slate-400 hover:text-slate-300 disabled:opacity-60">
+                        className="text-xs text-conteudo-muted hover:text-conteudo disabled:opacity-60">
                         Cancelar
                       </button>
                     </td>
@@ -309,24 +309,24 @@ export function ConfiguracoesTab() {
                     <td>{p.concentracao ?? '—'} {p.unidade ?? ''}</td>
                     <td>{p.vigencia_inicio ?? '—'} → {p.vigencia_fim ?? 'vigente'}</td>
                     <td>{p.id === idVigente
-                      ? <span className="text-emerald-400 text-xs font-medium">Em uso</span>
-                      : <span className="text-slate-500 text-xs">—</span>}</td>
+                      ? <span className="text-on-tint-success text-xs font-medium">Em uso</span>
+                      : <span className="text-conteudo-muted text-xs">—</span>}</td>
                     <td className="text-right space-x-3 whitespace-nowrap">
                       {podeEditar && (
                         <button onClick={() => abrirEdicao(p)}
-                          className="text-xs text-primary hover:opacity-80">
+                          className="text-xs text-conteudo-link hover:text-conteudo-link-hover">
                           Editar
                         </button>
                       )}
                       {podeEditar && p.vigencia_fim === null && (
                         <button onClick={() => encerrarVigencia(p.id)} disabled={encerrandoId === p.id}
-                          className="text-xs text-amber-400 hover:text-amber-300 disabled:opacity-60 disabled:cursor-not-allowed">
+                          className="text-xs text-conteudo-link hover:text-conteudo-link-hover disabled:opacity-60 disabled:cursor-not-allowed">
                           {encerrandoId === p.id ? 'Encerrando…' : 'Encerrar vigência'}
                         </button>
                       )}
                       {podeExcluir && (
                         <button onClick={() => excluirPadrao(p.id)} disabled={excluindoId === p.id}
-                          className="text-xs text-red-400 hover:text-red-300 disabled:opacity-60 disabled:cursor-not-allowed">
+                          className="text-xs text-on-tint-danger hover:underline disabled:opacity-60 disabled:cursor-not-allowed">
                           {excluindoId === p.id ? 'Excluindo…' : 'Excluir'}
                         </button>
                       )}
@@ -336,7 +336,7 @@ export function ConfiguracoesTab() {
               </tr>
             ))}
             {padroes.length === 0 && (
-              <tr><td colSpan={6} className="py-3 text-slate-500">Nenhum cilindro cadastrado.</td></tr>
+              <tr><td colSpan={6} className="py-3 text-conteudo-muted">Nenhum cilindro cadastrado.</td></tr>
             )}
           </tbody>
         </table>

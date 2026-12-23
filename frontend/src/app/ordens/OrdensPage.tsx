@@ -33,7 +33,7 @@ export function OrdensPage() {
   return (
     <PageContainer>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold text-slate-100">Ordens de Serviço</h1>
+        <h1 className="text-2xl font-extrabold text-conteudo-heading">Ordens de Serviço</h1>
         <div className="flex gap-2">
           {(['quadro', 'lista'] as Vista[]).map((v) => (
             <button
@@ -41,7 +41,7 @@ export function OrdensPage() {
               onClick={() => setVista(v)}
               className={cn(
                 'text-xs px-3 py-1.5 rounded-full font-medium transition-all',
-                vista === v ? 'bg-primary/15 text-primary' : 'text-slate-500 hover:text-slate-300 hover:bg-background-elevated',
+                vista === v ? 'bg-action-tint text-action' : 'text-conteudo-muted hover:text-conteudo hover:bg-surface-elevated',
               )}
             >
               {v === 'quadro' ? 'Quadro' : 'Lista'}
@@ -52,8 +52,8 @@ export function OrdensPage() {
 
       {clienteId && (
         <div className="flex items-center gap-2 text-sm">
-          <span className="rounded-full bg-primary/10 text-primary px-3 py-1 font-medium">Cliente #{clienteId}</span>
-          <button onClick={() => navigate('/app/ordens')} className="text-xs text-slate-400 hover:text-slate-200">limpar</button>
+          <span className="rounded-full bg-tint-primary text-on-tint-primary px-3 py-1 font-medium">Cliente #{clienteId}</span>
+          <button onClick={() => navigate('/app/ordens')} className="text-xs text-conteudo-muted hover:text-conteudo">limpar</button>
         </div>
       )}
 
@@ -90,57 +90,57 @@ function Quadro({ clienteId, onAbrir }: { clienteId?: number; onAbrir: (id: numb
     }
   }, [clienteId])
 
-  if (erro) return <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>
+  if (erro) return <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>
   if (colunas === null) return <div className="flex justify-center py-12"><Spinner className="w-8 h-8" /></div>
 
   return (
-    <div className="rounded-2xl bg-background-surface/40 border border-border/60 p-4">
+    <div className="rounded-xl bg-surface border border-borda p-4">
       <div className="flex gap-4 overflow-x-auto pb-2">
         {colunas.map((col) => (
-          <div key={col.fase} className="w-72 shrink-0 rounded-2xl bg-background-surface border border-border">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-              <span className="inline-flex items-center gap-2 text-sm font-semibold text-slate-100">
+          <div key={col.fase} className="w-72 shrink-0 rounded-xl bg-surface border border-borda">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-borda">
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-conteudo-heading">
                 <span className="w-2.5 h-2.5 rounded-full" style={{ background: `#${col.cor}` }} />
                 {col.descricao}
               </span>
-              <span className="text-xs text-slate-500">{col.total}</span>
+              <span className="text-xs text-conteudo-muted">{col.total}</span>
             </div>
             <div className="p-3 space-y-2 max-h-[70vh] overflow-y-auto">
               {col.caixas.length === 0 ? (
-                <p className="text-xs text-slate-600 px-1">—</p>
+                <p className="text-xs text-conteudo-muted px-1">—</p>
               ) : (
                 col.caixas.map((cx) => (
                   <button
                     key={cx.id}
                     onClick={() => onAbrir(cx.id)}
-                    className="w-full text-left rounded-xl bg-background-elevated border border-border p-3 hover:border-primary/40 transition-colors"
+                    className="w-full text-left rounded-xl bg-surface-elevated border border-borda p-3 hover:border-action transition-colors"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-slate-100">CX {cx.id}</span>
+                      <span className="text-sm font-semibold text-conteudo-heading">CX {cx.id}</span>
                       {col.fase === 5 && (
                         <span className={cn('text-xs px-2 py-0.5 rounded-full',
-                          cx.pendentes === 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400')}>
+                          cx.pendentes === 0 ? 'bg-tint-success text-on-tint-success' : 'bg-tint-warning text-on-tint-warning')}>
                           {cx.prontos}/{cx.total_os} prontos
                         </span>
                       )}
                       {cx.modulo && (
                         <span
-                          className="text-xs px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 shrink-0"
+                          className="text-xs px-2 py-0.5 rounded-full bg-tint-neutral text-on-tint-neutral shrink-0"
                           title="O que esta caixa carrega. Caixa com Phoebus/EBS ou módulo não vira card no CRM; só a caixa 100% módulo fica fora do TaskHS e pula o Pós-Vendas."
                         >
                           {ROTULO_MODULO[cx.modulo]}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-300 mt-1 truncate flex items-center gap-1.5">
+                    <p className="text-xs text-conteudo mt-1 truncate flex items-center gap-1.5">
                       <span className="truncate">{cx.cliente_principal_nome ?? cx.cliente_nome ?? '—'}</span>
                       {cx.outros_clientes && cx.outros_clientes > 0 ? (
-                        <span className="text-xs text-slate-500 shrink-0">
+                        <span className="text-xs text-conteudo-muted shrink-0">
                           +{cx.outros_clientes} outro{cx.outros_clientes > 1 ? 's' : ''}
                         </span>
                       ) : null}
                     </p>
-                    <p className="text-xs text-slate-500">{cx.total_os} aparelho{cx.total_os !== 1 ? 's' : ''}</p>
+                    <p className="text-xs text-conteudo-muted">{cx.total_os} aparelho{cx.total_os !== 1 ? 's' : ''}</p>
                   </button>
                 ))
               )}
@@ -309,12 +309,12 @@ function Lista({ clienteId, faseInicial, onAbrir }: { clienteId?: number; faseIn
         }
       />
 
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
 
       {itens === null ? (
         <div className="flex justify-center py-12"><Spinner className="w-8 h-8" /></div>
       ) : itens.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhuma OS encontrada.</p>
+        <p className="text-sm text-conteudo-muted">Nenhuma OS encontrada.</p>
       ) : (
         <>
           <Table
@@ -322,7 +322,7 @@ function Lista({ clienteId, faseInicial, onAbrir }: { clienteId?: number; faseIn
             footer={<PaginationOffset offset={offset} limit={LIMITE} total={total} onOffsetChange={setOffset} itemLabel="OS" />}
           >
             {itens.map((o) => (
-              <tr key={o.id} className="hover:bg-background-elevated transition-colors cursor-pointer" onClick={() => onAbrir(o.id)}>
+              <tr key={o.id} className="hover:bg-surface-elevated transition-colors cursor-pointer" onClick={() => onAbrir(o.id)}>
                 <TD>{o.caixa ? `CX ${o.caixa}` : '—'}</TD>
                 <TD>#{o.id}</TD>
                 <TD>{o.cliente_nome ?? '—'}</TD>

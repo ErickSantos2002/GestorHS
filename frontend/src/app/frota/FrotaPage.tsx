@@ -89,7 +89,7 @@ export function FrotaPage() {
   return (
     <PageContainer>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold text-slate-100">Equipamentos</h1>
+        <h1 className="text-2xl font-extrabold text-conteudo-heading">Equipamentos</h1>
         <div className="flex items-start gap-2">
           <BotaoExportar
             caminho="/equipamentos-cliente/exportar"
@@ -112,10 +112,10 @@ export function FrotaPage() {
 
       {clienteId && (
         <div className="flex items-center gap-2 text-sm">
-          <span className="rounded-full bg-primary/10 text-primary px-3 py-1 font-medium">
+          <span className="rounded-full bg-tint-primary text-on-tint-primary px-3 py-1 font-medium">
             Cliente: {nomeCliente ?? `#${clienteId}`}
           </span>
-          <button onClick={() => navigate('/app/equipamentos')} className="text-xs text-slate-400 hover:text-slate-200">limpar</button>
+          <button onClick={() => navigate('/app/equipamentos')} className="text-xs text-conteudo-muted hover:text-conteudo">limpar</button>
         </div>
       )}
 
@@ -165,12 +165,12 @@ export function FrotaPage() {
         }
       />
 
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
 
       {itens === null ? (
         <div className="flex justify-center py-12"><Spinner className="w-8 h-8" /></div>
       ) : itens.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhum aparelho encontrado.</p>
+        <p className="text-sm text-conteudo-muted">Nenhum aparelho encontrado.</p>
       ) : (
         <>
           <Table
@@ -182,7 +182,7 @@ export function FrotaPage() {
               return (
                 <tr
                   key={e.id}
-                  className={cn('hover:bg-background-elevated transition-colors cursor-pointer', !e.ativo && 'opacity-60')}
+                  className={cn('hover:bg-surface-elevated transition-colors cursor-pointer', !e.ativo && 'opacity-60')}
                   onClick={() => navigate(`/app/equipamentos/${e.id}`)}
                 >
                   <TD>

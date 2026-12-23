@@ -72,7 +72,7 @@ export function FotoLightbox({ fotos, indiceInicial, onClose }: {
             type="button"
             onClick={() => irPara(-1)}
             aria-label="Anterior"
-            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 grid place-items-center w-11 h-11 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 grid place-items-center w-11 h-11 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <IconChevronLeft className="w-6 h-6" />
           </button>
@@ -93,7 +93,7 @@ export function FotoLightbox({ fotos, indiceInicial, onClose }: {
             type="button"
             onClick={() => irPara(1)}
             aria-label="Próxima"
-            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 grid place-items-center w-11 h-11 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 grid place-items-center w-11 h-11 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <IconChevronRight className="w-6 h-6" />
           </button>

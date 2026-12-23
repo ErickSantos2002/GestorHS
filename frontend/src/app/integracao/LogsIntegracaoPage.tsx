@@ -60,7 +60,7 @@ export function LogsIntegracaoPage() {
 
   return (
     <PageContainer>
-      <h1 className="text-2xl font-extrabold text-slate-100">Logs de Integração</h1>
+      <h1 className="text-2xl font-extrabold text-conteudo-heading">Logs de Integração</h1>
 
       {estado && (
         <div className="flex gap-2">
@@ -87,8 +87,8 @@ export function LogsIntegracaoPage() {
         </div>
       </div>
 
-      {aviso && <div className="rounded-lg bg-info/10 border border-info/20 px-3 py-2.5 text-sm text-info">{aviso}</div>}
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {aviso && <div className="rounded-lg bg-tint-info border border-info/20 px-3 py-2.5 text-sm text-on-tint-info">{aviso}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
 
       {itens === null ? (
         <div className="flex justify-center py-16"><Spinner className="w-8 h-8" /></div>
@@ -108,7 +108,7 @@ export function LogsIntegracaoPage() {
               <TD>
                 {log.referencia_os
                   ? <Link
-                      className="text-primary"
+                      className="text-conteudo-link hover:underline"
                       to={log.referencia_tipo === 'caixa'
                         ? `/app/caixas/${log.referencia_os}`
                         : `/app/ordens/${log.referencia_os}`}
@@ -119,7 +119,7 @@ export function LogsIntegracaoPage() {
               </TD>
               <TD><Badge tone={TONE_STATUS[log.status]}>{log.status}</Badge></TD>
               <TD>
-                <span className="block max-w-md truncate text-slate-400" title={log.resposta ?? log.motivo ?? ''}>
+                <span className="block max-w-md truncate text-conteudo-muted" title={log.resposta ?? log.motivo ?? ''}>
                   {log.motivo ?? log.resposta ?? '—'}
                 </span>
               </TD>
@@ -133,7 +133,7 @@ export function LogsIntegracaoPage() {
             </tr>
           ))}
           {itens.length === 0 && (
-            <tr><TD><span className="text-slate-400">Nenhum log encontrado</span></TD></tr>
+            <tr><TD><span className="text-conteudo-muted">Nenhum log encontrado</span></TD></tr>
           )}
         </Table>
       )}

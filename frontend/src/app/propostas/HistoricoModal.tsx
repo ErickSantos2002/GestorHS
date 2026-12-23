@@ -61,13 +61,13 @@ export function HistoricoModal({ propostaId, propostaNumero, onClose }: {
       footer={<Button variant="secondary" onClick={onClose}>Fechar</Button>}
     >
       {erro && (
-        <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger mb-3">{erro}</div>
+        <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger mb-3">{erro}</div>
       )}
 
       {versoes === null ? (
         <div className="flex justify-center py-12"><Spinner className="w-8 h-8" /></div>
       ) : versoes.length === 0 ? (
-        <p className="text-sm text-slate-500">Nenhuma versão registrada.</p>
+        <p className="text-sm text-conteudo-muted">Nenhuma versão registrada.</p>
       ) : (
         <ul className="space-y-3">
           {versoes.map((v, i) => {
@@ -77,14 +77,14 @@ export function HistoricoModal({ propostaId, propostaNumero, onClose }: {
             const diff = snap && anterior ? diffSnapshots(anterior, snap) : []
             const primeira = !anterior
             return (
-              <li key={v.id} className="rounded-lg border border-border bg-background-elevated p-3.5">
+              <li key={v.id} className="rounded-lg border border-borda bg-surface-elevated p-3.5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className="font-semibold text-slate-100">#v{v.numero_versao}</span>
-                    <span className="ml-2 text-xs text-slate-500">{formatarDataHora(v.created_at)}</span>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <span className="font-semibold text-conteudo-heading">#v{v.numero_versao}</span>
+                    <span className="ml-2 text-xs text-conteudo-muted">{formatarDataHora(v.created_at)}</span>
+                    <p className="text-xs text-conteudo-muted mt-0.5">
                       Alterado por {v.alterado_por ?? '—'}
-                      {snap && <span className="ml-2 text-slate-300">Total R$ {formatarMoeda(snap.total)}</span>}
+                      {snap && <span className="ml-2 text-conteudo">Total R$ {formatarMoeda(snap.total)}</span>}
                     </p>
                   </div>
                   <div className="flex gap-2 shrink-0">
@@ -99,16 +99,16 @@ export function HistoricoModal({ propostaId, propostaNumero, onClose }: {
                   </div>
                 </div>
 
-                <div className="mt-2.5 border-t border-border pt-2.5">
+                <div className="mt-2.5 border-t border-borda pt-2.5">
                   {primeira ? (
-                    <p className="text-xs text-slate-500">Versão inicial.</p>
+                    <p className="text-xs text-conteudo-muted">Versão inicial.</p>
                   ) : diff.length === 0 ? (
-                    <p className="text-xs text-slate-500">Sem alterações de valores em relação à versão anterior.</p>
+                    <p className="text-xs text-conteudo-muted">Sem alterações de valores em relação à versão anterior.</p>
                   ) : (
                     <ul className="space-y-1">
                       {diff.map((linha, j) => (
-                        <li key={j} className="text-xs text-slate-300 flex gap-1.5">
-                          <span className="text-primary">•</span>
+                        <li key={j} className="text-xs text-conteudo flex gap-1.5">
+                          <span className="text-action">•</span>
                           <span>{linha}</span>
                         </li>
                       ))}

@@ -37,7 +37,7 @@ export function ClienteDadosTab() {
 
   return (
     <>
-      {erro && <div className="rounded-lg bg-danger/10 border border-danger/20 px-3 py-2.5 text-sm text-danger">{erro}</div>}
+      {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}
       <DetailGrid>
         <DetailMain>
           <ClienteFormFields form={form} set={set} grupos={grupos} readOnly={!podeEditar}
@@ -70,15 +70,15 @@ function LinkConsultaSection({ cgc }: { cgc: string | null }) {
   }
 
   return (
-    <div className="rounded-2xl bg-background-surface border border-border p-5 space-y-3">
-      <h2 className="text-sm font-semibold text-slate-100">Consulta pública</h2>
+    <div className="rounded-xl bg-surface border border-borda p-5 space-y-3">
+      <h2 className="text-sm font-semibold text-conteudo-heading">Consulta pública</h2>
       <Button type="button" variant="secondary" onClick={() => void copiar()}>Link da consulta</Button>
-      {estado === 'copiado' && <p role="status" className="text-xs text-slate-400">Link copiado</p>}
+      {estado === 'copiado' && <p role="status" className="text-xs text-conteudo-muted">Link copiado</p>}
       {estado === 'manual' && (
         <div className="space-y-1">
-          <p className="text-xs text-slate-400">Não foi possível copiar sozinho. Copie o link abaixo:</p>
+          <p className="text-xs text-conteudo-muted">Não foi possível copiar sozinho. Copie o link abaixo:</p>
           <input readOnly value={url} onFocus={(e) => e.target.select()}
-            className="w-full rounded-lg bg-background-elevated border border-border px-2 py-1 text-xs text-slate-200" />
+            className="w-full rounded-lg bg-surface border border-borda-strong px-2 py-1 text-xs text-conteudo" />
         </div>
       )}
     </div>
