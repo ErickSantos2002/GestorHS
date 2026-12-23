@@ -18,7 +18,8 @@ export function Toggle({ checked, onChange, label, disabled = false }: TogglePro
       onClick={() => onChange(!checked)}
       className={cn(
         'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0 transition-colors',
-        checked ? 'bg-primary' : 'bg-slate-200 dark:bg-border',
+        'focus:outline-none focus-visible:ring-2 focus-visible:ring-action',
+        checked ? 'bg-action' : 'bg-borda-strong',
         disabled && 'opacity-50 cursor-not-allowed',
       )}
     >

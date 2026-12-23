@@ -29,4 +29,13 @@ describe('IconButton', () => {
     fireEvent.click(botao)
     expect(onClick).toHaveBeenCalledTimes(1)
   })
+
+  it('ok e neutro; so excluir e vermelho', () => {
+    render(<>
+      <IconButton tone="ok" label="Reativar" onClick={() => {}}><i /></IconButton>
+      <IconButton tone="excluir" label="Excluir" onClick={() => {}}><i /></IconButton>
+    </>)
+    expect(screen.getByLabelText('Reativar')).toHaveClass('text-conteudo-muted', 'hover:text-action')
+    expect(screen.getByLabelText('Excluir')).toHaveClass('text-on-tint-danger')
+  })
 })

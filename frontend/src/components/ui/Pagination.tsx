@@ -15,10 +15,10 @@ function paginasVisiveis(atual: number, total: number): number[] {
   return Array.from({ length: fim - inicio + 1 }, (_, i) => inicio + i)
 }
 
-// Herdam automaticamente claro/escuro pelos tokens do tema (sem `dark:`).
+// Herdam automaticamente claro/escuro pelos tokens do tema.
 const btnBase =
-  'rounded-lg border border-border text-sm text-slate-300 transition-colors hover:bg-background-elevated ' +
-  'disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40'
+  'rounded-lg border border-borda text-sm text-conteudo transition-colors hover:bg-surface-elevated ' +
+  'disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-action'
 
 interface PaginationProps {
   /** Página atual (1-based). */
@@ -53,8 +53,8 @@ export function Pagination({
 
   const contagem = (
     <span>
-      Mostrando <span className="text-slate-300">{inicio}</span> a <span className="text-slate-300">{fim}</span> de{' '}
-      <span className="text-slate-300">{total}</span> {itemLabel}
+      Mostrando <span className="text-conteudo">{inicio}</span> a <span className="text-conteudo">{fim}</span> de{' '}
+      <span className="text-conteudo">{total}</span> {itemLabel}
     </span>
   )
 
@@ -65,7 +65,7 @@ export function Pagination({
         aria-label="Itens por página"
         value={pageSize}
         onChange={(e) => onPageSizeChange(Number(e.target.value))}
-        className="rounded-lg border border-border bg-background-elevated px-2 py-1 text-sm text-slate-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        className="rounded-lg border border-borda-strong bg-surface px-2 py-1 text-sm text-conteudo cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
       >
         {pageSizeOptions.map((n) => <option key={n} value={n}>{n}</option>)}
       </select>
@@ -76,7 +76,7 @@ export function Pagination({
   // Uma única página: mantém a contagem (e o seletor), dispensa a navegação.
   if (totalPages <= 1) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-conteudo-muted">
         {contagem}
         {seletor}
       </div>
@@ -84,7 +84,7 @@ export function Pagination({
   }
 
   return (
-    <div className="text-sm text-slate-400">
+    <div className="text-sm text-conteudo-muted">
       {/* Desktop */}
       <div className="hidden items-center justify-between md:flex">
         <div className="flex items-center gap-4">
@@ -103,10 +103,10 @@ export function Pagination({
                 aria-current={n === page ? 'page' : undefined}
                 onClick={() => onPageChange(n)}
                 className={cn(
-                  'min-w-9 rounded-lg px-2 py-1.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+                  'min-w-9 rounded-lg px-2 py-1.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-action',
                   n === page
-                    ? 'bg-primary font-semibold text-white'
-                    : 'border border-border text-slate-300 hover:bg-background-elevated',
+                    ? 'bg-action font-semibold text-on-primary'
+                    : 'border border-borda text-conteudo hover:bg-surface-elevated',
                 )}
               >
                 {n}
@@ -127,7 +127,7 @@ export function Pagination({
           <button type="button" disabled={!temPrev} onClick={() => onPageChange(page - 1)} className={cn(btnBase, 'px-3 py-1.5')} aria-label="Página anterior">
             {'<'}
           </button>
-          <span className="rounded-lg border border-border bg-background-elevated px-3 py-1.5 text-sm text-slate-200">
+          <span className="rounded-lg border border-borda bg-surface-elevated px-3 py-1.5 text-sm text-conteudo">
             {page} / {totalPages}
           </span>
           <button type="button" disabled={!temNext} onClick={() => onPageChange(page + 1)} className={cn(btnBase, 'px-3 py-1.5')} aria-label="Próxima página">

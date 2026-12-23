@@ -33,18 +33,18 @@ export function Modal({ open, onClose, title, children, footer, size = 'md', clo
   return (
     <div
       data-testid="modal-backdrop"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay backdrop-blur-sm"
       onClick={(e) => {
         if (closeOnBackdrop && e.target === e.currentTarget) onClose()
       }}
     >
       <div role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}
-        className={`w-full ${SIZES[size]} max-h-[90vh] flex flex-col rounded-2xl bg-background-surface border border-border shadow-2xl`}>
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
-          <h2 className="text-base font-bold text-slate-100">{title}</h2>
+        className={`w-full ${SIZES[size]} max-h-[90vh] flex flex-col rounded-xl bg-surface border border-borda shadow-xl`}>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-borda shrink-0">
+          <h2 className="text-base font-semibold text-conteudo-heading">{title}</h2>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-background-elevated transition-colors"
+            className="p-1.5 rounded-lg text-conteudo-muted hover:text-conteudo hover:bg-surface-elevated transition-colors"
             aria-label="Fechar"
           >
             <IconX className="w-4 h-4" />

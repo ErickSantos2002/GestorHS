@@ -12,13 +12,13 @@ export function Drawer({ open, onClose, title, children }: DrawerProps) {
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex">
-      <div className="flex-1 bg-black/40" onClick={onClose} />
-      <div className="w-[380px] bg-background-surface border-l border-border flex flex-col h-full shadow-2xl">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
-          <h2 className="text-sm font-semibold text-slate-200">{title}</h2>
+      <div className="flex-1 bg-overlay" onClick={onClose} />
+      <div className="w-[380px] bg-surface border-l border-borda flex flex-col h-full shadow-xl">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-borda shrink-0">
+          <h2 className="text-sm font-semibold text-conteudo">{title}</h2>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-background-elevated transition-colors"
+            className="p-1.5 rounded-lg text-conteudo-muted hover:text-conteudo hover:bg-surface-elevated transition-colors"
             aria-label="Fechar"
           >
             <IconX className="w-4 h-4" />

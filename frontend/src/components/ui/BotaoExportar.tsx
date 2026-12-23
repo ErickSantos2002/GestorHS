@@ -64,7 +64,7 @@ export function BotaoExportar({ caminho, params, nome, desabilitado }: Props) {
         {gerando ? <Spinner className="w-4 h-4" /> : <IconDownload className="w-4 h-4" />}
         {gerando ? 'Gerando planilha…' : 'Exportar Excel'}
       </Button>
-      {erro && <span className="text-xs text-danger max-w-xs text-right">{erro}</span>}
+      {erro && <span className="text-xs text-on-tint-danger max-w-xs text-right">{erro}</span>}
     </div>
   )
 }
