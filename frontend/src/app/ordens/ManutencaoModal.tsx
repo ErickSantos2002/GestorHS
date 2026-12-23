@@ -206,7 +206,7 @@ export function ManutencaoModal({ osId, onClose, onSalvo }: {
         </div>
 
         <div className="space-y-1">
-          <label htmlFor="manut-resumo" className="block text-xs font-semibold text-conteudo-muted uppercase tracking-wide">
+          <label htmlFor="manut-resumo" className="block text-sm font-medium text-conteudo">
             Resumo do serviço
           </label>
           <textarea id="manut-resumo" rows={6} value={resumo}

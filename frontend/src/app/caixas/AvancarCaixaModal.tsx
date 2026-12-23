@@ -58,7 +58,7 @@ export function AvancarCaixaModal({ id, rotulo, onClose, onConcluido }: {
           required
         />
         <div>
-          <label htmlFor="obs-avancar-caixa" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Observação</label>
+          <label htmlFor="obs-avancar-caixa" className="block mb-1.5 text-sm font-medium text-conteudo">Observação</label>
           <textarea id="obs-avancar-caixa" value={obs} onChange={(e) => setObs(e.target.value)} rows={3} className={inputClass} />
         </div>
         {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}

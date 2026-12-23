@@ -713,7 +713,7 @@ export function CaixaDetailPage() {
         >
           <form id="form-cancelar-caixa" onSubmit={confirmarCancelarCaixa} className="space-y-4">
             <div>
-              <label htmlFor="motivo-cancelar-caixa" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Motivo</label>
+              <label htmlFor="motivo-cancelar-caixa" className="block mb-1.5 text-sm font-medium text-conteudo">Motivo</label>
               <textarea
                 id="motivo-cancelar-caixa"
                 value={motivoCancelar}

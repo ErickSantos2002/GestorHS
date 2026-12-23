@@ -92,7 +92,7 @@ export function GruposPanel() {
           <form id="form-grupo" className="space-y-4" onSubmit={salvar}>
             <Input id="g-descricao" label="Descrição" value={descricao} onChange={(e) => setDescricao(e.target.value)} required />
             <div>
-              <label htmlFor="g-texto" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Observação</label>
+              <label htmlFor="g-texto" className="block mb-1.5 text-sm font-medium text-conteudo">Observação</label>
               <textarea id="g-texto" value={texto} onChange={(e) => setTexto(e.target.value)} className="w-full text-sm text-conteudo bg-surface border border-borda-strong rounded-lg px-3 py-2.5 resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-action placeholder:text-conteudo-muted leading-relaxed" rows={3} />
             </div>
             {erroForm && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erroForm}</div>}

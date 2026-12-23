@@ -172,7 +172,7 @@ export function PropostasPage() {
           type="checkbox"
           checked={incluirDesabilitadas}
           onChange={(e) => { setPage(1); setIncluirDesabilitadas(e.target.checked) }}
-          className="rounded border-borda"
+          className="h-4 w-4"
         />
         Mostrar desabilitadas
       </label>

@@ -32,7 +32,7 @@ export function MatrizSelect({ valor, onChange, disabled }: {
 
   return (
     <div className="sm:col-span-2">
-      <label htmlFor="matriz-busca" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">
+      <label htmlFor="matriz-busca" className="block mb-1.5 text-sm font-medium text-conteudo">
         Cliente matriz (opcional)
       </label>
       {valor ? (

@@ -88,9 +88,9 @@ export function FrotaPage() {
 
   return (
     <PageContainer>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold text-conteudo-heading">Equipamentos</h1>
-        <div className="flex items-start gap-2">
+        <div className="flex flex-wrap items-start gap-2">
           <BotaoExportar
             caminho="/equipamentos-cliente/exportar"
             params={{ cliente: clienteId, equipamento: equipamentoId, status: statusFiltro, ativo: ativoFiltro, q: busca }}
@@ -125,7 +125,7 @@ export function FrotaPage() {
         onSubmit={onBuscar}
         placeholder="Série ou patrimônio"
         antes={
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <div className="w-48">
               <FiltroModelo id="modelo" label="Modelo" valor={equipamentoId} onChange={onModelo} />
             </div>

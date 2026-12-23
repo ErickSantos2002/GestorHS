@@ -48,7 +48,7 @@ export function SemConsertoModal({ osId, onClose, onConcluido }: {
     >
       <form id="form-sem-conserto" className="space-y-4" onSubmit={submeter}>
         <div>
-          <label htmlFor="obs-sem-conserto" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Justificativa</label>
+          <label htmlFor="obs-sem-conserto" className="block mb-1.5 text-sm font-medium text-conteudo">Justificativa</label>
           <textarea id="obs-sem-conserto" value={obs} onChange={(e) => setObs(e.target.value)} rows={3} className={inputClass} required />
         </div>
         {erro && <div className="rounded-lg bg-tint-danger border border-danger/20 px-3 py-2.5 text-sm text-on-tint-danger">{erro}</div>}

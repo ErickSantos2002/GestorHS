@@ -55,7 +55,7 @@ export function CancelarOSModal({ osId, onClose, onConcluido }: {
           espelhada na frota.
         </p>
         <div>
-          <label htmlFor="motivo-cancelar-os" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Motivo</label>
+          <label htmlFor="motivo-cancelar-os" className="block mb-1.5 text-sm font-medium text-conteudo">Motivo</label>
           <textarea
             id="motivo-cancelar-os"
             value={motivo}

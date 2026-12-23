@@ -102,12 +102,12 @@ export function ModelosTab() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Input id="cert-desc" label="Descrição (opcional)" value={descricao} onChange={(e) => setDescricao(e.target.value)} />
-              <label className="block text-xs font-semibold text-conteudo-muted uppercase tracking-wide">Código-fonte (HTML)</label>
+              <label className="block text-sm font-medium text-conteudo">Código-fonte (HTML)</label>
               <textarea value={texto} onChange={(e) => setTexto(e.target.value)} readOnly={!podeEditar}
                 className="w-full h-[60vh] px-3 py-2 text-xs font-mono rounded-lg border border-borda-strong bg-surface text-conteudo focus:outline-none focus-visible:ring-2 focus-visible:ring-action" />
             </div>
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-conteudo-muted uppercase tracking-wide">Pré-visualização</label>
+              <label className="block text-sm font-medium text-conteudo">Pré-visualização</label>
               <iframe title="preview" sandbox="" srcDoc={texto} className="w-full h-[60vh] rounded-lg border border-borda bg-white" />
             </div>
           </div>

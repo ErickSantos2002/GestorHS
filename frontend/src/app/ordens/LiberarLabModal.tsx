@@ -47,7 +47,7 @@ export function LiberarLabModal({ osId, onClose, onConcluido }: {
           A OS sai do laboratório sem certificado de calibração/manutenção associado.
         </p>
         <div>
-          <label htmlFor="motivo-liberar-lab" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Motivo (opcional)</label>
+          <label htmlFor="motivo-liberar-lab" className="block mb-1.5 text-sm font-medium text-conteudo">Motivo (opcional)</label>
           <textarea
             id="motivo-liberar-lab"
             value={motivo}

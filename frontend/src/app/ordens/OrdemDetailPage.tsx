@@ -68,18 +68,19 @@ function FaseStepper({ faseAtual, cor }: { faseAtual: number | null; cor: string
         const atual = i === posAtual
         const corAtual = cor ? `#${cor}` : 'var(--action)'
         return (
-          <div key={f.id} className="flex items-start min-w-0 flex-1">
-            <div className="flex flex-col items-center gap-1.5 min-w-16">
+          <div key={f.id} className="flex items-start flex-1">
+            <div className="flex flex-col items-center gap-1.5 min-w-20">
               <div
                 className={
                   'grid place-items-center w-8 h-8 rounded-full text-xs font-bold shrink-0 transition-colors ' +
                   (done
                     ? 'bg-action text-on-primary'
                     : atual
-                      ? (cor ? 'text-white' : 'text-on-primary')
+                      ? 'border-2 text-conteudo-heading'
                       : 'border border-borda text-conteudo-muted')
                 }
-                style={atual ? { backgroundColor: corAtual } : undefined}
+                aria-current={atual ? 'step' : undefined}
+                style={atual ? { borderColor: corAtual } : undefined}
               >
                 {done ? <IconCheck className="w-4 h-4" /> : i + 1}
               </div>
@@ -330,8 +331,9 @@ export function OrdemDetailPage() {
               <h1 className="text-2xl font-extrabold text-conteudo-heading">OS #{os.id}</h1>
               {os.fase_descricao && (
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
-                  style={{ backgroundColor: `#${os.fase_cor}1f`, color: `#${os.fase_cor}` }}
+                  data-testid="fase-atual"
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-conteudo-heading"
+                  style={{ backgroundColor: `#${os.fase_cor}1f` }}
                 >
                   <span className="w-1.5 h-1.5 rounded-full" style={{ background: `#${os.fase_cor}` }} />
                   {os.fase_descricao}

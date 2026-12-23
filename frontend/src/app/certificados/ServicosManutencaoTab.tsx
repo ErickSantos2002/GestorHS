@@ -160,7 +160,7 @@ export function ServicosManutencaoTab() {
             <Input id="serv-descricao" label="Descrição" value={descricao}
                    onChange={(e) => setDescricao(e.target.value)} maxLength={200} />
             <div className="space-y-1">
-              <label htmlFor="serv-resumo" className="block text-xs font-semibold text-conteudo-muted uppercase tracking-wide">
+              <label htmlFor="serv-resumo" className="block text-sm font-medium text-conteudo">
                 Resumo padrão
               </label>
               <textarea id="serv-resumo" rows={4} value={resumoPadrao}

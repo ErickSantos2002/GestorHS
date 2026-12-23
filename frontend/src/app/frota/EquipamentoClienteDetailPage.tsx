@@ -227,12 +227,12 @@ export function EquipamentoClienteDetailPage({ embutido = false }: { embutido?: 
           {' › '}{editando ? (obj?.equipamento_descricao || 'Aparelho') : 'Novo aparelho'}
         </p>
       )}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-extrabold text-conteudo-heading">{editando ? (obj?.equipamento_descricao || 'Aparelho') : 'Novo aparelho'}</h1>
           {sc && <Badge tone={sc.tone}>{sc.label}</Badge>}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {editando && podeAbrirOS(user) && (
             osEmAndamento
               ? <Button onClick={() => navigate(`/app/ordens/${osEmAndamento.id}`)}>Ver OS #{osEmAndamento.id}</Button>

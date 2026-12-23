@@ -28,7 +28,7 @@ function SectionLabel({ icon, children }: { icon: ReactNode; children: ReactNode
 // Rótulo de campo com ícone
 function FieldLabel({ htmlFor, icon, children }: { htmlFor?: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <label htmlFor={htmlFor} className="flex items-center gap-1.5 text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">
+    <label htmlFor={htmlFor} className="flex items-center gap-1.5 mb-1.5 text-sm font-medium text-conteudo">
       <span className="text-conteudo-muted">{icon}</span>
       {children}
     </label>

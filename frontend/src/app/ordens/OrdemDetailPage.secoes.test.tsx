@@ -66,6 +66,17 @@ describe('OrdemDetailPage — seções de certificado', () => {
     obterManutencao.mockRejectedValue(new Error('404'))   // OS sem manutenção registrada
   })
 
+  // A cor da fase vem do banco e pode ser clara (ambar): ela pinta ponto e borda, nunca o texto.
+  it('o nome e o numero da fase usam a cor de leitura', async () => {
+    obter.mockResolvedValue(baseOs({ fase_cor: 'f59e0b' }))
+    tela()
+    const selo = await screen.findByTestId('fase-atual')
+    expect(selo).toHaveTextContent('Laboratório')
+    expect(selo).toHaveClass('text-conteudo-heading')
+    expect(selo.style.color).toBe('')
+    expect(screen.getByText('2', { selector: '[aria-current="step"]' })).toHaveClass('text-conteudo-heading')
+  })
+
   it('OS de calibração mostra só a seção de calibração', async () => {
     obter.mockResolvedValue(baseOs({ tipo_servico: 'C' }))
     tela()

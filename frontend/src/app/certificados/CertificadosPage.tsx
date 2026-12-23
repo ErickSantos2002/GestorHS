@@ -20,7 +20,7 @@ export function CertificadosPage() {
         <h1 className="text-2xl font-extrabold text-conteudo-heading">Certificados</h1>
         <p className="text-sm text-conteudo-muted mt-0.5">Modelos de certificado por aparelho, biblioteca de imagens, certificados em branco e a relação dos certificados já emitidos.</p>
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {ABAS.map((a) => (
           <button key={a} onClick={() => setAba(a)}
             className={cn('text-xs px-3 py-1.5 rounded-full font-medium transition-all',

@@ -688,7 +688,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
           {/* ── Introdução ── */}
           <Secao titulo="Introdução">
             <div>
-              <label htmlFor="intro-proposta" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Introdução</label>
+              <label htmlFor="intro-proposta" className="block mb-1.5 text-sm font-medium text-conteudo">Introdução</label>
               <textarea
                 id="intro-proposta"
                 value={form.intro ?? ''}
@@ -771,11 +771,11 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
           <Secao titulo="Identificação da Proposta">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Nº Proposta</label>
+                <label className="block mb-1.5 text-sm font-medium text-conteudo">Nº Proposta</label>
                 <input readOnly value={editando && numero != null ? `#${numero}` : '(automático)'} className="w-full cursor-default rounded-lg border border-borda bg-surface-elevated px-3 py-2.5 text-sm text-conteudo-muted" />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Vendedor</label>
+                <label className="block mb-1.5 text-sm font-medium text-conteudo">Vendedor</label>
                 <input readOnly value={form.vendedor || '(automático)'} className="w-full cursor-default rounded-lg border border-borda bg-surface-elevated px-3 py-2.5 text-sm text-conteudo-muted" />
               </div>
               <Input id="data-proposta" label="Data da Proposta" type="date" value={form.data ?? ''} onChange={(e) => setField('data', e.target.value)} />
@@ -981,7 +981,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
           {/* ── Observações e assinatura ── */}
           <Secao titulo="Observações e Assinatura">
             <div>
-              <label htmlFor="observacoes-proposta" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Observações</label>
+              <label htmlFor="observacoes-proposta" className="block mb-1.5 text-sm font-medium text-conteudo">Observações</label>
               <textarea
                 id="observacoes-proposta"
                 value={form.observacoes ?? ''}
@@ -992,7 +992,7 @@ export function PropostaModal({ propostaId, duplicarDe, onClose, onSalvo }: {
               />
             </div>
             <div>
-              <label htmlFor="assinatura-proposta" className="block text-xs font-semibold text-conteudo-muted mb-1.5 uppercase tracking-wide">Assinatura / Responsável</label>
+              <label htmlFor="assinatura-proposta" className="block mb-1.5 text-sm font-medium text-conteudo">Assinatura / Responsável</label>
               <textarea
                 id="assinatura-proposta"
                 value={form.assinatura ?? ''}
